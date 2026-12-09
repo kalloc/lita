@@ -1,6 +1,6 @@
 # Numeric MessagePack and named JSON: reproduction
 
-The harness compares the [Lita binary profile 0.4](../NUMERIC_WIRE.md) and [named JSON lita-0.3](../JSON_STREAM.md). Results of the completed historical run are published in [NUMERIC_BENCHMARKS.md](../NUMERIC_BENCHMARKS.md). The earlier harness and its results are not replaced.
+The harness compares the [Lita binary profile 0.4](../spec/NUMERIC_WIRE.md) and [named JSON lita-0.3](../spec/JSON_STREAM.md). Results of the completed historical run are published in [NUMERIC_BENCHMARKS.md](../NUMERIC_BENCHMARKS.md). The earlier harness and its results are not replaced.
 
 > Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 
@@ -58,6 +58,6 @@ Compression measures size only: gzip level 6 and Brotli quality 5, each message 
 - numeric-results/cross-runtime.json — the first variant of each corpus in both Node↔browser directions.
 - numeric-results/environment.json, settings.json, source-sha256.json — environment, settings, and result provenance.
 
-To run in a target browser, open numeric-dist/numeric-browser.html alongside numeric-browser.bundle.js. The build has no network dependencies. Keep the tab active, run the measurement, and download JSON. The CLI runner, not this page, performs cross-runtime checks and server CPU measurements.
+To run in a target browser, first run `node numeric-build.mjs`, then open `numeric-dist/numeric-browser.html` alongside `numeric-browser.bundle.js`. These build outputs are generated locally and excluded from Git. The build has no network dependencies. Keep the tab active, run the measurement, and download JSON. The CLI runner, not this page, performs cross-runtime checks and server CPU measurements.
 
 The current adapters are implementations for measuring representations. A future generated encoder could write fields directly without an intermediate Map; no such encoder is included in this comparison. Conclusions apply to the specific code, environment, and corpora.

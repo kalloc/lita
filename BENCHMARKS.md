@@ -167,7 +167,7 @@ These results are identical in both directions for each library. Supported value
 
 No replacer/reviver, base64, or tagged objects were added for JSON; the table does not claim that exact transfer through JSON is impossible. The proprietary large-BigInt extension in msgpackr was not enabled: the experiment tests a common portable profile. For cbor-x, the standard CBOR representation of large integers was used.
 
-These tests do not check preservation of the API distinction between I64/U64 for the same small value. They also do not implement Lita StreamRef, Decimal, the BigInt extension, or CBOR tags 63000–63002. Malformed UTF-8, duplicate keys, depth, the sign of −0, all numeric boundaries, and untrusted input were not tested. Consequently, even successful rows do not establish compliance with the complete [WIRE_FORMAT.md](WIRE_FORMAT.md).
+These tests do not check preservation of the API distinction between I64/U64 for the same small value. They also do not implement Lita StreamRef, Decimal, the BigInt extension, or CBOR tags 63000–63002. Malformed UTF-8, duplicate keys, depth, the sign of −0, all numeric boundaries, and untrusted input were not tested. Consequently, even successful rows do not establish compliance with the complete [current numeric wire contract](spec/NUMERIC_WIRE.md).
 
 ## 8. Early delivery: a controlled barrier
 

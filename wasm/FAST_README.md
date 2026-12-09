@@ -1,6 +1,6 @@
 # WASM codec: direct memory access and query materialization
 
-`codec-fast.mjs` is a new JS wrapper for **the same** `dist/lita-codec.wasm`. The MessagePack format, tape ABI, and core code are unchanged. `query-adapter-fast.mjs` adds reading of tape directly into the final named query AST. The old `codec.mjs` and historical benchmark sources are retained for reproducible comparison.
+`codec-fast.mjs` is a JS wrapper for **the same** `dist/lita-codec.wasm` as `codec.mjs`. The MessagePack format, tape ABI, and core code are unchanged. `query-adapter-fast.mjs` adds reading of tape directly into the final named query AST. The previous wrapper and historical benchmark sources are retained for reproducible comparison.
 
 Measurement results are in [WASM_FAST_BENCHMARKS.md](../WASM_FAST_BENCHMARKS.md); run commands and measured-operation boundaries are in [WASM_FAST_README.md](../benchmarks/WASM_FAST_README.md). This document specifies the API contract; use the report to assess speedups for a particular operation.
 
@@ -117,6 +117,8 @@ Token count and total payload/output size are bounded by available memory. Excee
 Decode still reserves up to one token per input byte: approximately `N + 16N` bytes plus alignment and arena start. This upper bound avoids preliminary counting; large strings may exhaust the arena sooner than their actual token count suggests. Downloaded `.wasm` size and these working-memory requirements are different metrics.
 
 ## Checks and measurements
+
+First follow the [build instructions](README.md#build-and-checks) to install the compiler and shared test dependencies and create the ignored `dist/lita-codec.wasm`. Then run the fast-wrapper checks from the directory containing `lita`:
 
 ```sh
 node lita/wasm/codec-fast-test.mjs

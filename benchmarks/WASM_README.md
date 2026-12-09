@@ -20,7 +20,7 @@ Starting from the directory containing lita:
 
 --self-check performs checks in Node and actual Chromium, including cross-runtime checks, without CPU measurements. A complete run measures Node first, then Chromium. Do not run multiple benchmark processes simultaneously. The output directory must be new; --overwrite permits an explicit replacement of results.
 
-Benchmark dependencies are installed first: `wasm/test.mjs` uses their `msgpackr` as a reference. Running the built codec independently of the checks requires no npm dependencies; `wasm/codec.mjs` and `wasm/dist/lita-codec.wasm` are sufficient.
+Benchmark dependencies are installed first: `wasm/test.mjs` uses their `msgpackr` as a reference. `wasm/dist/` and `wasm-query-dist/` are generated locally and ignored by Git, so a clean checkout requires the build step before tests or measurements. Running the built codec independently of the checks requires no npm dependencies; `wasm/codec.mjs` and the generated `wasm/dist/lita-codec.wasm` are sufficient.
 
 Defaults: seven rounds, a 60 ms target batch, and at least 80 ms warm-up. --node-only, --browser-only, --no-diagnostics, --rounds=7, --target-ms=60, and --warmup-ms=80 change run scope. LITA_CHROMIUM_EXECUTABLE selects a custom browser; otherwise the installed @sparticuz/chromium package is used.
 
@@ -59,6 +59,8 @@ Cross-runtime checks include the first variant of each tree, both encoders and b
 | browser-build-sha256.json | Hashes of the exact browser bundle and loaded WASM |
 | self-check.json | Result of a separate --self-check run; contains no timing measurements |
 
+The published run also retains [build-info.json](wasm-query-results/build-info.json) and [self-test.json](wasm-query-results/self-test.json) as historical receipts. Report-only regeneration with `python3 wasm-query-report.py` uses those records and the measured-source snapshot, and does not require local `dist` outputs.
+
 Module metadata includes imports, exports, and linear-memory pages. This is linear-memory capacity; it does not describe JS heap, peak RSS, or total process memory use. The compiler dependency is used at build time, separately from the browser runtime.
 
 ## Limitations
@@ -67,7 +69,7 @@ WASM implements a limited MessagePack subset: nil, bool, u32, UTF-8 string, bin,
 
 The comparison uses a valid common corpus. The limited parser and general-purpose msgpackr do not perform identical validation of arbitrary untrusted input. Full query-contract validation, resolvers, databases, networking, and subscriptions are outside the timed path. WASM compilation and instantiation are also excluded.
 
-To run independently in the browser:
+To run independently in the browser after the module build above, from `lita/benchmarks`:
 
     node wasm-query-build.mjs
     python3 -m http.server 8000 --bind 127.0.0.1 --directory wasm-query-dist

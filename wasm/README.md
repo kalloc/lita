@@ -2,7 +2,7 @@
 
 This experimental module parses and builds the limited MessagePack subset used by the numeric query AST from `../benchmarks/query-core.mjs`. The query format and historical measured sources are unchanged. The compiler is AssemblyScript 0.28.21; the core uses only integer operations, `load/store`, memory copying, and depth-bounded recursion. The module has no runtime imports, WASI, GC, or allocator.
 
-Built module: `dist/lita-codec.wasm`. Exact size, SHA256, build settings, and exports are recorded in `dist/build-info.json`. Small downloadable bytecode size must be distinguished from working memory: the prototype reserves **128 pages, 8 MiB**, without `memory.grow`; the first 64 KiB is excluded from the user arena. This fixed arena supports comparable measurements and batch processing; it is not a claim about the minimum memory an application needs.
+The [local build](#build-and-checks) produces `dist/lita-codec.wasm` and records its size, SHA256, settings, and exports in `dist/build-info.json`. These generated files are ignored by Git. Small downloadable bytecode size must be distinguished from working memory: the prototype reserves **128 pages, 8 MiB**, without `memory.grow`; the first 64 KiB is excluded from the user arena. This fixed arena supports comparable measurements and batch processing; it is not a claim about the minimum memory an application needs.
 
 ## Implemented profile
 
@@ -125,8 +125,8 @@ npm run build
 npm test
 ```
 
-AssemblyScript and its dependencies are needed only at build time. Execution uses `codec.mjs` and the built `.wasm`. The neighboring benchmark dependencies are needed for compatibility checks; the command order above supports installation from a clean archive. The lockfile in `../benchmarks` is unchanged. The build verifies the absence of imports and records source/module SHA256 hashes in `dist/build-info.json`.
+AssemblyScript and its dependencies are needed only at build time. Execution uses `codec.mjs` and the built `.wasm`. The neighboring benchmark dependencies are needed for compatibility checks. In a clean checkout, run the commands in order: `npm test` requires the preceding build. The build verifies the absence of imports and records source/module SHA256 hashes in `dist/build-info.json`.
 
-`test.mjs` uses the existing query fixtures and neighboring msgpackr installation as a reference for checks, not to execute the codec. Checks cover all 128 queries, all their truncated prefixes, lengths and u32 values at encoding boundaries, str32/bin32/array32/map32, Unicode, depth, bounds/overflow, invalid tapes, descriptor overlaps, failed batches, stale handles, and owned-buffer lifetime. The report is saved to `dist/self-test.json`. These checks establish coverage of the tested cases; they do not replace an audit or fuzzing of a production codec.
+`test.mjs` uses the existing query fixtures and neighboring msgpackr installation as a reference for checks, not to execute the codec. Checks cover all 128 queries, all their truncated prefixes, lengths and u32 values at encoding boundaries, str32/bin32/array32/map32, Unicode, depth, bounds/overflow, invalid tapes, descriptor overlaps, failed batches, stale handles, and owned-buffer lifetime. Each run writes an ignored `dist/self-test.json`. The historical [build receipt](../benchmarks/wasm-query-results/build-info.json) and [self-test receipt](../benchmarks/wasm-query-results/self-test.json) used by the published benchmark are retained separately. These checks establish coverage of the tested cases; they do not replace an audit or fuzzing of a production codec.
 
 Performance is measured by the separate `../benchmarks/wasm-query-run.mjs` runner. The complete JS-facing path must be compared separately from the resident batch kernel: the latter excludes staging, JS mapping, object creation, and output copying. Speedups are not assumed before measurement.

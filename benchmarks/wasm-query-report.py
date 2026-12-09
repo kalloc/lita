@@ -27,8 +27,13 @@ if current != manifest["sha256"]:
 browser_hashes = {name: hashlib.sha256(read_measured_bytes(ROOT / "wasm-query-dist" / name, digest)).hexdigest() for name, digest in raw["browser-build-sha256.json"]["sha256"].items()}
 if browser_hashes != raw["browser-build-sha256.json"]["sha256"]:
     raise ValueError("Browser build no longer matches its measurement manifest")
-supplementary_names = ["wasm/dist/build-info.json", "wasm/dist/self-test.json"]
-supplementary_bytes = {name: (PROJECT / name).read_bytes() for name in supplementary_names}
+# Keep the recorded source-path keys in the aggregate, but read immutable
+# measurement receipts instead of requiring a local build or test run.
+supplementary_paths = {
+    "wasm/dist/build-info.json": RESULTS / "build-info.json",
+    "wasm/dist/self-test.json": RESULTS / "self-test.json",
+}
+supplementary_bytes = {name: path.read_bytes() for name, path in supplementary_paths.items()}
 supplementary = {name: json.loads(value) for name, value in supplementary_bytes.items()}
 module_hash = raw["node.json"]["module"]["sha256"]
 if raw["browser.json"]["module"]["sha256"] != module_hash:
@@ -124,11 +129,19 @@ def moscow(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Moscow")).strftime("%H:%M:%S.%f")[:-3]
 
 artifact_lines = []
-for kind, label in [("wasm-module", "[lita-codec.wasm](wasm/dist/lita-codec.wasm) — executable core"), ("js-wrapper-source", "[codec.mjs](wasm/codec.mjs) — JS wrapper, unminified source file"), ("wasm-core-source", "[core.ts](wasm/core.ts) — compiler input, not a runtime dependency")]:
+for kind, label in [("wasm-module", "`lita-codec.wasm` — executable core ([build locally](wasm/README.md#build-and-checks))"), ("js-wrapper-source", "[codec.mjs](wasm/codec.mjs) — JS wrapper, unminified source file"), ("wasm-core-source", "[core.ts](wasm/core.ts) — compiler input, not a runtime dependency")]:
     value = artifacts[kind]
     artifact_lines.append(f"| {label} | {value['rawBytes']} | {value['gzipBytes']} | {value['brotliBytes']} |")
 artifact_table = "\n".join(artifact_lines)
-hash_table = "\n".join(f"| [{name}](benchmarks/{name}) | `{digest}` |" for name, digest in manifest["sha256"].items())
+def measured_file_link(name):
+    if name == "../wasm/dist/build-info.json":
+        return f"[{name}](benchmarks/wasm-query-results/build-info.json)"
+    if "/dist/" in name:
+        return f"`{name}` ([measured snapshot](benchmarks/measured-source-snapshot.zip))"
+    return f"[{name}](benchmarks/{name})"
+
+
+hash_table = "\n".join(f"| {measured_file_link(name)} | `{digest}` |" for name, digest in manifest["sha256"].items())
 report = f"""# Lita: WebAssembly codec versus msgpackr
 
 **The implemented WASM codec works in Node and actual Chromium, but the current WASM + JavaScript combination had higher median times than msgpackr for every primary operation on both datasets.** For the complete query in the browser, encoding took **14.441288 versus 2.690972 µs** — **{fixed(ratio('browser', 'full_screen', 'encodeMap'))}×** the msgpackr time; decoding into a numeric Map took **4.016204 versus 1.624645 µs**, or **{fixed(ratio('browser', 'full_screen', 'decodeMap'))}×**.
@@ -220,7 +233,7 @@ In particular, Node `small_order / stageTapeBatch` has an IQR of **74.85%** of i
 
 Each runtime passed **1536 semantic checks**, **128 exact-wire-match checks**, **8 buffer-ownership checks**, **256 retained encode-output checks**, **640 numeric-tree checks**, and **384 tape checks**. Between Node and Chromium, **16 checks** cover both implementations as producer and consumer, both fixtures, and both directions, checking numeric Map and named AST. See [cross-runtime.json](benchmarks/wasm-query-results/cross-runtime.json).
 
-A separate saved [unit self-test](wasm/dist/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](wasm/test.mjs).
+A separate saved [unit self-test](benchmarks/wasm-query-results/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](wasm/test.mjs).
 
 Supported values are `nil`, `bool`, `u32` integers, UTF-8 strings, bin, arrays, and maps with positive `u32` keys. Negative and fractional numbers, `-0`, 64-bit numbers/BigInt, extensions, and arbitrary JS objects are outside this codec. This is a subset for the current queries, not a complete MessagePack implementation or full coverage of Lita model types.
 
@@ -262,7 +275,7 @@ node wasm-query-run.mjs --self-check
 node wasm-query-run.mjs --output=wasm-query-results-repeat
 ```
 
-The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from [build-info.json](wasm/dist/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages.
+The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from the recorded [build-info.json](benchmarks/wasm-query-results/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages. `wasm/dist/` and browser build directories are generated locally and ignored by Git; build the module before running the checks or benchmarks.
 
 Standalone browser page after building the module:
 
@@ -278,6 +291,8 @@ To rebuild only this report and aggregate from saved data, without timing, build
 ```bash
 python3 wasm-query-report.py
 ```
+
+This command also works in a clean checkout without `dist` directories. It reads the saved build and self-test receipts from `wasm-query-results` and verifies the original measured source and binary bytes through the historical snapshot.
 
 Raw result files: [node.json](benchmarks/wasm-query-results/node.json), [browser.json](benchmarks/wasm-query-results/browser.json), [settings.json](benchmarks/wasm-query-results/settings.json), and [environment.json](benchmarks/wasm-query-results/environment.json). JSON text versus binary-format comparison is covered separately in [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md).
 """

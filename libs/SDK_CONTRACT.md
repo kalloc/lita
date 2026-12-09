@@ -22,7 +22,7 @@ Generic-value `encode/decode` are separate from `encode_event/decode_event`: a g
 - Encoding sorts maps by numeric key and selects the shortest integer representation. This provides reproducible SDK vectors, not a new canonicalization/signature standard. The decoder accepts any order and valid non-shortest integer encodings.
 - Results are owned: encoded output and decoded bin leaves do not change after input mutation or another call. SDK 0.1 has no borrowed API.
 
-Extensions from `WIRE_FORMAT.md`, with unchanged bodies:
+Extensions defined in [NUMERIC_WIRE.md](../spec/NUMERIC_WIRE.md), with unchanged bodies:
 
 | Type | Ext | Body |
 | --- | ---: | --- |
@@ -67,7 +67,7 @@ One Operation/OperationTracker object tracks one operation and receives accept/a
 
 1. The first event is client query seq0. It records requestId, flow, the number of AST branches for profile0.5, and optional expectedContract.
 2. The first server event is start or reject seq0. Start matches the requested flow; branches match the number of AST branches (0.4: a syntactic list1..N, with no DSL parsing). Reject is terminal; start/complete after it are forbidden.
-3. Each root receives exactly one result/error; order between roots is unrestricted. Outcomes are counted according to WIRE_FORMAT: result is success, error CANCELLED is cancelled, all others are failed.
+3. Each root receives exactly one result/error; order between roots is unrestricted. Outcomes follow the common lifecycle rules in [NUMERIC_WIRE.md](../spec/NUMERIC_WIRE.md): result is success, error CANCELLED is cancelled, all others are failed.
 4. StreamRef values are registered only in result/stream_item data. An ID is unique for the entire operation and belongs to a root or parent stream. At most 4096 streams may be active simultaneously. The SDK additionally limits the retained history to 100000 unique streams per operation.
 5. stream_item requires a known active stream and the exact itemSeq starting at0; each accepted event increments it by1. In credit flow, it consumes one permit; a new stream has credit0. Credit requires an active known stream, outstanding+items<=65535. Transport flow forbids credit.
 6. stream_end terminates only that stream. Descendants already declared remain active. Complete requires outcomes for all roots and termination of all streams; summary must exactly match the observed outcomes.

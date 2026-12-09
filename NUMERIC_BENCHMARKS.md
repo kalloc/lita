@@ -20,7 +20,7 @@ The practical decision is to keep numeric binary as a compact representation, wh
 
 ## 2. What was compared
 
-The same named event object is passed to two adapters. [Binary 0.4](NUMERIC_WIRE.md) converts envelope fields and [projections](NUMERIC_PROJECTIONS.md) to numeric Maps and uses msgpackr without records/shared structures. [JSON lita-0.3](JSON_STREAM.md) keeps names and uses native JSON.stringify/JSON.parse. I64/U64 use exact extensions / JSON tags; StreamRef is also preserved as a distinct type. JSON encoding avoids an extra deep copy of ordinary branches: special wrappers implement toJSON. JSON decoding restores tags in place.
+The same named event object is passed to two adapters. [Binary 0.4](spec/NUMERIC_WIRE.md) converts envelope fields and [projections](spec/NUMERIC_PROJECTIONS.md) to numeric Maps and uses msgpackr without records/shared structures. [JSON lita-0.3](spec/JSON_STREAM.md) keeps names and uses native JSON.stringify/JSON.parse. I64/U64 use exact extensions / JSON tags; StreamRef is also preserved as a distinct type. JSON encoding avoids an extra deep copy of ordinary branches: special wrappers implement toJSON. JSON decoding restores tags in place.
 
 The comparison includes a representation change: numeric keys, numeric protocol enums, and different representations of typed values. The entire size reduction cannot be attributed solely to removing key names. The name requestId is a key only in JSON, while the identifier's string value is preserved in both representations. The DSL source is identical.
 

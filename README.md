@@ -4,7 +4,7 @@
 
 `Lita` is a working name that requires confirmation. This is a query library and protocol project: the client describes the required data structure and selection conditions, and the server executes the query and delivers independent ready parts of the response as they become available.
 
-Requirements, an architectural description, and a [binary profile without key names](NUMERIC_WIRE.md) have been prepared. All of its maps have numeric keys; names are not transmitted through a hidden dictionary. A generic decoder parses the structure without a model, and the [selection plan](NUMERIC_PROJECTIONS.md) allows the selected data's names to be restored. [Logical events and lifecycle](WIRE_FORMAT.md) remain the foundation, with the newer binary profile and [transport bindings](TRANSPORTS.md) taking precedence.
+The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER_ADAPTER.md), and [binary profile without key names](spec/NUMERIC_WIRE.md) define the project. All of its maps have numeric keys; names are not transmitted through a hidden dictionary. A generic decoder parses the structure without a model, and the [selection plan](spec/NUMERIC_PROJECTIONS.md) allows the selected data's names to be restored. The numeric wire document also defines shared value types, logical events, and lifecycle; [transport bindings](spec/TRANSPORTS.md) define channel behavior.
 
 [libs/](libs/README.md) contains three compatible SDKs using standard MessagePack: a numeric-key codec, exact types, numeric query construction, event validation, incremental framing, and stream lifecycle with credit/cancel. There is a shared cross-language corpus, individual launcher commands, and a unified run with real Chromium. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). The query executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
 
@@ -16,11 +16,11 @@ python3 bootstrap.py
 ./run-tests
 ```
 
-The [named JSON profile](JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
+The [named JSON profile](spec/JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
 
 A new [numeric MessagePack versus JSON benchmark](NUMERIC_BENCHMARKS.md) was run in Node.js and Chromium: for structured data, raw payload is 50–61.5% smaller, while full encoding of large orders with the current Map adapter costs more than JSON. The tables separately show prepared representations, the full path with name restoration, JSON UTF-8, and JSON text; the measurement excludes query execution and networking.
 
-A separate [comparison of JSON text and a fully binary query](QUERY_BENCHMARKS.md) removes DSL text from binary: methods, arguments, and nested selections use numeric IDs. The average order-and-chat query occupies 192.69 bytes with a full 32-byte contract fingerprint; the previous JSON with DSL occupies 567.69 bytes. A matched pair of named JSON AST and binary AST occupies 850.69 and 192.69 bytes. [Experimental AST profile 0.5](BINARY_QUERY.md) is separate from source profile 0.4; its adapter and measurements are already implemented, while the executor and DSL parser are not.
+A separate [comparison of JSON text and a fully binary query](QUERY_BENCHMARKS.md) removes DSL text from binary: methods, arguments, and nested selections use numeric IDs. The average order-and-chat query occupies 192.69 bytes with a full 32-byte contract fingerprint; the previous JSON with DSL occupies 567.69 bytes. A matched pair of named JSON AST and binary AST occupies 850.69 and 192.69 bytes. [Experimental AST profile 0.5](spec/BINARY_QUERY.md) is separate from source profile 0.4; its adapter and measurements are already implemented, while the executor and DSL parser are not.
 
 A [WASM parser/builder was implemented and measured](WASM_BENCHMARKS.md) for the same numeric MessagePack. The [core](wasm/README.md) occupies 2867 bytes, has no imports, and runs in Node and Chromium. The initial JS wrapper adds 12 284 bytes of source; fixed linear memory is 8 MiB. In the first run, the full path through JS Map was slower than msgpackr: for order and chat in Chromium, encode took 14.44 versus 2.69 µs, and decode to Map took 4.02 versus 1.62 µs. Parsing data already placed in memory is a separate diagnostic path: 0.69 µs per query in a batch of 64.
 
@@ -60,7 +60,7 @@ Adding a new filter language must not require changing the response event format
 
 A root selection has a unique alias and resolves independently of sibling selections. Ordinary data is returned as soon as it is ready; a value of type **`Stream<T>`** is represented by a reference to a separate stream that continues to produce items.
 
-A stream can be a root value, an object field, or a field of an item in another stream. `result` resolves the root value; the global `complete` also waits for every declared stream to end. Detailed rules and the distinction from the initial atomic MVP are described in [BINARY_STREAMS.md](BINARY_STREAMS.md).
+A stream can be a root value, an object field, or a field of an item in another stream. `result` resolves the root value; the global `complete` also waits for every declared stream to end. [spec/NUMERIC_WIRE.md](spec/NUMERIC_WIRE.md) defines stream ownership, ordering, credit, cancellation, and completion; [spec/SERVER_ADAPTER.md](spec/SERVER_ADAPTER.md) describes how execution connects to them.
 
 The SDK uses MessagePack in ordinary map mode: `msgpackr` in JS, `vmihailenco/msgpack/v5` in Go, and `msgpack` in Python. CBOR remains a documented project option; SDK 0.1 does not implement it. Measurements did not show a universal speedup over JSON. Detailed timings, sizes, settings, and limits of the earlier comparison are in [BENCHMARKS.md](BENCHMARKS.md).
 
@@ -68,7 +68,7 @@ For filters, a registry of server-side adapters is proposed: the query specifies
 
 ## Custom model and notation
 
-GraphQL is not a syntax reference for Lita. Models use explicit fields with increasing numbers, and nested selections use `{ ... }` blocks. Binary carries a numeric selection tree; textual notation, model values, and transport have separate versions. The rules are described in [NOTATION.md](NOTATION.md) and [BINARY_QUERY.md](BINARY_QUERY.md).
+GraphQL is not a syntax reference for Lita. Models use explicit fields with increasing numbers, and nested selections use `{ ... }` blocks. Binary carries a numeric selection tree; textual notation, model values, and transport have separate versions. The rules are described in [spec/NOTATION.md](spec/NOTATION.md) and [spec/BINARY_QUERY.md](spec/BINARY_QUERY.md).
 
 ## Documents
 
@@ -84,23 +84,20 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [wasm/README.md](wasm/README.md) | Small WASM core, JS API, tape, batch, types, and limits |
 | [benchmarks/WASM_README.md](benchmarks/WASM_README.md) | Reproducing WASM measurements in Node and Chromium |
 | [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md) | JSON text versus a fully numeric binary AST: sizes and CPU in Node.js and Chromium |
-| [BINARY_QUERY.md](BINARY_QUERY.md) | Experimental AST profile 0.5, contract, exact JSON/hex examples, and support limits |
+| [spec/BINARY_QUERY.md](spec/BINARY_QUERY.md) | Implemented numeric AST profile 0.5, contract, exact JSON/hex examples, and support limits |
 | [benchmarks/QUERY_README.md](benchmarks/QUERY_README.md) | Repeating the fully binary query benchmark |
 | [NUMERIC_BENCHMARKS.md](NUMERIC_BENCHMARKS.md) | Completed numeric MessagePack and JSON comparison, sizes and CPU |
 | [benchmarks/NUMERIC_README.md](benchmarks/NUMERIC_README.md) | Commands to repeat the new benchmark and measurement limits |
-| [NUMERIC_WIRE.md](NUMERIC_WIRE.md) | Current binary wire 0.4: numeric keys and enums, exact hex examples |
-| [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md) | Model field IDs, output slots, aliases, and nested results |
-| [NOTATION.md](NOTATION.md) | Notation 0.4 for models and queries with selection blocks |
-| [SERVER_ADAPTER.md](SERVER_ADAPTER.md) | Generated application adapter and execution plan |
-| [TRANSPORTS.md](TRANSPORTS.md) | HTTP/RPC, pipe, WebSocket, and representation selection |
-| [JSON_STREAM.md](JSON_STREAM.md) | Named JSON stream, exact types, and tags |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Requirements with identifiers, first-stage scope, and acceptance criteria |
-| [BINARY_STREAMS.md](BINARY_STREAMS.md) | Binary representation, schemaless codec candidates, server/browser, and `Stream<T>` |
-| [WIRE_FORMAT.md](WIRE_FORMAT.md) | Draft-0.3: prefix, frames, types, operation codes, states, and completion |
+| [spec/NUMERIC_WIRE.md](spec/NUMERIC_WIRE.md) | Shared wire types and lifecycle, source 0.4 / AST 0.5 envelopes, numeric keys, and exact hex examples |
+| [spec/NUMERIC_PROJECTIONS.md](spec/NUMERIC_PROJECTIONS.md) | Model field IDs, output slots, aliases, and nested results |
+| [spec/NOTATION.md](spec/NOTATION.md) | Notation 0.4 for models and queries with selection blocks |
+| [spec/SERVER_ADAPTER.md](spec/SERVER_ADAPTER.md) | Generated application adapter and execution plan |
+| [spec/TRANSPORTS.md](spec/TRANSPORTS.md) | HTTP/RPC, pipe, WebSocket, and representation selection |
+| [spec/JSON_STREAM.md](spec/JSON_STREAM.md) | Named JSON stream, exact types, and tags |
+| [spec/REQUIREMENTS.md](spec/REQUIREMENTS.md) | Requirements with identifiers, first-stage scope, and acceptance criteria |
 | [BENCHMARKS.md](BENCHMARKS.md) | Completed JSON/MessagePack/CBOR comparison in Node.js and Chromium |
 | [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
-| [DESIGN.md](DESIGN.md) | Selection, filter execution, scheduler, response events, and errors |
-| [DECISIONS.md](DECISIONS.md) | Proposals, open questions, and next-step order |
+| [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
 | [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
 | [examples/response.ndjson](examples/response.ndjson) | Sequential delivery of three successful results |

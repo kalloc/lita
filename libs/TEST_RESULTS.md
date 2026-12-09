@@ -2,7 +2,9 @@
 
 **English-only update verified on 2026-12-09T19:39:44.841353+00:00. All six stages of the shared launcher completed successfully.** Documentation, examples and package metadata are in English. Unicode fixture values and protocol behavior are unchanged.
 
-Full machine-readable result: [summary.json](test-results/final/summary.json). Environment, package, and additional verification details: [verification.json](test-results/final/verification.json).
+Full machine-readable result: [summary.json](verification/final/summary.json). Environment, package, and additional verification details: [verification.json](verification/final/verification.json).
+
+These records describe the [initial published SDK snapshot](https://github.com/kalloc/lita/tree/bd2c5565b03dc8a869d92ed0778db9892e8cc4c1/libs). The [source manifest](verification/final/source-sha256.json) records that revision, including its documentation. Subsequent documentation cleanup does not change those historical hashes.
 
 ## Completed stages
 
@@ -15,7 +17,7 @@ Full machine-readable result: [summary.json](test-results/final/summary.json). E
 | Python unittest | 32 test methods, all passed |
 | Shared cross-language corpus | 2316 checks, 0 failures |
 
-Logs for each stage are in [test-results/final](test-results/final). Groups, methods, and assertions have different levels of granularity; they should not be added together as a single number of “tests.”
+The launcher writes per-stage logs locally under `test-results/`; generated logs are excluded from Git. The compact recorded results are retained in [verification/final](verification/final). Groups, methods, and assertions have different levels of granularity; they should not be added together as a single number of “tests.”
 
 ## Encoding compatibility
 
@@ -76,12 +78,12 @@ python3 run_tests.py --language python
 python3 run_tests.py --conformance-only
 ```
 
-Go compiler, Node.js/npm, and Python are required. The `LITA_GO` variable selects a compiler outside PATH. The browser stage runs by default; only explicit `--skip-browser` skips it and records the omission in the summary. New results are written to `test-results/` by default; the saved final run is in `test-results/final/`.
+Go compiler, Node.js/npm, and Python are required. The `LITA_GO` variable selects a compiler outside PATH. The browser stage runs by default; only explicit `--skip-browser` skips it and records the omission in the summary. New results are written to the ignored `test-results/` directory by default. The recorded run is retained separately in `verification/final/`.
 
 ## Verified packages
 
-- [JS tarball](js/dist/lita-protocol-0.1.0.tgz): 17309 bytes, installed in a separate temporary project. Public import, default finite and explicit open StreamRef, exact native64 values, special types, and binary roundtrip were checked. It contains 10 runtime/API/docs files; npm installs the dependencies.
-- [Python wheel](python/dist/lita_protocol-0.1.0-py3-none-any.whl): 18590 bytes, installed in a separate environment and checked with an example. Every `src/lita` file matches the corresponding file inside the wheel.
+- JS tarball `lita-protocol-0.1.0.tgz` ([installation receipt](verification/packages/javascript.json)): 17309 bytes, installed in a separate temporary project. Public import, default finite and explicit open StreamRef, exact native64 values, special types, and binary roundtrip were checked. It contains 10 runtime/API/docs files; npm installs the dependencies.
+- Python wheel `lita_protocol-0.1.0-py3-none-any.whl` ([installation receipt](verification/packages/python.json)): 18590 bytes, installed in a separate environment and checked with an example. Every `src/lita` file matches the corresponding file inside the wheel.
 - Go is provided as the source module `lita.local/sdk`; `go test` and CLI compilation used the same compiler. Local `replace` instructions are in [go/README.md](go/README.md).
 
 The packages were not published to external registries. Package installation checks and the shared corpus results apply to this local release.
@@ -90,6 +92,16 @@ The packages were not published to external registries. Package installation che
 | --- | --- |
 | JS `.tgz` | `3d375ab038134b3e9e8cda9f009ab350849ee0d78827693aa80552bd033a6750` |
 | Python `.whl` | `fcc149331fd70af600d66e9a3676d1ddbdd32c5278c9f40b4b81e8a23cf1a413` |
+
+Package archives are generated locally and excluded from Git. To build current packages from the repository root:
+
+```bash
+mkdir -p libs/js/dist
+npm pack ./libs/js --pack-destination libs/js/dist
+python3 -m pip wheel --no-deps ./libs/python --wheel-dir libs/python/dist
+```
+
+The hashes above identify the historical packages that were tested; rebuilding a package after documentation or packaging changes can produce a different hash.
 
 ## Environment and scope of the result
 

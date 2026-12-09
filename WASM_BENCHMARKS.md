@@ -20,7 +20,7 @@ The previous query experiment’s fixtures were used unchanged: `small_order` an
 
 | Artifact | Uncompressed, B | gzip 6, B | Brotli 5, B |
 |---|---:|---:|---:|
-| [lita-codec.wasm](wasm/dist/lita-codec.wasm) — executable core | 2867 | 1452 | 1399 |
+| `lita-codec.wasm` — executable core ([build locally](wasm/README.md#build-and-checks)) | 2867 | 1452 | 1399 |
 | [codec.mjs](wasm/codec.mjs) — JS wrapper, unminified source file | 12284 | 3580 | 3384 |
 | [core.ts](wasm/core.ts) — compiler input, not a runtime dependency | 12409 | 3212 | 3055 |
 
@@ -131,7 +131,7 @@ In particular, Node `small_order / stageTapeBatch` has an IQR of **74.85%** of i
 
 Each runtime passed **1536 semantic checks**, **128 exact-wire-match checks**, **8 buffer-ownership checks**, **256 retained encode-output checks**, **640 numeric-tree checks**, and **384 tape checks**. Between Node and Chromium, **16 checks** cover both implementations as producer and consumer, both fixtures, and both directions, checking numeric Map and named AST. See [cross-runtime.json](benchmarks/wasm-query-results/cross-runtime.json).
 
-A separate saved [unit self-test](wasm/dist/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](wasm/test.mjs).
+A separate saved [unit self-test](benchmarks/wasm-query-results/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](wasm/test.mjs).
 
 Supported values are `nil`, `bool`, `u32` integers, UTF-8 strings, bin, arrays, and maps with positive `u32` keys. Negative and fractional numbers, `-0`, 64-bit numbers/BigInt, extensions, and arbitrary JS objects are outside this codec. This is a subset for the current queries, not a complete MessagePack implementation or full coverage of Lita model types.
 
@@ -169,8 +169,8 @@ Sources and WASM were checked by SHA256 before and after the run; all **16 value
 | [../wasm/build.mjs](benchmarks/../wasm/build.mjs) | `36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0` |
 | [../wasm/package.json](benchmarks/../wasm/package.json) | `811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4` |
 | [../wasm/package-lock.json](benchmarks/../wasm/package-lock.json) | `cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d` |
-| [../wasm/dist/lita-codec.wasm](benchmarks/../wasm/dist/lita-codec.wasm) | `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4` |
-| [../wasm/dist/build-info.json](benchmarks/../wasm/dist/build-info.json) | `7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8` |
+| `../wasm/dist/lita-codec.wasm` ([measured snapshot](benchmarks/measured-source-snapshot.zip)) | `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4` |
+| [../wasm/dist/build-info.json](benchmarks/wasm-query-results/build-info.json) | `7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8` |
 
 ## Reproduction
 
@@ -188,7 +188,7 @@ node wasm-query-run.mjs --self-check
 node wasm-query-run.mjs --output=wasm-query-results-repeat
 ```
 
-The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from [build-info.json](wasm/dist/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages.
+The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from the recorded [build-info.json](benchmarks/wasm-query-results/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages. `wasm/dist/` and browser build directories are generated locally and ignored by Git; build the module before running the checks or benchmarks.
 
 Standalone browser page after building the module:
 
@@ -204,5 +204,7 @@ To rebuild only this report and aggregate from saved data, without timing, build
 ```bash
 python3 wasm-query-report.py
 ```
+
+This command also works in a clean checkout without `dist` directories. It reads the saved build and self-test receipts from `wasm-query-results` and verifies the original measured source and binary bytes through the historical snapshot.
 
 Raw result files: [node.json](benchmarks/wasm-query-results/node.json), [browser.json](benchmarks/wasm-query-results/browser.json), [settings.json](benchmarks/wasm-query-results/settings.json), and [environment.json](benchmarks/wasm-query-results/environment.json). JSON text versus binary-format comparison is covered separately in [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md).

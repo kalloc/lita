@@ -1,7 +1,0 @@
-go: encoded 84/84 vectors
-js: encoded 84/84 vectors
-python: encoded 84/84 vectors
-go: checked 688 decoded values, malformed inputs and commands
-js: checked 688 decoded values, malformed inputs and commands
-python: checked 688 decoded values, malformed inputs and commands
-{"passed": true, "checks": 2316, "failures": 0, "result": "/workspace/scratch/4ec6b18213e0/lita/libs/test-results/final/conformance.json"}
