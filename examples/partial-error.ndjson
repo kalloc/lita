@@ -1,0 +1,5 @@
+{"protocol":"lita/0.1","requestId":"req-demo-01","seq":0,"type":"start","schemaVersion":"demo-1","consistency":"source-defined","branches":[{"branchId":"offers","path":["offers"]},{"branchId":"profile","path":["profile"]},{"branchId":"statistics","path":["statistics"]}]}
+{"protocol":"lita/0.1","requestId":"req-demo-01","seq":1,"type":"result","branchId":"profile","path":["profile"],"data":{"id":"demo-user-1","displayName":"Demo user","reputation":{"score":87}}}
+{"protocol":"lita/0.1","requestId":"req-demo-01","seq":2,"type":"result","branchId":"offers","path":["offers"],"data":[{"id":"offer-2","username":"demo_two","price":150,"currency":"TON"},{"id":"offer-4","username":"demo_four","price":320,"currency":"TON"}]}
+{"protocol":"lita/0.1","requestId":"req-demo-01","seq":3,"type":"error","branchId":"statistics","path":["statistics"],"error":{"code":"DEADLINE_EXCEEDED","message":"Statistics resolver exceeded its configured deadline.","retryable":true}}
+{"protocol":"lita/0.1","requestId":"req-demo-01","seq":4,"type":"complete","status":"partial","summary":{"succeeded":2,"failed":1}}

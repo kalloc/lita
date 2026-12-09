@@ -1,0 +1,3006 @@
+{
+  "startedAt": "2026-12-09T16:08:49.921Z",
+  "finishedAt": "2026-12-09T16:09:38.556Z",
+  "settings": {
+    "rounds": 7,
+    "targetMs": 60,
+    "warmupMs": 80,
+    "maxIterations": 1048576,
+    "timer": "performance.now",
+    "sampleMetric": "microseconds per full event averaged over each timed batch; not individual-message latency percentiles",
+    "quantileMethod": "linear interpolation at (n - 1) * p",
+    "iterationPolicy": "calibrated per fixture/codec/metric; whole corpus multiples; fixed across measured rounds",
+    "orderPolicy": "metric and codec order rotated per round and fixture; Node and browser measured sequentially",
+    "observableSink": "O(1) output header/size read and final output retained; no recursive walk during raw decode",
+    "utf8Baseline": "JSON UTF-8 includes reused TextEncoder/TextDecoder; jsonText metrics omit explicit UTF-8 work",
+    "textMetricScope": "JS string processing suitable for WebSocket text API; browser-managed UTF-8 and network work is not measured",
+    "includedEndToEnd": "named semantic event to encoded representation, or encoded representation to same named typed event, using prebuilt selection plan",
+    "excluded": [
+      "query parsing",
+      "plan compilation",
+      "model validation",
+      "full untrusted-wire validation",
+      "resolver execution",
+      "network",
+      "WebSocket framing",
+      "compression"
+    ],
+    "fixtureDescriptions": [
+      {
+        "id": "query",
+        "description": "Source-form request; identical DSL text in both representations",
+        "corpusSize": 64
+      },
+      {
+        "id": "cancel",
+        "description": "Per-stream cancellation with string request identifier retained",
+        "corpusSize": 64
+      },
+      {
+        "id": "order_small",
+        "description": "Order result with three line items, customer/profile and exact I64 money",
+        "corpusSize": 64
+      },
+      {
+        "id": "chat_open",
+        "description": "Conversation result with three participants and an open StreamRef",
+        "corpusSize": 64
+      },
+      {
+        "id": "chat_item",
+        "description": "One chat stream item with nested sender/profile and exact U64 timestamp",
+        "corpusSize": 64
+      },
+      {
+        "id": "order_items10",
+        "description": "One valid Order result with ten OrderItem values; not list<Order>",
+        "corpusSize": 8
+      },
+      {
+        "id": "order_items100",
+        "description": "One valid Order result with 100 OrderItem values; not batched protocol events",
+        "corpusSize": 8
+      },
+      {
+        "id": "unicode_chat",
+        "description": "Long multilingual chat item with quotes, slashes, newlines and emoji",
+        "corpusSize": 8
+      }
+    ]
+  },
+  "codecProfiles": [
+    {
+      "id": "json",
+      "label": "Named JSON lita-0.3",
+      "format": "JSON UTF-8",
+      "options": {
+        "encoding": "UTF-8",
+        "reusedTextCodecs": true,
+        "fatalUtf8": true,
+        "preparedWire": "plain named objects with prebuilt exact I64/U64/StreamRef tags",
+        "semanticEncode": "JSON.stringify canonical objects; typed wrappers implement toJSON; no full-tree pre-clone",
+        "semanticDecode": "JSON.parse then in-place restoration of typed tags",
+        "scope": "trusted fixture subset; no full duplicate-key/UTF-8-surrogate/limit validation"
+      },
+      "nativeAcceleration": false
+    },
+    {
+      "id": "msgpack",
+      "label": "Numeric MessagePack wire-0.4",
+      "format": "MessagePack",
+      "options": {
+        "useRecords": false,
+        "mapsAsObjects": false,
+        "sequential": false,
+        "structuredClone": false,
+        "bundleStrings": false,
+        "useFloat32": 0,
+        "variableMapSize": true,
+        "moreTypes": false,
+        "useBigIntExtension": false,
+        "largeBigIntToFloat": false,
+        "largeBigIntToString": false,
+        "int64AsType": "bigint",
+        "copyBuffers": false,
+        "reusedInstances": true,
+        "extensions": {
+          "StreamRef": 1,
+          "I64": 4,
+          "U64": 5
+        },
+        "semanticEncode": "fixed protocol/selection plan builds numeric Maps; then generic MessagePack encode",
+        "semanticDecode": "generic decode to numeric Maps/typed extensions; then plan restores named objects",
+        "scope": "trusted fixture subset; no full duplicate-key/limit/lifecycle validation"
+      },
+      "nativeAcceleration": false
+    }
+  ],
+  "correctness": {
+    "passed": true,
+    "semanticChecks": 3440,
+    "numericTreesChecked": 688,
+    "details": [
+      {
+        "fixture": "query",
+        "codec": "json",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "query",
+        "codec": "msgpack",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "cancel",
+        "codec": "json",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "cancel",
+        "codec": "msgpack",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "order_small",
+        "codec": "json",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "order_small",
+        "codec": "msgpack",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "chat_open",
+        "codec": "json",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "chat_open",
+        "codec": "msgpack",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "chat_item",
+        "codec": "json",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "chat_item",
+        "codec": "msgpack",
+        "values": 64,
+        "passed": true
+      },
+      {
+        "fixture": "order_items10",
+        "codec": "json",
+        "values": 8,
+        "passed": true
+      },
+      {
+        "fixture": "order_items10",
+        "codec": "msgpack",
+        "values": 8,
+        "passed": true
+      },
+      {
+        "fixture": "order_items100",
+        "codec": "json",
+        "values": 8,
+        "passed": true
+      },
+      {
+        "fixture": "order_items100",
+        "codec": "msgpack",
+        "values": 8,
+        "passed": true
+      },
+      {
+        "fixture": "unicode_chat",
+        "codec": "json",
+        "values": 8,
+        "passed": true
+      },
+      {
+        "fixture": "unicode_chat",
+        "codec": "msgpack",
+        "values": 8,
+        "passed": true
+      }
+    ],
+    "selfTest": {
+      "passed": true,
+      "checks": 1391,
+      "fixtures": [
+        {
+          "id": "query",
+          "entries": 64
+        },
+        {
+          "id": "cancel",
+          "entries": 64
+        },
+        {
+          "id": "order_small",
+          "entries": 64
+        },
+        {
+          "id": "chat_open",
+          "entries": 64
+        },
+        {
+          "id": "chat_item",
+          "entries": 64
+        },
+        {
+          "id": "order_items10",
+          "entries": 8
+        },
+        {
+          "id": "order_items100",
+          "entries": 8
+        },
+        {
+          "id": "unicode_chat",
+          "entries": 8
+        }
+      ],
+      "aliasRepeatedField": true,
+      "typedBoundaries": true,
+      "numericKeys": true,
+      "cancellationGolden19Bytes": true,
+      "scope": "valid fixture semantic equality and listed boundary cases; not full malformed-input or lifecycle conformance"
+    }
+  },
+  "results": [
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 11840,
+      "samplesUs": [
+        5.3125,
+        1.91723,
+        1.782095,
+        1.731419,
+        1.773649,
+        1.900338,
+        1.680743
+      ],
+      "samplesMs": [
+        62.9,
+        22.7,
+        21.1,
+        20.5,
+        21,
+        22.5,
+        19.9
+      ],
+      "medianUs": 1.782095,
+      "iqrUs": 0.15625,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 12928,
+      "samplesUs": [
+        2.815594,
+        1.933787,
+        1.724938,
+        1.964728,
+        1.794554,
+        1.80229,
+        2.05755
+      ],
+      "samplesMs": [
+        36.4,
+        25,
+        22.3,
+        25.4,
+        23.2,
+        23.3,
+        26.6
+      ],
+      "medianUs": 1.933787,
+      "iqrUs": 0.212717,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 69440,
+      "samplesUs": [
+        0.868376,
+        0.973502,
+        0.918779,
+        0.960541,
+        0.879896,
+        0.94182,
+        0.858295
+      ],
+      "samplesMs": [
+        60.3,
+        67.6,
+        63.8,
+        66.7,
+        61.1,
+        65.4,
+        59.6
+      ],
+      "medianUs": 0.918779,
+      "iqrUs": 0.077045,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 59904,
+      "samplesUs": [
+        0.993256,
+        1.036659,
+        1.053352,
+        1.093416,
+        1.018296,
+        0.989917,
+        1.03332
+      ],
+      "samplesMs": [
+        59.5,
+        62.1,
+        63.1,
+        65.5,
+        61,
+        59.3,
+        61.9
+      ],
+      "medianUs": 1.03332,
+      "iqrUs": 0.039229,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 207168,
+      "samplesUs": [
+        0.315686,
+        0.295895,
+        0.285758,
+        0.315686,
+        0.306515,
+        0.292999,
+        0.295412
+      ],
+      "samplesMs": [
+        65.4,
+        61.3,
+        59.2,
+        65.4,
+        63.5,
+        60.7,
+        61.2
+      ],
+      "medianUs": 0.295895,
+      "iqrUs": 0.016895,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 219456,
+      "samplesUs": [
+        0.328084,
+        0.301199,
+        0.295731,
+        0.29163,
+        0.314869,
+        0.333552,
+        0.290719
+      ],
+      "samplesMs": [
+        72,
+        66.1,
+        64.9,
+        64,
+        69.1,
+        73.2,
+        63.8
+      ],
+      "medianUs": 0.301199,
+      "iqrUs": 0.027796,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 112128,
+      "samplesUs": [
+        0.583262,
+        0.532427,
+        0.52886,
+        0.546697,
+        0.560074,
+        0.532427,
+        0.526184
+      ],
+      "samplesMs": [
+        65.4,
+        59.7,
+        59.3,
+        61.3,
+        62.8,
+        59.7,
+        59
+      ],
+      "medianUs": 0.532427,
+      "iqrUs": 0.022742,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 90432,
+      "samplesUs": [
+        0.663482,
+        0.681175,
+        0.672328,
+        0.662376,
+        0.651318,
+        0.649107,
+        0.671223
+      ],
+      "samplesMs": [
+        60,
+        61.6,
+        60.8,
+        59.9,
+        58.9,
+        58.7,
+        60.7
+      ],
+      "medianUs": 0.663482,
+      "iqrUs": 0.014928,
+      "rawBytesMean": 567.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 19904,
+      "samplesUs": [
+        2.095056,
+        1.421825,
+        0.859124,
+        0.869172,
+        1.060088,
+        1.095257,
+        1.080185
+      ],
+      "samplesMs": [
+        41.7,
+        28.3,
+        17.1,
+        17.3,
+        21.1,
+        21.8,
+        21.5
+      ],
+      "medianUs": 1.080185,
+      "iqrUs": 0.293911,
+      "rawBytesMean": 510.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 21952,
+      "samplesUs": [
+        3.088557,
+        1.261844,
+        1.32562,
+        1.339286,
+        1.917821,
+        1.330175,
+        1.330175
+      ],
+      "samplesMs": [
+        67.8,
+        27.7,
+        29.1,
+        29.4,
+        42.1,
+        29.2,
+        29.2
+      ],
+      "medianUs": 1.330175,
+      "iqrUs": 0.300656,
+      "rawBytesMean": 510.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 76096,
+      "samplesUs": [
+        0.683347,
+        0.547992,
+        0.583474,
+        0.559819,
+        0.551934,
+        0.583474,
+        0.545364
+      ],
+      "samplesMs": [
+        52,
+        41.7,
+        44.4,
+        42.6,
+        42,
+        44.4,
+        41.5
+      ],
+      "medianUs": 0.559819,
+      "iqrUs": 0.03351,
+      "rawBytesMean": 510.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 109824,
+      "samplesUs": [
+        0.582751,
+        0.624636,
+        0.587303,
+        0.54906,
+        0.561808,
+        0.620994,
+        0.563629
+      ],
+      "samplesMs": [
+        64,
+        68.6,
+        64.5,
+        60.3,
+        61.7,
+        68.2,
+        61.9
+      ],
+      "medianUs": 0.582751,
+      "iqrUs": 0.04143,
+      "rawBytesMean": 510.6875,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 56512,
+      "samplesUs": [
+        1.877477,
+        1.765997,
+        1.06526,
+        1.169663,
+        1.0688,
+        1.090034,
+        1.093573
+      ],
+      "samplesMs": [
+        106.1,
+        99.8,
+        60.2,
+        66.1,
+        60.4,
+        61.6,
+        61.8
+      ],
+      "medianUs": 1.093573,
+      "iqrUs": 0.388413,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 58880,
+      "samplesUs": [
+        1.452106,
+        3.131793,
+        1.03091,
+        1.18716,
+        1.037704,
+        1.302649,
+        1.075068
+      ],
+      "samplesMs": [
+        85.5,
+        184.4,
+        60.7,
+        69.9,
+        61.1,
+        76.7,
+        63.3
+      ],
+      "medianUs": 1.18716,
+      "iqrUs": 0.320992,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 137792,
+      "samplesUs": [
+        0.723554,
+        0.441971,
+        0.449954,
+        0.473903,
+        0.465194,
+        0.449954,
+        0.46084
+      ],
+      "samplesMs": [
+        99.7,
+        60.9,
+        62,
+        65.3,
+        64.1,
+        62,
+        63.5
+      ],
+      "medianUs": 0.46084,
+      "iqrUs": 0.019595,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 51840,
+      "samplesUs": [
+        0.952932,
+        0.570988,
+        0.543981,
+        0.850694,
+        0.831404,
+        0.557485,
+        0.821759
+      ],
+      "samplesMs": [
+        49.4,
+        29.6,
+        28.2,
+        44.1,
+        43.1,
+        28.9,
+        42.6
+      ],
+      "medianUs": 0.821759,
+      "iqrUs": 0.276813,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 258688,
+      "samplesUs": [
+        0.242763,
+        0.265571,
+        0.202174,
+        0.454988,
+        0.315051,
+        0.305001,
+        0.299202
+      ],
+      "samplesMs": [
+        62.8,
+        68.7,
+        52.3,
+        117.7,
+        81.5,
+        78.9,
+        77.4
+      ],
+      "medianUs": 0.299202,
+      "iqrUs": 0.055859,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 276096,
+      "samplesUs": [
+        0.216229,
+        0.233977,
+        0.210796,
+        0.296998,
+        0.256795,
+        0.229992,
+        0.208623
+      ],
+      "samplesMs": [
+        59.7,
+        64.6,
+        58.2,
+        82,
+        70.9,
+        63.5,
+        57.6
+      ],
+      "medianUs": 0.229992,
+      "iqrUs": 0.031873,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 217984,
+      "samplesUs": [
+        0.234421,
+        0.237173,
+        0.250936,
+        0.324336,
+        0.256441,
+        0.246348,
+        0.24222
+      ],
+      "samplesMs": [
+        51.1,
+        51.7,
+        54.7,
+        70.7,
+        55.9,
+        53.7,
+        52.8
+      ],
+      "medianUs": 0.246348,
+      "iqrUs": 0.013992,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 160000,
+      "samplesUs": [
+        0.348125,
+        0.36375,
+        0.34375,
+        0.379375,
+        0.36375,
+        0.376875,
+        0.365625
+      ],
+      "samplesMs": [
+        55.7,
+        58.2,
+        55,
+        60.7,
+        58.2,
+        60.3,
+        58.5
+      ],
+      "medianUs": 0.36375,
+      "iqrUs": 0.015313,
+      "rawBytesMean": 75.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 246464,
+      "samplesUs": [
+        0.221128,
+        0.23898,
+        0.219505,
+        0.265353,
+        0.224779,
+        0.245066,
+        0.238574
+      ],
+      "samplesMs": [
+        54.5,
+        58.9,
+        54.1,
+        65.4,
+        55.4,
+        60.4,
+        58.8
+      ],
+      "medianUs": 0.238574,
+      "iqrUs": 0.01907,
+      "rawBytesMean": 23.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 155520,
+      "samplesUs": [
+        0.630144,
+        0.379372,
+        0.359439,
+        0.367155,
+        0.353652,
+        0.360725,
+        0.365226
+      ],
+      "samplesMs": [
+        98,
+        59,
+        55.9,
+        57.1,
+        55,
+        56.1,
+        56.8
+      ],
+      "medianUs": 0.365226,
+      "iqrUs": 0.013182,
+      "rawBytesMean": 23.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 279680,
+      "samplesUs": [
+        0.243135,
+        0.238844,
+        0.240275,
+        0.235984,
+        0.240632,
+        0.242777,
+        0.224185
+      ],
+      "samplesMs": [
+        68,
+        66.8,
+        67.2,
+        66,
+        67.3,
+        67.9,
+        62.7
+      ],
+      "medianUs": 0.240275,
+      "iqrUs": 0.004291,
+      "rawBytesMean": 23.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 241280,
+      "samplesUs": [
+        0.2437,
+        0.254891,
+        0.2437,
+        0.24743,
+        0.245773,
+        0.253233,
+        0.242042
+      ],
+      "samplesMs": [
+        58.8,
+        61.5,
+        58.8,
+        59.7,
+        59.3,
+        61.1,
+        58.4
+      ],
+      "medianUs": 0.245773,
+      "iqrUs": 0.006631,
+      "rawBytesMean": 23.84375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 16320,
+      "samplesUs": [
+        3.498775,
+        3.584559,
+        3.357843,
+        3.547794,
+        3.468137,
+        3.498775,
+        4.589461
+      ],
+      "samplesMs": [
+        57.1,
+        58.5,
+        54.8,
+        57.9,
+        56.6,
+        57.1,
+        74.9
+      ],
+      "medianUs": 3.498775,
+      "iqrUs": 0.082721,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 11072,
+      "samplesUs": [
+        4.949422,
+        5.175217,
+        5.084899,
+        4.696532,
+        5.012645,
+        4.714595,
+        4.922327
+      ],
+      "samplesMs": [
+        54.8,
+        57.3,
+        56.3,
+        52,
+        55.5,
+        52.2,
+        54.5
+      ],
+      "medianUs": 4.949422,
+      "iqrUs": 0.230311,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 23680,
+      "samplesUs": [
+        2.943412,
+        2.736486,
+        2.918074,
+        2.884291,
+        2.567568,
+        2.816723,
+        2.880068
+      ],
+      "samplesMs": [
+        69.7,
+        64.8,
+        69.1,
+        68.3,
+        60.8,
+        66.7,
+        68.2
+      ],
+      "medianUs": 2.880068,
+      "iqrUs": 0.124578,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 15104,
+      "samplesUs": [
+        4.667638,
+        4.707362,
+        4.416049,
+        4.243909,
+        4.25715,
+        4.475636,
+        4.151218
+      ],
+      "samplesMs": [
+        70.5,
+        71.1,
+        66.7,
+        64.1,
+        64.3,
+        67.6,
+        62.7
+      ],
+      "medianUs": 4.416049,
+      "iqrUs": 0.321107,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 36032,
+      "samplesUs": [
+        1.848357,
+        1.973246,
+        1.765098,
+        1.679063,
+        1.717917,
+        1.792851,
+        1.742895
+      ],
+      "samplesMs": [
+        66.6,
+        71.1,
+        63.6,
+        60.5,
+        61.9,
+        64.6,
+        62.8
+      ],
+      "medianUs": 1.765098,
+      "iqrUs": 0.090198,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 19584,
+      "samplesUs": [
+        3.247549,
+        3.114788,
+        3.125,
+        3.390523,
+        2.97692,
+        3.293505,
+        3.007557
+      ],
+      "samplesMs": [
+        63.6,
+        61,
+        61.2,
+        66.4,
+        58.3,
+        64.5,
+        58.9
+      ],
+      "medianUs": 3.125,
+      "iqrUs": 0.209355,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 25152,
+      "samplesUs": [
+        2.576336,
+        2.349714,
+        2.30598,
+        2.250318,
+        2.242366,
+        2.266221,
+        2.309955
+      ],
+      "samplesMs": [
+        64.8,
+        59.1,
+        58,
+        56.6,
+        56.4,
+        57,
+        58.1
+      ],
+      "medianUs": 2.30598,
+      "iqrUs": 0.071565,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 16704,
+      "samplesUs": [
+        3.831418,
+        3.87931,
+        3.627874,
+        3.91523,
+        3.532088,
+        3.573994,
+        3.66978
+      ],
+      "samplesMs": [
+        64,
+        64.8,
+        60.6,
+        65.4,
+        59,
+        59.7,
+        61.3
+      ],
+      "medianUs": 3.66978,
+      "iqrUs": 0.25443,
+      "rawBytesMean": 693.625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 17664,
+      "samplesUs": [
+        6.487772,
+        3.894928,
+        3.798687,
+        4.144022,
+        3.58356,
+        3.645833,
+        3.640172
+      ],
+      "samplesMs": [
+        114.6,
+        68.8,
+        67.1,
+        73.2,
+        63.3,
+        64.4,
+        64.3
+      ],
+      "medianUs": 3.798687,
+      "iqrUs": 0.376472,
+      "rawBytesMean": 273.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 10432,
+      "samplesUs": [
+        5.684433,
+        6.173313,
+        5.348926,
+        5.281825,
+        5.281825,
+        5.33934,
+        5.473543
+      ],
+      "samplesMs": [
+        59.3,
+        64.4,
+        55.8,
+        55.1,
+        55.1,
+        55.7,
+        57.1
+      ],
+      "medianUs": 5.348926,
+      "iqrUs": 0.268405,
+      "rawBytesMean": 273.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 32000,
+      "samplesUs": [
+        1.85,
+        1.9375,
+        1.846875,
+        1.853125,
+        1.83125,
+        1.84375,
+        1.94375
+      ],
+      "samplesMs": [
+        59.2,
+        62,
+        59.1,
+        59.3,
+        58.6,
+        59,
+        62.2
+      ],
+      "medianUs": 1.85,
+      "iqrUs": 0.05,
+      "rawBytesMean": 273.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 18368,
+      "samplesUs": [
+        3.070557,
+        3.114111,
+        3.103223,
+        3.059669,
+        3.043336,
+        3.065113,
+        3.206664
+      ],
+      "samplesMs": [
+        56.4,
+        57.2,
+        57,
+        56.2,
+        55.9,
+        56.3,
+        58.9
+      ],
+      "medianUs": 3.070557,
+      "iqrUs": 0.046276,
+      "rawBytesMean": 273.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 18112,
+      "samplesUs": [
+        3.743375,
+        3.323763,
+        3.461793,
+        3.367933,
+        3.737853,
+        3.837235,
+        3.290636
+      ],
+      "samplesMs": [
+        67.8,
+        60.2,
+        62.7,
+        61,
+        67.7,
+        69.5,
+        59.6
+      ],
+      "medianUs": 3.461793,
+      "iqrUs": 0.394766,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 11904,
+      "samplesUs": [
+        4.569892,
+        4.679099,
+        6.031586,
+        4.22547,
+        4.435484,
+        4.611895,
+        4.779906
+      ],
+      "samplesMs": [
+        54.4,
+        55.7,
+        71.8,
+        50.3,
+        52.8,
+        54.9,
+        56.9
+      ],
+      "medianUs": 4.611895,
+      "iqrUs": 0.226815,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 26560,
+      "samplesUs": [
+        2.349398,
+        2.417169,
+        2.518825,
+        2.548946,
+        2.5,
+        2.503765,
+        2.292922
+      ],
+      "samplesMs": [
+        62.4,
+        64.2,
+        66.9,
+        67.7,
+        66.4,
+        66.5,
+        60.9
+      ],
+      "medianUs": 2.5,
+      "iqrUs": 0.128012,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 16192,
+      "samplesUs": [
+        4.384881,
+        3.477026,
+        3.841403,
+        3.92169,
+        3.532609,
+        3.717885,
+        3.884634
+      ],
+      "samplesMs": [
+        71,
+        56.3,
+        62.2,
+        63.5,
+        57.2,
+        60.2,
+        62.9
+      ],
+      "medianUs": 3.841403,
+      "iqrUs": 0.277915,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 38400,
+      "samplesUs": [
+        1.606771,
+        1.901042,
+        1.625,
+        1.632812,
+        1.682292,
+        1.661458,
+        1.630208
+      ],
+      "samplesMs": [
+        61.7,
+        73,
+        62.4,
+        62.7,
+        64.6,
+        63.8,
+        62.6
+      ],
+      "medianUs": 1.632812,
+      "iqrUs": 0.044271,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 23744,
+      "samplesUs": [
+        2.531166,
+        2.56907,
+        2.628032,
+        2.577493,
+        2.539589,
+        2.548012,
+        2.543801
+      ],
+      "samplesMs": [
+        60.1,
+        61,
+        62.4,
+        61.2,
+        60.3,
+        60.5,
+        60.4
+      ],
+      "medianUs": 2.548012,
+      "iqrUs": 0.031587,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 29376,
+      "samplesUs": [
+        1.988017,
+        1.981209,
+        2.008442,
+        2.103758,
+        1.994826,
+        1.99823,
+        1.994826
+      ],
+      "samplesMs": [
+        58.4,
+        58.2,
+        59,
+        61.8,
+        58.6,
+        58.7,
+        58.6
+      ],
+      "medianUs": 1.994826,
+      "iqrUs": 0.011914,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 18880,
+      "samplesUs": [
+        3.114407,
+        3.130297,
+        3.125,
+        3.289195,
+        3.225636,
+        3.167373,
+        3.199153
+      ],
+      "samplesMs": [
+        58.8,
+        59.1,
+        59,
+        62.1,
+        60.9,
+        59.8,
+        60.4
+      ],
+      "medianUs": 3.167373,
+      "iqrUs": 0.084746,
+      "rawBytesMean": 680.40625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 15936,
+      "samplesUs": [
+        3.627008,
+        3.633283,
+        3.840361,
+        3.608183,
+        3.570532,
+        3.73996,
+        4.480422
+      ],
+      "samplesMs": [
+        57.8,
+        57.9,
+        61.2,
+        57.5,
+        56.9,
+        59.6,
+        71.4
+      ],
+      "medianUs": 3.633283,
+      "iqrUs": 0.172565,
+      "rawBytesMean": 281.5625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 12480,
+      "samplesUs": [
+        5.657051,
+        5.512821,
+        5.793269,
+        5.761218,
+        5.320513,
+        5.064103,
+        4.919872
+      ],
+      "samplesMs": [
+        70.6,
+        68.8,
+        72.3,
+        71.9,
+        66.4,
+        63.2,
+        61.4
+      ],
+      "medianUs": 5.512821,
+      "iqrUs": 0.516827,
+      "rawBytesMean": 281.5625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 32704,
+      "samplesUs": [
+        1.969178,
+        1.981409,
+        1.816292,
+        1.904966,
+        1.886619,
+        1.837696,
+        1.822407
+      ],
+      "samplesMs": [
+        64.4,
+        64.8,
+        59.4,
+        62.3,
+        61.7,
+        60.1,
+        59.6
+      ],
+      "medianUs": 1.886619,
+      "iqrUs": 0.107021,
+      "rawBytesMean": 281.5625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 20352,
+      "samplesUs": [
+        3.002162,
+        2.903892,
+        3.011989,
+        3.021816,
+        2.938286,
+        2.879324,
+        2.85967
+      ],
+      "samplesMs": [
+        61.1,
+        59.1,
+        61.3,
+        61.5,
+        59.8,
+        58.6,
+        58.2
+      ],
+      "medianUs": 2.938286,
+      "iqrUs": 0.115468,
+      "rawBytesMean": 281.5625,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 22912,
+      "samplesUs": [
+        2.775838,
+        2.435405,
+        2.727828,
+        2.570705,
+        2.518331,
+        2.378666,
+        2.326292
+      ],
+      "samplesMs": [
+        63.6,
+        55.8,
+        62.5,
+        58.9,
+        57.7,
+        54.5,
+        53.3
+      ],
+      "medianUs": 2.518331,
+      "iqrUs": 0.242231,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 16512,
+      "samplesUs": [
+        3.421754,
+        3.227955,
+        3.421754,
+        3.30063,
+        3.724564,
+        3.77907,
+        3.227955
+      ],
+      "samplesMs": [
+        56.5,
+        53.3,
+        56.5,
+        54.5,
+        61.5,
+        62.4,
+        53.3
+      ],
+      "medianUs": 3.421754,
+      "iqrUs": 0.308866,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 29760,
+      "samplesUs": [
+        1.367608,
+        1.317204,
+        1.350806,
+        1.491935,
+        1.622984,
+        1.40793,
+        1.656586
+      ],
+      "samplesMs": [
+        40.7,
+        39.2,
+        40.2,
+        44.4,
+        48.3,
+        41.9,
+        49.3
+      ],
+      "medianUs": 1.40793,
+      "iqrUs": 0.198253,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 30464,
+      "samplesUs": [
+        2.176339,
+        2.10084,
+        2.412684,
+        2.21573,
+        1.923582,
+        2.235425,
+        1.880909
+      ],
+      "samplesMs": [
+        66.3,
+        64,
+        73.5,
+        67.5,
+        58.6,
+        68.1,
+        57.3
+      ],
+      "medianUs": 2.176339,
+      "iqrUs": 0.213367,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 65472,
+      "samplesUs": [
+        1.08596,
+        1.067632,
+        0.925587,
+        1.137891,
+        0.916422,
+        0.925587,
+        0.902676
+      ],
+      "samplesMs": [
+        71.1,
+        69.9,
+        60.6,
+        74.5,
+        60,
+        60.6,
+        59.1
+      ],
+      "medianUs": 0.925587,
+      "iqrUs": 0.155792,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 33088,
+      "samplesUs": [
+        1.843569,
+        1.900991,
+        1.798235,
+        1.925169,
+        2.08837,
+        1.746857,
+        1.852635
+      ],
+      "samplesMs": [
+        61,
+        62.9,
+        59.5,
+        63.7,
+        69.1,
+        57.8,
+        61.3
+      ],
+      "medianUs": 1.852635,
+      "iqrUs": 0.092178,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 58176,
+      "samplesUs": [
+        0.979785,
+        2.050674,
+        1.074326,
+        1.314975,
+        0.996975,
+        0.964315,
+        0.943688
+      ],
+      "samplesMs": [
+        57,
+        119.3,
+        62.5,
+        76.5,
+        58,
+        56.1,
+        54.9
+      ],
+      "medianUs": 0.996975,
+      "iqrUs": 0.2226,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 39552,
+      "samplesUs": [
+        1.509405,
+        1.567557,
+        1.656048,
+        1.456311,
+        1.466424,
+        1.451254,
+        1.534689
+      ],
+      "samplesMs": [
+        59.7,
+        62,
+        65.5,
+        57.6,
+        58,
+        57.4,
+        60.7
+      ],
+      "medianUs": 1.509405,
+      "iqrUs": 0.089755,
+      "rawBytesMean": 327.984375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 44736,
+      "samplesUs": [
+        1.39485,
+        1.477557,
+        1.672031,
+        1.334496,
+        1.484263,
+        1.564735,
+        1.408262
+      ],
+      "samplesMs": [
+        62.4,
+        66.1,
+        74.8,
+        59.7,
+        66.4,
+        70,
+        63
+      ],
+      "medianUs": 1.477557,
+      "iqrUs": 0.122943,
+      "rawBytesMean": 163.734375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 30848,
+      "samplesUs": [
+        2.022822,
+        2.129798,
+        2.301608,
+        2.048755,
+        2.356717,
+        2.107106,
+        2.321058
+      ],
+      "samplesMs": [
+        62.4,
+        65.7,
+        71,
+        63.2,
+        72.7,
+        65,
+        71.6
+      ],
+      "medianUs": 2.129798,
+      "iqrUs": 0.233402,
+      "rawBytesMean": 163.734375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 61312,
+      "samplesUs": [
+        1.022638,
+        1.012852,
+        1.255872,
+        1.00959,
+        1.029162,
+        0.973708,
+        1.066675
+      ],
+      "samplesMs": [
+        62.7,
+        62.1,
+        77,
+        61.9,
+        63.1,
+        59.7,
+        65.4
+      ],
+      "medianUs": 1.022638,
+      "iqrUs": 0.036698,
+      "rawBytesMean": 163.734375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 42240,
+      "samplesUs": [
+        1.49858,
+        1.463068,
+        1.47017,
+        1.47017,
+        1.453598,
+        1.460701,
+        1.403883
+      ],
+      "samplesMs": [
+        63.3,
+        61.8,
+        62.1,
+        62.1,
+        61.4,
+        61.7,
+        59.3
+      ],
+      "medianUs": 1.463068,
+      "iqrUs": 0.013021,
+      "rawBytesMean": 163.734375,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 9376,
+      "samplesUs": [
+        8.009812,
+        6.079352,
+        6.495307,
+        6.218003,
+        5.866041,
+        6.164676,
+        6.122014
+      ],
+      "samplesMs": [
+        75.1,
+        57,
+        60.9,
+        58.3,
+        55,
+        57.8,
+        57.4
+      ],
+      "medianUs": 6.164676,
+      "iqrUs": 0.255973,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 4800,
+      "samplesUs": [
+        7.666667,
+        7.729167,
+        7.958333,
+        8.604167,
+        8.125,
+        8.166667,
+        8.625
+      ],
+      "samplesMs": [
+        36.8,
+        37.1,
+        38.2,
+        41.3,
+        39,
+        39.2,
+        41.4
+      ],
+      "medianUs": 8.125,
+      "iqrUs": 0.541667,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 12072,
+      "samplesUs": [
+        5.119284,
+        5.251822,
+        5.641153,
+        5.334659,
+        4.912194,
+        5.053015,
+        5.003313
+      ],
+      "samplesMs": [
+        61.8,
+        63.4,
+        68.1,
+        64.4,
+        59.3,
+        61,
+        60.4
+      ],
+      "medianUs": 5.119284,
+      "iqrUs": 0.265076,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 7384,
+      "samplesUs": [
+        8.261105,
+        8.152763,
+        8.437161,
+        8.152763,
+        8.342362,
+        8.437161,
+        8.491333
+      ],
+      "samplesMs": [
+        61,
+        60.2,
+        62.3,
+        60.2,
+        61.6,
+        62.3,
+        62.7
+      ],
+      "medianUs": 8.342362,
+      "iqrUs": 0.230228,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 17984,
+      "samplesUs": [
+        3.291815,
+        3.330738,
+        3.286254,
+        3.397464,
+        3.386343,
+        3.319617,
+        3.430827
+      ],
+      "samplesMs": [
+        59.2,
+        59.9,
+        59.1,
+        61.1,
+        60.9,
+        59.7,
+        61.7
+      ],
+      "medianUs": 3.330738,
+      "iqrUs": 0.086188,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 12096,
+      "samplesUs": [
+        5.042989,
+        4.993386,
+        5.067791,
+        4.95205,
+        4.985119,
+        5.026455,
+        4.95205
+      ],
+      "samplesMs": [
+        61,
+        60.4,
+        61.3,
+        59.9,
+        60.3,
+        60.8,
+        59.9
+      ],
+      "medianUs": 4.993386,
+      "iqrUs": 0.066138,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 12656,
+      "samplesUs": [
+        4.653919,
+        4.677623,
+        4.677623,
+        4.653919,
+        5.546776,
+        4.653919,
+        4.614412
+      ],
+      "samplesMs": [
+        58.9,
+        59.2,
+        59.2,
+        58.9,
+        70.2,
+        58.9,
+        58.4
+      ],
+      "medianUs": 4.653919,
+      "iqrUs": 0.023704,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 7864,
+      "samplesUs": [
+        7.655137,
+        7.57884,
+        7.744151,
+        7.871312,
+        7.807731,
+        7.604273,
+        7.502543
+      ],
+      "samplesMs": [
+        60.2,
+        59.6,
+        60.9,
+        61.9,
+        61.4,
+        59.8,
+        59
+      ],
+      "medianUs": 7.655137,
+      "iqrUs": 0.184385,
+      "rawBytesMean": 1527.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 6032,
+      "samplesUs": [
+        13.395225,
+        8.90252,
+        8.753316,
+        8.587533,
+        8.935676,
+        9.300398,
+        9.316976
+      ],
+      "samplesMs": [
+        80.8,
+        53.7,
+        52.8,
+        51.8,
+        53.9,
+        56.1,
+        56.2
+      ],
+      "medianUs": 8.935676,
+      "iqrUs": 0.480769,
+      "rawBytesMean": 587.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 4976,
+      "samplesUs": [
+        12.299035,
+        12.258842,
+        14.248392,
+        12.439711,
+        11.997588,
+        12.660772,
+        12.78135
+      ],
+      "samplesMs": [
+        61.2,
+        61,
+        70.9,
+        61.9,
+        59.7,
+        63,
+        63.6
+      ],
+      "medianUs": 12.439711,
+      "iqrUs": 0.442122,
+      "rawBytesMean": 587.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 14960,
+      "samplesUs": [
+        3.94385,
+        3.94385,
+        4.01738,
+        3.897059,
+        3.917112,
+        4.411765,
+        3.983957
+      ],
+      "samplesMs": [
+        59,
+        59,
+        60.1,
+        58.3,
+        58.6,
+        66,
+        59.6
+      ],
+      "medianUs": 3.94385,
+      "iqrUs": 0.070187,
+      "rawBytesMean": 587.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 9128,
+      "samplesUs": [
+        6.69369,
+        6.463628,
+        6.584137,
+        6.386941,
+        6.365031,
+        7.372918,
+        6.956617
+      ],
+      "samplesMs": [
+        61.1,
+        59,
+        60.1,
+        58.3,
+        58.1,
+        67.3,
+        63.5
+      ],
+      "medianUs": 6.584137,
+      "iqrUs": 0.399869,
+      "rawBytesMean": 587.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 1456,
+      "samplesUs": [
+        39.07967,
+        40.590659,
+        44.436813,
+        40.041209,
+        41.208791,
+        43.612637,
+        37.912088
+      ],
+      "samplesMs": [
+        56.9,
+        59.1,
+        64.7,
+        58.3,
+        60,
+        63.5,
+        55.2
+      ],
+      "medianUs": 40.590659,
+      "iqrUs": 2.850275,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 840,
+      "samplesUs": [
+        50,
+        48.690476,
+        50.119048,
+        63.809524,
+        72.380952,
+        51.309524,
+        47.619048
+      ],
+      "samplesMs": [
+        42,
+        40.9,
+        42.1,
+        53.6,
+        60.8,
+        43.1,
+        40
+      ],
+      "medianUs": 50.119048,
+      "iqrUs": 8.214286,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 1600,
+      "samplesUs": [
+        37.9375,
+        37.3125,
+        39.875,
+        39.875,
+        37.75,
+        37.5,
+        38.5625
+      ],
+      "samplesMs": [
+        60.7,
+        59.7,
+        63.8,
+        63.8,
+        60.4,
+        60,
+        61.7
+      ],
+      "medianUs": 37.9375,
+      "iqrUs": 1.59375,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 976,
+      "samplesUs": [
+        60.45082,
+        59.836066,
+        59.221311,
+        62.192623,
+        59.528689,
+        59.32377,
+        61.168033
+      ],
+      "samplesMs": [
+        59,
+        58.4,
+        57.8,
+        60.7,
+        58.1,
+        57.9,
+        59.7
+      ],
+      "medianUs": 59.836066,
+      "iqrUs": 1.383197,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 2400,
+      "samplesUs": [
+        25.416667,
+        26.041667,
+        25.25,
+        25.833333,
+        25,
+        25.083333,
+        27
+      ],
+      "samplesMs": [
+        61,
+        62.5,
+        60.6,
+        62,
+        60,
+        60.2,
+        64.8
+      ],
+      "medianUs": 25.416667,
+      "iqrUs": 0.770833,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 1744,
+      "samplesUs": [
+        34.518349,
+        39.162844,
+        34.059633,
+        35.951835,
+        34.174312,
+        34.116972,
+        34.461009
+      ],
+      "samplesMs": [
+        60.2,
+        68.3,
+        59.4,
+        62.7,
+        59.6,
+        59.5,
+        60.1
+      ],
+      "medianUs": 34.461009,
+      "iqrUs": 1.08945,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 1592,
+      "samplesUs": [
+        36.243719,
+        35.929648,
+        35.80402,
+        36.494975,
+        35.427136,
+        36.243719,
+        35.80402
+      ],
+      "samplesMs": [
+        57.7,
+        57.2,
+        57,
+        58.1,
+        56.4,
+        57.7,
+        57
+      ],
+      "medianUs": 35.929648,
+      "iqrUs": 0.439698,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 976,
+      "samplesUs": [
+        59.221311,
+        58.913934,
+        58.196721,
+        58.094262,
+        58.29918,
+        60.348361,
+        61.372951
+      ],
+      "samplesMs": [
+        57.8,
+        57.5,
+        56.8,
+        56.7,
+        56.9,
+        58.9,
+        59.9
+      ],
+      "medianUs": 58.913934,
+      "iqrUs": 1.536885,
+      "rawBytesMean": 12359,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 712,
+      "samplesUs": [
+        76.685393,
+        77.106742,
+        75.421348,
+        86.797753,
+        165.02809,
+        79.634831,
+        90.308989
+      ],
+      "samplesMs": [
+        54.6,
+        54.9,
+        53.7,
+        61.8,
+        117.5,
+        56.7,
+        64.3
+      ],
+      "medianUs": 79.634831,
+      "iqrUs": 11.657303,
+      "rawBytesMean": 4761,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 544,
+      "samplesUs": [
+        105.514706,
+        119.485294,
+        125.367647,
+        125.551471,
+        133.455882,
+        105.698529,
+        95.220588
+      ],
+      "samplesMs": [
+        57.4,
+        65,
+        68.2,
+        68.3,
+        72.6,
+        57.5,
+        51.8
+      ],
+      "medianUs": 119.485294,
+      "iqrUs": 19.852941,
+      "rawBytesMean": 4761,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 2000,
+      "samplesUs": [
+        30.2,
+        31.55,
+        30.9,
+        31.5,
+        55.75,
+        29.95,
+        30.45
+      ],
+      "samplesMs": [
+        60.4,
+        63.1,
+        61.8,
+        63,
+        111.5,
+        59.9,
+        60.9
+      ],
+      "medianUs": 30.9,
+      "iqrUs": 1.2,
+      "rawBytesMean": 4761,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 1240,
+      "samplesUs": [
+        48.064516,
+        50.806452,
+        50.403226,
+        50.080645,
+        49.758065,
+        49.112903,
+        49.435484
+      ],
+      "samplesMs": [
+        59.6,
+        63,
+        62.5,
+        62.1,
+        61.7,
+        60.9,
+        61.3
+      ],
+      "medianUs": 49.758065,
+      "iqrUs": 0.967742,
+      "rawBytesMean": 4761,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "encodeWire",
+      "iterations": 1240,
+      "samplesUs": [
+        50.403226,
+        47.903226,
+        47.016129,
+        46.774194,
+        47.66129,
+        45.806452,
+        45.806452
+      ],
+      "samplesMs": [
+        62.5,
+        59.4,
+        58.3,
+        58,
+        59.1,
+        56.8,
+        56.8
+      ],
+      "medianUs": 47.016129,
+      "iqrUs": 1.491935,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "encodeEndToEnd",
+      "iterations": 864,
+      "samplesUs": [
+        60.99537,
+        62.847222,
+        63.310185,
+        63.888889,
+        63.888889,
+        61.574074,
+        61.458333
+      ],
+      "samplesMs": [
+        52.7,
+        54.3,
+        54.7,
+        55.2,
+        55.2,
+        53.2,
+        53.1
+      ],
+      "medianUs": 62.847222,
+      "iqrUs": 2.083333,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "decodeWire",
+      "iterations": 2040,
+      "samplesUs": [
+        27.892157,
+        28.77451,
+        28.676471,
+        29.068627,
+        27.941176,
+        28.823529,
+        28.186275
+      ],
+      "samplesMs": [
+        56.9,
+        58.7,
+        58.5,
+        59.3,
+        57,
+        58.8,
+        57.5
+      ],
+      "medianUs": 28.676471,
+      "iqrUs": 0.735294,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "decodeEndToEnd",
+      "iterations": 2008,
+      "samplesUs": [
+        29.282869,
+        28.685259,
+        28.187251,
+        28.834661,
+        28.635458,
+        28.436255,
+        29.282869
+      ],
+      "samplesMs": [
+        58.8,
+        57.6,
+        56.6,
+        57.9,
+        57.5,
+        57.1,
+        58.8
+      ],
+      "medianUs": 28.685259,
+      "iqrUs": 0.522908,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "jsonTextEncodeWire",
+      "iterations": 3856,
+      "samplesUs": [
+        16.312241,
+        16.338174,
+        16.078838,
+        17.090249,
+        16.830913,
+        16.390041,
+        16.260373
+      ],
+      "samplesMs": [
+        62.9,
+        63,
+        62,
+        65.9,
+        64.9,
+        63.2,
+        62.7
+      ],
+      "medianUs": 16.338174,
+      "iqrUs": 0.32417,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "jsonTextEncodeEndToEnd",
+      "iterations": 1848,
+      "samplesUs": [
+        32.305195,
+        32.305195,
+        32.19697,
+        33.387446,
+        33.982684,
+        34.415584,
+        32.900433
+      ],
+      "samplesMs": [
+        59.7,
+        59.7,
+        59.5,
+        61.7,
+        62.8,
+        63.6,
+        60.8
+      ],
+      "medianUs": 32.900433,
+      "iqrUs": 1.37987,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "jsonTextDecodeWire",
+      "iterations": 5344,
+      "samplesUs": [
+        11.26497,
+        11.040419,
+        11.358533,
+        11.246257,
+        11.171407,
+        11.302395,
+        11.002994
+      ],
+      "samplesMs": [
+        60.2,
+        59,
+        60.7,
+        60.1,
+        59.7,
+        60.4,
+        58.8
+      ],
+      "medianUs": 11.246257,
+      "iqrUs": 0.177769,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "operation": "jsonTextDecodeEndToEnd",
+      "iterations": 5176,
+      "samplesUs": [
+        11.707883,
+        11.765842,
+        14.180835,
+        11.437403,
+        11.572643,
+        11.881762,
+        11.746522
+      ],
+      "samplesMs": [
+        60.6,
+        60.9,
+        73.4,
+        59.2,
+        59.9,
+        61.5,
+        60.8
+      ],
+      "medianUs": 11.746522,
+      "iqrUs": 0.183539,
+      "rawBytesMean": 14558.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "operation": "encodeWire",
+      "iterations": 1968,
+      "samplesUs": [
+        33.231707,
+        29.928862,
+        35.772358,
+        30.945122,
+        31.656504,
+        28.912602,
+        27.947154
+      ],
+      "samplesMs": [
+        65.4,
+        58.9,
+        70.4,
+        60.9,
+        62.3,
+        56.9,
+        55
+      ],
+      "medianUs": 30.945122,
+      "iqrUs": 3.023374,
+      "rawBytesMean": 13858.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "operation": "encodeEndToEnd",
+      "iterations": 888,
+      "samplesUs": [
+        27.364865,
+        27.927928,
+        29.279279,
+        29.842342,
+        29.842342,
+        29.166667,
+        30.18018
+      ],
+      "samplesMs": [
+        24.3,
+        24.8,
+        26,
+        26.5,
+        26.5,
+        25.9,
+        26.8
+      ],
+      "medianUs": 29.279279,
+      "iqrUs": 1.295045,
+      "rawBytesMean": 13858.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "operation": "decodeWire",
+      "iterations": 3520,
+      "samplesUs": [
+        17.386364,
+        17.5,
+        17.386364,
+        17.1875,
+        17.414773,
+        17.5,
+        18.210227
+      ],
+      "samplesMs": [
+        61.2,
+        61.6,
+        61.2,
+        60.5,
+        61.3,
+        61.6,
+        64.1
+      ],
+      "medianUs": 17.414773,
+      "iqrUs": 0.113636,
+      "rawBytesMean": 13858.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "operation": "decodeEndToEnd",
+      "iterations": 3144,
+      "samplesUs": [
+        17.938931,
+        17.716285,
+        18.384224,
+        17.907125,
+        18.161578,
+        17.684478,
+        17.875318
+      ],
+      "samplesMs": [
+        56.4,
+        55.7,
+        57.8,
+        56.3,
+        57.1,
+        55.6,
+        56.2
+      ],
+      "medianUs": 17.907125,
+      "iqrUs": 0.254453,
+      "rawBytesMean": 13858.25,
+      "corpusSize": 8
+    }
+  ],
+  "checksum": 2568472703,
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "hardwareConcurrency": 9,
+    "crossOriginIsolated": false,
+    "language": "en-US",
+    "browserVersion": "158.0.8127.0",
+    "binarySource": "npm:@sparticuz/chromium",
+    "launchArgs": [
+      "--ash-no-nudges",
+      "--disable-domain-reliability",
+      "--disable-print-preview",
+      "--disk-cache-size=33554432",
+      "--no-default-browser-check",
+      "--no-pings",
+      "--font-render-hinting=none",
+      "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process",
+      "--enable-features=SharedArrayBuffer",
+      "--ignore-gpu-blocklist",
+      "--in-process-gpu",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--allow-running-insecure-content",
+      "--disable-setuid-sandbox",
+      "--disable-site-isolation-trials",
+      "--disable-web-security",
+      "--headless='shell'",
+      "--no-sandbox",
+      "--no-zygote"
+    ],
+    "host": {
+      "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76",
+      "recordedAt": "2026-12-09T16:08:00.963Z",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.22.3",
+      "v8": "13.6.233.17-node.63",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 9,
+      "availableParallelism": 9,
+      "cpuLimit": null,
+      "memoryLimit": null,
+      "packages": {
+        "msgpackr": "2.1.4",
+        "playwright": "1.65.2",
+        "esbuild": "0.28.2",
+        "@sparticuz/chromium": "158.0.1"
+      }
+    }
+  },
+  "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76"
+}

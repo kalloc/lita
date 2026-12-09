@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "installedMetadataEnglish": true,
+  "metadataContainsExactCurrentReadme": true,
+  "sourceFilesMatchWheel": 8,
+  "installedSourceFilesMatch": 8,
+  "isolatedTemporaryInstall": true,
+  "installFlags": [
+    "--no-deps",
+    "--no-compile",
+    "--target"
+  ],
+  "artifact": "lita_protocol-0.1.0-py3-none-any.whl",
+  "sha256": "fcc149331fd70af600d66e9a3676d1ddbdd32c5278c9f40b4b81e8a23cf1a413",
+  "bytes": 18590,
+  "englishOnlyUpdate": true,
+  "fullTestGateRerun": false
+}

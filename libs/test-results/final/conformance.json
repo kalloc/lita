@@ -1,0 +1,57 @@
+{
+  "format": "lita-sdk-conformance-result/1",
+  "startedAt": "2026-12-09T19:39:43.929128+00:00",
+  "languages": [
+    "go",
+    "js",
+    "python"
+  ],
+  "passed": true,
+  "checks": 2316,
+  "failures": [],
+  "producerConsumer": {
+    "go->go": {
+      "checks": 84,
+      "passed": 84
+    },
+    "js->go": {
+      "checks": 84,
+      "passed": 84
+    },
+    "python->go": {
+      "checks": 84,
+      "passed": 84
+    },
+    "go->js": {
+      "checks": 84,
+      "passed": 84
+    },
+    "js->js": {
+      "checks": 84,
+      "passed": 84
+    },
+    "python->js": {
+      "checks": 84,
+      "passed": 84
+    },
+    "go->python": {
+      "checks": 84,
+      "passed": 84
+    },
+    "js->python": {
+      "checks": 84,
+      "passed": 84
+    },
+    "python->python": {
+      "checks": 84,
+      "passed": 84
+    }
+  },
+  "corpus": {
+    "sha256": "d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db",
+    "values": 84,
+    "invalid_wire": 149,
+    "commands": 203
+  },
+  "finishedAt": "2026-12-09T19:39:44.833372+00:00"
+}

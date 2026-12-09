@@ -1,0 +1,218 @@
+[
+  {
+    "fixture": "query",
+    "codec": "json",
+    "corpusSize": 64,
+    "rawBytesMean": 546.921875,
+    "gzipBytesMean": 332.984375,
+    "brotliBytesMean": 296.265625,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "query",
+    "codec": "msgpack",
+    "corpusSize": 64,
+    "rawBytesMean": 427.703125,
+    "gzipBytesMean": 321.15625,
+    "brotliBytesMean": 274.515625,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "query",
+    "codec": "msgpackr",
+    "corpusSize": 64,
+    "rawBytesMean": 445.703125,
+    "gzipBytesMean": 336.953125,
+    "brotliBytesMean": 289.984375,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "query",
+    "codec": "cbor-x",
+    "corpusSize": 64,
+    "rawBytesMean": 447.703125,
+    "gzipBytesMean": 316.984375,
+    "brotliBytesMean": 276.640625,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "entity",
+    "codec": "json",
+    "corpusSize": 64,
+    "rawBytesMean": 580.5,
+    "gzipBytesMean": 396.078125,
+    "brotliBytesMean": 351.859375,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "entity",
+    "codec": "msgpack",
+    "corpusSize": 64,
+    "rawBytesMean": 475.671875,
+    "gzipBytesMean": 407.5,
+    "brotliBytesMean": 356.3125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "entity",
+    "codec": "msgpackr",
+    "corpusSize": 64,
+    "rawBytesMean": 481.671875,
+    "gzipBytesMean": 411.828125,
+    "brotliBytesMean": 361.203125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "entity",
+    "codec": "cbor-x",
+    "corpusSize": 64,
+    "rawBytesMean": 483.078125,
+    "gzipBytesMean": 394.125,
+    "brotliBytesMean": 349.78125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "projections",
+    "codec": "json",
+    "corpusSize": 64,
+    "rawBytesMean": 310.28125,
+    "gzipBytesMean": 236.78125,
+    "brotliBytesMean": 207.21875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "projections",
+    "codec": "msgpack",
+    "corpusSize": 64,
+    "rawBytesMean": 254.078125,
+    "gzipBytesMean": 238.875,
+    "brotliBytesMean": 206.171875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "projections",
+    "codec": "msgpackr",
+    "corpusSize": 64,
+    "rawBytesMean": 259.140625,
+    "gzipBytesMean": 244.015625,
+    "brotliBytesMean": 211.359375,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "projections",
+    "codec": "cbor-x",
+    "corpusSize": 64,
+    "rawBytesMean": 259.515625,
+    "gzipBytesMean": 233.09375,
+    "brotliBytesMean": 204.8125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "nested10",
+    "codec": "json",
+    "corpusSize": 8,
+    "rawBytesMean": 9207.75,
+    "gzipBytesMean": 1524.375,
+    "brotliBytesMean": 1289.125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "nested10",
+    "codec": "msgpack",
+    "corpusSize": 8,
+    "rawBytesMean": 7402.625,
+    "gzipBytesMean": 1649.5,
+    "brotliBytesMean": 1324.25,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "nested10",
+    "codec": "msgpackr",
+    "corpusSize": 8,
+    "rawBytesMean": 7626.625,
+    "gzipBytesMean": 1673.625,
+    "brotliBytesMean": 1337.5,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "nested10",
+    "codec": "cbor-x",
+    "corpusSize": 8,
+    "rawBytesMean": 7641.875,
+    "gzipBytesMean": 1661.625,
+    "brotliBytesMean": 1327.375,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "batch100",
+    "codec": "json",
+    "corpusSize": 8,
+    "rawBytesMean": 58853.75,
+    "gzipBytesMean": 6932,
+    "brotliBytesMean": 5345.875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "batch100",
+    "codec": "msgpack",
+    "corpusSize": 8,
+    "rawBytesMean": 48344,
+    "gzipBytesMean": 7143.75,
+    "brotliBytesMean": 5447.875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "batch100",
+    "codec": "msgpackr",
+    "corpusSize": 8,
+    "rawBytesMean": 48948,
+    "gzipBytesMean": 7154,
+    "brotliBytesMean": 5410,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "batch100",
+    "codec": "cbor-x",
+    "corpusSize": 8,
+    "rawBytesMean": 48987.25,
+    "gzipBytesMean": 7144.375,
+    "brotliBytesMean": 5383.125,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "unicode",
+    "codec": "json",
+    "corpusSize": 8,
+    "rawBytesMean": 31221,
+    "gzipBytesMean": 1552.25,
+    "brotliBytesMean": 1015.625,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "unicode",
+    "codec": "msgpack",
+    "corpusSize": 8,
+    "rawBytesMean": 30533,
+    "gzipBytesMean": 1528.625,
+    "brotliBytesMean": 1013.875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "unicode",
+    "codec": "msgpackr",
+    "corpusSize": 8,
+    "rawBytesMean": 30537,
+    "gzipBytesMean": 1537.625,
+    "brotliBytesMean": 1020.875,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  },
+  {
+    "fixture": "unicode",
+    "codec": "cbor-x",
+    "corpusSize": 8,
+    "rawBytesMean": 30537,
+    "gzipBytesMean": 1534.875,
+    "brotliBytesMean": 1017.75,
+    "note": "Each complete message compressed independently; not a streaming compression benchmark."
+  }
+]

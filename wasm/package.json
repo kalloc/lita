@@ -1,0 +1,13 @@
+{
+  "name": "lita-wasm-codec-prototype",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.21"
+  }
+}

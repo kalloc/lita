@@ -1,0 +1,16 @@
+{
+  "rounds": 7,
+  "targetMs": 60,
+  "warmupMs": 80,
+  "borrowed": true,
+  "runId": "43365ca1-6ce8-4095-9a4c-2761903f9eca",
+  "contract": {
+    "algorithm": "SHA-256",
+    "descriptor": "query-contract.json",
+    "descriptorBytes": 4213,
+    "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+    "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+    "verified": true
+  },
+  "selfCheckOnly": true
+}

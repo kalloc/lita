@@ -1,0 +1,92 @@
+{
+  "format": "lita-sdk-verification/1",
+  "platform": {
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "versions": {
+    "go": "go version go1.27.5 linux/amd64",
+    "node": "v24.22.3",
+    "npm": "11.21.3",
+    "python": "Python 3.12.16",
+    "msgpack": "1.2.4",
+    "typescript": "Version 5.7.3"
+  },
+  "unitTests": {
+    "goTopLevel": 12,
+    "goNames": [
+      "TestExactWireAndTruncation",
+      "TestMalformed",
+      "TestEncodeRejectsInvalidValues",
+      "TestDepthAndBudgets",
+      "TestOwnership",
+      "TestNestedStreamsOutliveParentAndCancellation",
+      "TestCreditAndPoisonedState",
+      "TestCancellationBeforeStartAndRace",
+      "TestRejectAndIncomplete",
+      "TestEventValidation",
+      "TestFramingEverySplitAndClosedDecoder",
+      "TestFieldHelperRejectsCyclesAndDeepSelections"
+    ],
+    "jsTopLevel": 7,
+    "pythonMethods": 32
+  },
+  "browser": {
+    "passed": true,
+    "assertions": 73,
+    "specialTypes": true,
+    "duplicateKeys": true,
+    "ownedBuffers": true,
+    "framing": true,
+    "lifecycle": true,
+    "runtime": "browser",
+    "browserVersion": "158.0.8127.0",
+    "binarySource": "npm:@sparticuz/chromium",
+    "platform": "linux",
+    "arch": "x64",
+    "recordedAt": "2026-12-09T19:39:43.529Z"
+  },
+  "conformanceChecks": 2316,
+  "crossLanguageChecks": 756,
+  "launcherFailureRegression": {
+    "passed": true,
+    "scenario": "missing child interpreter with stale successful outputs",
+    "exitCode": 1,
+    "oldConformanceRemoved": true,
+    "oldLogReplaced": true
+  },
+  "corpusRegeneration": {
+    "sha256": "d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db",
+    "identical": true,
+    "referenceVersion": "1.2.4",
+    "outsideCwd": true
+  },
+  "bootstrap": {
+    "defaultAllLanguagesPassed": true,
+    "explicitPythonTargetPassed": true
+  },
+  "packageArchives": {
+    "js/dist/lita-protocol-0.1.0.tgz": {
+      "bytes": 17309,
+      "sha256": "3d375ab038134b3e9e8cda9f009ab350849ee0d78827693aa80552bd033a6750",
+      "sourceMatches": true,
+      "installedEnglishMetadataVerified": true
+    },
+    "python/dist/lita_protocol-0.1.0-py3-none-any.whl": {
+      "bytes": 18590,
+      "sha256": "fcc149331fd70af600d66e9a3676d1ddbdd32c5278c9f40b4b81e8a23cf1a413",
+      "sourceMatches": true,
+      "installedEnglishMetadataVerified": true
+    }
+  },
+  "englishOnlyUpdate": true,
+  "latestFullRunStartedAt": "2026-12-09T19:39:39.996973+00:00",
+  "latestFullRunFinishedAt": "2026-12-09T19:39:44.841353+00:00",
+  "languageUpdate": {
+    "projectText": "English",
+    "unicodeTestData": "Equivalent Unicode escape sequences; runtime values retained",
+    "corpusSha256Unchanged": true,
+    "historicalFixtureValuesCompared": 560,
+    "historicalPerformanceRerun": false
+  }
+}

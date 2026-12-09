@@ -1,0 +1,102 @@
+# Lita SDK 0.1.0: verification results
+
+**English-only update verified on 2026-12-09T19:39:44.841353+00:00. All six stages of the shared launcher completed successfully.** Documentation, examples and package metadata are in English. Unicode fixture values and protocol behavior are unchanged.
+
+Full machine-readable result: [summary.json](test-results/final/summary.json). Environment, package, and additional verification details: [verification.json](test-results/final/verification.json).
+
+## Completed stages
+
+| Stage | Result |
+| --- | --- |
+| Go unit tests | 12 groups with internal checks, all passed |
+| JavaScript unit tests | 7 tests, all passed; the shared smoke test also runs in Node |
+| TypeScript API | `.d.ts` and example validation with `tsc --noEmit`, no errors |
+| Real browser | Chromium 158.0.8127.0, 73 assertions, all passed |
+| Python unittest | 32 test methods, all passed |
+| Shared cross-language corpus | 2316 checks, 0 failures |
+
+Logs for each stage are in [test-results/final](test-results/final). Groups, methods, and assertions have different levels of granularity; they should not be added together as a single number of “tests.”
+
+## Encoding compatibility
+
+Each cell shows the number of typed-value vectors transferred successfully. Rows identify the encoder language; columns identify the decoder language. The launcher obtains bytes from real SDK processes and passes them to all consumers.
+
+| Encode → Decode | Go | JavaScript | Python |
+| --- | ---: | ---: | ---: |
+| Go | 84 / 84 | 84 / 84 | 84 / 84 |
+| JavaScript | 84 / 84 | 84 / 84 | 84 / 84 |
+| Python | 84 / 84 | 84 / 84 | 84 / 84 |
+
+These are 756 exchange checks, including three self-roundtrip pairs. They are included in the total of 2316, not added to it.
+
+| Part of the shared corpus | Checks across all languages |
+| --- | ---: |
+| Encode 84 reference values × 3 | 252 |
+| Decode 84 reference values × 3 | 252 |
+| All 9 producer/consumer pairs × 84 | 756 |
+| Reject 149 malformed wire cases × 3 | 447 |
+| 203 event/framing/lifecycle commands × 3 | 609 |
+| **Total** | **2316** |
+
+Checks cover exact integer boundaries, I64/U64/BigInt/Decimal/StreamRef wrappers, float64 bits and `-0`, Unicode and BOM, numeric map keys, duplicates using different integer encodings, invalid extensions, lengths, and budgets. Lifecycle coverage includes an early second branch, a live child after parent end, cancellation of an already closed parent with active descendants, items in flight after cancel, credit, a cancel/complete race, and incomplete EOF.
+
+CLI JSON tags are used to compare types in tests. Application events use standard MessagePack with numeric keys.
+
+## Installation and launcher
+
+The unchanged `bootstrap.py` path was verified before this language-only update: Go dependencies, `npm ci`, creation of a Python `.venv`, and editable installation. Explicit `LITA_PYTHON` was verified separately: installation and tests use the selected environment.
+
+The corpus generator was run from an unrelated working directory. It used only `conformance/reference`, regenerated identical `cases.json` bytes, and did not require the original benchmark directory. Corpus SHA-256:
+
+```text
+d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db
+```
+
+Launcher failure was also checked: when a child interpreter was missing, the process exited with code 1, the previous successful conformance report was removed, and the old log was replaced with a description of the current error. The previous success did not appear in the new summary.
+
+Repeat the full run from the SDK directory:
+
+```bash
+python3 bootstrap.py
+./run-tests
+```
+
+Without a shell, including on Windows:
+
+```bash
+python3 run_tests.py
+```
+
+Individual runs:
+
+```bash
+python3 run_tests.py --language go
+python3 run_tests.py --language js
+python3 run_tests.py --language python
+python3 run_tests.py --conformance-only
+```
+
+Go compiler, Node.js/npm, and Python are required. The `LITA_GO` variable selects a compiler outside PATH. The browser stage runs by default; only explicit `--skip-browser` skips it and records the omission in the summary. New results are written to `test-results/` by default; the saved final run is in `test-results/final/`.
+
+## Verified packages
+
+- [JS tarball](js/dist/lita-protocol-0.1.0.tgz): 17309 bytes, installed in a separate temporary project. Public import, default finite and explicit open StreamRef, exact native64 values, special types, and binary roundtrip were checked. It contains 10 runtime/API/docs files; npm installs the dependencies.
+- [Python wheel](python/dist/lita_protocol-0.1.0-py3-none-any.whl): 18590 bytes, installed in a separate environment and checked with an example. Every `src/lita` file matches the corresponding file inside the wheel.
+- Go is provided as the source module `lita.local/sdk`; `go test` and CLI compilation used the same compiler. Local `replace` instructions are in [go/README.md](go/README.md).
+
+The packages were not published to external registries. Package installation checks and the shared corpus results apply to this local release.
+
+| Package | SHA-256 |
+| --- | --- |
+| JS `.tgz` | `3d375ab038134b3e9e8cda9f009ab350849ee0d78827693aa80552bd033a6750` |
+| Python `.whl` | `fcc149331fd70af600d66e9a3676d1ddbdd32c5278c9f40b4b81e8a23cf1a413` |
+
+## Environment and scope of the result
+
+Linux x86_64; Go 1.27.5, Node 24.22.3, npm 11.21.3, Python 3.12.16, TypeScript 5.7.3. Codec dependencies: Go `vmihailenco/msgpack/v5 5.4.1`, JS `msgpackr 2.1.4`, Python `msgpack 1.2.4`. The browser is Chromium from the pinned dev dependency.
+
+No macOS or Windows run was performed here. The launcher accounts for their paths and the Playwright Chromium installation method; that is not equivalent to a completed run on those operating systems. Declared minimum runtime versions are listed in each package manifest; the full run used the versions listed above.
+
+The codec, AST builders, validation, framing, and a single-operation tracker are implemented. The SDK does not execute DSL, filters, or resolver code, and does not manage network connections. The listed lifecycle tests check events and states, not server performance or delivery over an actual WebSocket.
+
+This is a correctness and compatibility check, not a benchmark. Original measured benchmark source bytes are preserved in [measured-source-snapshot.zip](../benchmarks/measured-source-snapshot.zip); no performance measurements were rerun for the English-only update. Earlier codec timings do not describe the performance of the new SDK with its additional checks.

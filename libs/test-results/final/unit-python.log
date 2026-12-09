@@ -1,0 +1,39 @@
+
+STDERR:
+test_all_truncated_prefixes (test_lita.CodecTests.test_all_truncated_prefixes) ... ok
+test_bigint_maximum_without_global_digit_setting (test_lita.CodecTests.test_bigint_maximum_without_global_digit_setting) ... ok
+test_depth_and_value_budgets (test_lita.CodecTests.test_depth_and_value_budgets) ... ok
+test_extensions (test_lita.CodecTests.test_extensions) ... ok
+test_frame_size_budget (test_lita.CodecTests.test_frame_size_budget) ... ok
+test_integer_and_float_types_remain_distinct (test_lita.CodecTests.test_integer_and_float_types_remain_distinct) ... ok
+test_invalid_python_values (test_lita.CodecTests.test_invalid_python_values) ... ok
+test_malformed_wire (test_lita.CodecTests.test_malformed_wire) ... ok
+test_owned_bytes_and_input_reuse (test_lita.CodecTests.test_owned_bytes_and_input_reuse) ... ok
+test_scalars_and_numeric_boundaries (test_lita.CodecTests.test_scalars_and_numeric_boundaries) ... ok
+test_sorted_maps_and_nonminimal_integer_decode (test_lita.CodecTests.test_sorted_maps_and_nonminimal_integer_decode) ... ok
+test_end_and_complete_validation (test_lita.EventTests.test_end_and_complete_validation) ... ok
+test_explicit_ast_structure (test_lita.EventTests.test_explicit_ast_structure) ... ok
+test_query_helpers_and_profiles (test_lita.EventTests.test_query_helpers_and_profiles) ... ok
+test_stream_references_have_only_data_placement (test_lita.EventTests.test_stream_references_have_only_data_placement) ... ok
+test_unknown_fields_directions_and_ids (test_lita.EventTests.test_unknown_fields_directions_and_ids) ... ok
+test_every_split_and_single_bytes (test_lita.FramingTests.test_every_split_and_single_bytes) ... ok
+test_immediate_delivery_of_ready_frame (test_lita.FramingTests.test_immediate_delivery_of_ready_frame) ... ok
+test_incomplete_and_invalid_lengths (test_lita.FramingTests.test_incomplete_and_invalid_lengths) ... ok
+test_prefix_only_and_closed_decoder (test_lita.FramingTests.test_prefix_only_and_closed_decoder) ... ok
+test_cli_continues_after_error (test_lita.InteropTests.test_cli_continues_after_error) ... ok
+test_tag_identity_and_normalization (test_lita.InteropTests.test_tag_identity_and_normalization) ... ok
+test_cancel_request_before_start_and_completion_race (test_lita.OperationTests.test_cancel_request_before_start_and_completion_race) ... ok
+test_complete_rejects_live_child (test_lita.OperationTests.test_complete_rejects_live_child) ... ok
+test_contract_flow_and_branch_count (test_lita.OperationTests.test_contract_flow_and_branch_count) ... ok
+test_credit_accounting (test_lita.OperationTests.test_credit_accounting) ... ok
+test_duplicate_streams_end_rules_and_budget (test_lita.OperationTests.test_duplicate_streams_end_rules_and_budget) ... ok
+test_independent_roots_finish_in_reverse_order (test_lita.OperationTests.test_independent_roots_finish_in_reverse_order) ... ok
+test_nested_stream_outlives_parent_and_cancel_is_intent (test_lita.OperationTests.test_nested_stream_outlives_parent_and_cancel_is_intent) ... ok
+test_new_child_has_zero_credit (test_lita.OperationTests.test_new_child_has_zero_credit) ... ok
+test_reject_is_terminal_and_eof_requires_terminal (test_lita.OperationTests.test_reject_is_terminal_and_eof_requires_terminal) ... ok
+test_request_id_sequences_and_summary (test_lita.OperationTests.test_request_id_sequences_and_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.257s
+
+OK

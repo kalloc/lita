@@ -1,0 +1,9 @@
+{
+  "op": 1,
+  "requestId": "req-ws-1",
+  "seq": 0,
+  "select": {
+    "notation": "lita/0.4",
+    "source": "request OrderAndChat {\n    order = Pizza.order(id: \"order-105\") {\n        id,\n        customer { name }\n    };\n\n    payment = Pizza.payment(order_id: \"order-105\") {\n        id\n    };\n\n    chat = Pizza.conversation(id: \"chat-42\") {\n        id,\n        new_messages |> take 2 {\n            id,\n            text\n        }\n    };\n}"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "runId": "16810e3a-e24b-430e-a94c-1cb6faa71db0",
+  "passed": true,
+  "checks": 16,
+  "scope": "First variant of both fixtures, both producers and both consumers, both directions; numeric Map and named AST verified",
+  "nodeToBrowser": [
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "wasm",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "wasm",
+      "bytes": 191,
+      "passed": true
+    }
+  ],
+  "browserToNode": [
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "wasm",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm",
+      "consumer": "wasm",
+      "bytes": 191,
+      "passed": true
+    }
+  ]
+}

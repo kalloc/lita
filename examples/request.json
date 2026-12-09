@@ -1,0 +1,53 @@
+{
+  "protocol": "lita/0.1",
+  "requestId": "req-demo-01",
+  "select": [
+    {
+      "field": "offers",
+      "as": "offers",
+      "filter": {
+        "dialect": "example-infix",
+        "version": "0",
+        "source": "row.price >= params.minPrice && row.currency == params.currency && row.status == params.status",
+        "params": {
+          "minPrice": { "type": "Int", "value": 100 },
+          "currency": { "type": "String", "value": "TON" },
+          "status": { "type": "String", "value": "active" }
+        }
+      },
+      "orderBy": [
+        { "field": "price", "direction": "asc" },
+        { "field": "id", "direction": "asc" }
+      ],
+      "first": 2,
+      "select": [
+        { "field": "id" },
+        { "field": "username" },
+        { "field": "price" },
+        { "field": "currency" }
+      ]
+    },
+    {
+      "field": "user",
+      "as": "profile",
+      "args": { "id": "demo-user-1" },
+      "select": [
+        { "field": "id" },
+        { "field": "displayName" },
+        {
+          "field": "reputation",
+          "select": [{ "field": "score" }]
+        }
+      ]
+    },
+    {
+      "field": "marketStats",
+      "as": "statistics",
+      "args": { "market": "demo" },
+      "select": [
+        { "field": "activeOffers" },
+        { "field": "volume24h" }
+      ]
+    }
+  ]
+}

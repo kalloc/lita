@@ -1,0 +1,5 @@
+{"op":16,"requestId":"req-chat-1","seq":0,"branches":["chat"],"flow":"transport"}
+{"op":17,"requestId":"req-chat-1","seq":1,"branchId":"chat","data":{"id":"chat-42","new_messages":{"$lita":["stream",1,1,0]}}}
+{"op":19,"requestId":"req-chat-1","seq":2,"streamId":1,"itemSeq":0,"data":{"id":"msg-1","text":"Hello","sent_at_ms":{"$lita":["u64","1796788800000"]},"sender":{"name":"Nikita","profile":{"avatar_url":null}}}}
+{"op":20,"requestId":"req-chat-1","seq":3,"streamId":1,"status":"success"}
+{"op":21,"requestId":"req-chat-1","seq":4,"status":"success","reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":1,"succeeded":1,"failed":0,"cancelled":0}}}

@@ -1,0 +1,8 @@
+{"op":16,"requestId":"req-ws-1","seq":0,"branches":["order","payment","chat"],"flow":"transport"}
+{"op":17,"requestId":"req-ws-1","seq":1,"branchId":"order","data":{"id":"order-105","customer":{"name":"Anna"}}}
+{"op":17,"requestId":"req-ws-1","seq":2,"branchId":"chat","data":{"id":"chat-42","new_messages":{"$lita":["stream",1,1,0]}}}
+{"op":19,"requestId":"req-ws-1","seq":3,"streamId":1,"itemSeq":0,"data":{"id":"msg-1","text":"Order accepted"}}
+{"op":17,"requestId":"req-ws-1","seq":4,"branchId":"payment","data":{"id":"payment-105"}}
+{"op":19,"requestId":"req-ws-1","seq":5,"streamId":1,"itemSeq":1,"data":{"id":"msg-2","text":"The pizza is in the oven"}}
+{"op":20,"requestId":"req-ws-1","seq":6,"streamId":1,"status":"success"}
+{"op":21,"requestId":"req-ws-1","seq":7,"status":"success","reason":"finished","summary":{"roots":{"total":3,"succeeded":3,"failed":0,"cancelled":0},"streams":{"opened":1,"succeeded":1,"failed":0,"cancelled":0}}}

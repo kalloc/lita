@@ -1,0 +1,278 @@
+{"Time":"2026-12-09T22:39:40.45510552+03:00","Action":"start","Package":"lita.local/sdk"}
+{"Time":"2026-12-09T22:39:40.455430565+03:00","Action":"start","Package":"lita.local/sdk/cmd/lita-vectors"}
+{"Time":"2026-12-09T22:39:40.455484371+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation"}
+{"Time":"2026-12-09T22:39:40.455535152+03:00","Action":"start","Package":"lita.local/sdk/examples/stream"}
+{"Time":"2026-12-09T22:39:40.455562253+03:00","Action":"output","Package":"lita.local/sdk/examples/stream","Output":"?   \tlita.local/sdk/examples/stream\t[no test files]\n"}
+{"Time":"2026-12-09T22:39:40.455789014+03:00","Action":"skip","Package":"lita.local/sdk/examples/stream","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.455496279+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Output":"=== RUN   TestExactWireAndTruncation\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.455831989+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil"}
+{"Time":"2026-12-09T22:39:40.455835244+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Output":"=== RUN   TestExactWireAndTruncation/nil\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.455475322+03:00","Action":"output","Package":"lita.local/sdk/cmd/lita-vectors","Output":"?   \tlita.local/sdk/cmd/lita-vectors\t[no test files]\n"}
+{"Time":"2026-12-09T22:39:40.455949126+03:00","Action":"skip","Package":"lita.local/sdk/cmd/lita-vectors","Elapsed":0.001}
+{"Time":"2026-12-09T22:39:40.456068195+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Output":"--- PASS: TestExactWireAndTruncation/nil (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456086262+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456090819+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true"}
+{"Time":"2026-12-09T22:39:40.456093964+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Output":"=== RUN   TestExactWireAndTruncation/true\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456099802+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Output":"--- PASS: TestExactWireAndTruncation/true (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456102957+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456105661+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero"}
+{"Time":"2026-12-09T22:39:40.456108125+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Output":"=== RUN   TestExactWireAndTruncation/zero\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45611123+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Output":"--- PASS: TestExactWireAndTruncation/zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456113974+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456117349+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8"}
+{"Time":"2026-12-09T22:39:40.456119472+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Output":"=== RUN   TestExactWireAndTruncation/uint8\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456132762+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Output":"--- PASS: TestExactWireAndTruncation/uint8 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456135877+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456138411+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16"}
+{"Time":"2026-12-09T22:39:40.456140664+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Output":"=== RUN   TestExactWireAndTruncation/uint16\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456144229+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Output":"--- PASS: TestExactWireAndTruncation/uint16 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456147024+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456157449+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32"}
+{"Time":"2026-12-09T22:39:40.456160133+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Output":"=== RUN   TestExactWireAndTruncation/uint32\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456163779+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Output":"--- PASS: TestExactWireAndTruncation/uint32 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456167584+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456170449+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64"}
+{"Time":"2026-12-09T22:39:40.456172983+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Output":"=== RUN   TestExactWireAndTruncation/uint64\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456176348+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Output":"--- PASS: TestExactWireAndTruncation/uint64 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456179232+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456181686+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64"}
+{"Time":"2026-12-09T22:39:40.456183889+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Output":"=== RUN   TestExactWireAndTruncation/int64\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456188226+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Output":"--- PASS: TestExactWireAndTruncation/int64 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45619119+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456202247+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix"}
+{"Time":"2026-12-09T22:39:40.456204811+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Output":"=== RUN   TestExactWireAndTruncation/negative_fix\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456210399+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Output":"--- PASS: TestExactWireAndTruncation/negative_fix (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456214856+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456225502+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8"}
+{"Time":"2026-12-09T22:39:40.456228336+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Output":"=== RUN   TestExactWireAndTruncation/negative_int8\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456232352+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Output":"--- PASS: TestExactWireAndTruncation/negative_int8 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456241436+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456244681+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer"}
+{"Time":"2026-12-09T22:39:40.456248126+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Output":"=== RUN   TestExactWireAndTruncation/float_integer\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456261296+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Output":"--- PASS: TestExactWireAndTruncation/float_integer (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45626425+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456275167+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero"}
+{"Time":"2026-12-09T22:39:40.456277801+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Output":"=== RUN   TestExactWireAndTruncation/negative_zero\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456281446+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Output":"--- PASS: TestExactWireAndTruncation/negative_zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456293043+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456295948+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty"}
+{"Time":"2026-12-09T22:39:40.456299543+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Output":"=== RUN   TestExactWireAndTruncation/bin_empty\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456303109+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Output":"--- PASS: TestExactWireAndTruncation/bin_empty (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456306754+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456309478+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil"}
+{"Time":"2026-12-09T22:39:40.456311662+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Output":"=== RUN   TestExactWireAndTruncation/bin_nil\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456323109+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Output":"--- PASS: TestExactWireAndTruncation/bin_nil (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456326213+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456329569+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode"}
+{"Time":"2026-12-09T22:39:40.456331782+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Output":"=== RUN   TestExactWireAndTruncation/unicode\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45634358+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Output":"--- PASS: TestExactWireAndTruncation/unicode (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456346794+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456356149+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom"}
+{"Time":"2026-12-09T22:39:40.456359153+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Output":"=== RUN   TestExactWireAndTruncation/bom\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456362919+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Output":"--- PASS: TestExactWireAndTruncation/bom (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456374086+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.45637696+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted"}
+{"Time":"2026-12-09T22:39:40.456379454+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Output":"=== RUN   TestExactWireAndTruncation/map_sorted\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456383099+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Output":"--- PASS: TestExactWireAndTruncation/map_sorted (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456386685+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456389248+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream"}
+{"Time":"2026-12-09T22:39:40.456391822+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Output":"=== RUN   TestExactWireAndTruncation/stream\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456395247+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Output":"--- PASS: TestExactWireAndTruncation/stream (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456404501+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456407596+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero"}
+{"Time":"2026-12-09T22:39:40.45640998+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Output":"=== RUN   TestExactWireAndTruncation/bigint_zero\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456413415+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Output":"--- PASS: TestExactWireAndTruncation/bigint_zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456422549+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456425623+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one"}
+{"Time":"2026-12-09T22:39:40.456428027+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Output":"=== RUN   TestExactWireAndTruncation/bigint_minus_one\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456431742+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Output":"--- PASS: TestExactWireAndTruncation/bigint_minus_one (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456435829+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456439504+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal"}
+{"Time":"2026-12-09T22:39:40.456441928+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Output":"=== RUN   TestExactWireAndTruncation/decimal\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456445523+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Output":"--- PASS: TestExactWireAndTruncation/decimal (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456448998+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456451672+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small"}
+{"Time":"2026-12-09T22:39:40.456459995+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Output":"=== RUN   TestExactWireAndTruncation/i64_small\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456464131+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Output":"--- PASS: TestExactWireAndTruncation/i64_small (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456467386+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.45647019+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max"}
+{"Time":"2026-12-09T22:39:40.456472454+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Output":"=== RUN   TestExactWireAndTruncation/u64_max\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456475989+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Output":"--- PASS: TestExactWireAndTruncation/u64_max (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456478773+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456481678+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Output":"--- PASS: TestExactWireAndTruncation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456485554+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456489039+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed"}
+{"Time":"2026-12-09T22:39:40.456507236+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed","Output":"=== RUN   TestMalformed\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456516079+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/#00"}
+{"Time":"2026-12-09T22:39:40.456518613+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/#00","Output":"=== RUN   TestMalformed/#00\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456522529+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/#00","Output":"--- PASS: TestMalformed/#00 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456525464+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/#00","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456528378+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c000"}
+{"Time":"2026-12-09T22:39:40.456530631+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c000","Output":"=== RUN   TestMalformed/c000\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456533916+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c000","Output":"--- PASS: TestMalformed/c000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456537101+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c000","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456539755+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c1"}
+{"Time":"2026-12-09T22:39:40.456541668+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c1","Output":"=== RUN   TestMalformed/c1\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456544803+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c1","Output":"--- PASS: TestMalformed/c1 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456547417+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c1","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.45654983+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000"}
+{"Time":"2026-12-09T22:39:40.456552284+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Output":"=== RUN   TestMalformed/ca3f800000\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456555859+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Output":"--- PASS: TestMalformed/ca3f800000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456559515+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456562449+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000"}
+{"Time":"2026-12-09T22:39:40.456564833+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Output":"=== RUN   TestMalformed/cb7ff0000000000000\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456574357+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Output":"--- PASS: TestMalformed/cb7ff0000000000000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456577672+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456580306+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001"}
+{"Time":"2026-12-09T22:39:40.456582439+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Output":"=== RUN   TestMalformed/cb7ff8000000000001\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456585734+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Output":"--- PASS: TestMalformed/cb7ff8000000000001 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456590181+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456593286+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a1ff"}
+{"Time":"2026-12-09T22:39:40.456595399+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Output":"=== RUN   TestMalformed/a1ff\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456598444+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Output":"--- PASS: TestMalformed/a1ff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456602029+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456604362+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a2c080"}
+{"Time":"2026-12-09T22:39:40.456606315+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Output":"=== RUN   TestMalformed/a2c080\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456610522+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Output":"--- PASS: TestMalformed/a2c080 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456619696+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456639876+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080"}
+{"Time":"2026-12-09T22:39:40.45664272+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Output":"=== RUN   TestMalformed/a3eda080\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456646546+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Output":"--- PASS: TestMalformed/a3eda080 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456650402+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456652926+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8100c0"}
+{"Time":"2026-12-09T22:39:40.456655419+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Output":"=== RUN   TestMalformed/8100c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456658845+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Output":"--- PASS: TestMalformed/8100c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456668279+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456671624+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0"}
+{"Time":"2026-12-09T22:39:40.456673677+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Output":"=== RUN   TestMalformed/81ffc0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456677212+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Output":"--- PASS: TestMalformed/81ffc0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456681048+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456684022+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0"}
+{"Time":"2026-12-09T22:39:40.456686336+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Output":"=== RUN   TestMalformed/81a131c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456689691+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Output":"--- PASS: TestMalformed/81a131c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456702621+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456705855+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0"}
+{"Time":"2026-12-09T22:39:40.456708119+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Output":"=== RUN   TestMalformed/81c3c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456711474+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Output":"--- PASS: TestMalformed/81c3c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456714418+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456717062+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0"}
+{"Time":"2026-12-09T22:39:40.456719526+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Output":"=== RUN   TestMalformed/81cb3ff0000000000000c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456723121+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Output":"--- PASS: TestMalformed/81cb3ff0000000000000c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456733457+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456736562+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0"}
+{"Time":"2026-12-09T22:39:40.456738805+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Output":"=== RUN   TestMalformed/8201c001c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45674235+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Output":"--- PASS: TestMalformed/8201c001c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456753617+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456756522+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0"}
+{"Time":"2026-12-09T22:39:40.456758825+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Output":"=== RUN   TestMalformed/8201c0cc01c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456763713+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Output":"--- PASS: TestMalformed/8201c0cc01c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456772776+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456775691+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0"}
+{"Time":"2026-12-09T22:39:40.456777784+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Output":"=== RUN   TestMalformed/8201c0d10001c0\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456787378+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Output":"--- PASS: TestMalformed/8201c0d10001c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456790914+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456793588+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff"}
+{"Time":"2026-12-09T22:39:40.456795721+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Output":"=== RUN   TestMalformed/ddffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456799116+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Output":"--- PASS: TestMalformed/ddffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456810954+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456814118+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff"}
+{"Time":"2026-12-09T22:39:40.456816642+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Output":"=== RUN   TestMalformed/dfffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456820508+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Output":"--- PASS: TestMalformed/dfffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456823252+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456826036+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff"}
+{"Time":"2026-12-09T22:39:40.456828831+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Output":"=== RUN   TestMalformed/dbffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456832356+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Output":"--- PASS: TestMalformed/dbffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456844094+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456847148+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff"}
+{"Time":"2026-12-09T22:39:40.456849301+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Output":"=== RUN   TestMalformed/c6ffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456852947+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Output":"--- PASS: TestMalformed/c6ffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456857854+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456868921+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c7007f"}
+{"Time":"2026-12-09T22:39:40.456871595+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Output":"=== RUN   TestMalformed/c7007f\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456875231+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Output":"--- PASS: TestMalformed/c7007f (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456878886+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.45688179+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00"}
+{"Time":"2026-12-09T22:39:40.456884044+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Output":"=== RUN   TestMalformed/d4ff00\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456894079+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Output":"--- PASS: TestMalformed/d4ff00 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456896773+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456899257+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d40201"}
+{"Time":"2026-12-09T22:39:40.45690147+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Output":"=== RUN   TestMalformed/d40201\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456904615+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Output":"--- PASS: TestMalformed/d40201 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456907299+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456909682+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d5020000"}
+{"Time":"2026-12-09T22:39:40.456911946+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Output":"=== RUN   TestMalformed/d5020000\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456922472+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Output":"--- PASS: TestMalformed/d5020000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456925586+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456970925+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d5020201"}
+{"Time":"2026-12-09T22:39:40.45697415+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Output":"=== RUN   TestMalformed/d5020201\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456978787+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Output":"--- PASS: TestMalformed/d5020201 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456988331+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.456991175+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100"}
+{"Time":"2026-12-09T22:39:40.456993599+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Output":"=== RUN   TestMalformed/c705010000000100\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.456997184+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Output":"--- PASS: TestMalformed/c705010000000100 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457009032+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457011997+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100"}
+{"Time":"2026-12-09T22:39:40.45701444+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Output":"=== RUN   TestMalformed/c70601000000000100\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457045317+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Output":"--- PASS: TestMalformed/c70601000000000100 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457048702+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457051516+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200"}
+{"Time":"2026-12-09T22:39:40.45705408+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Output":"=== RUN   TestMalformed/c70601000000010200\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457058346+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Output":"--- PASS: TestMalformed/c70601000000010200 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457061401+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457063945+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70004"}
+{"Time":"2026-12-09T22:39:40.457065948+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Output":"=== RUN   TestMalformed/c70004\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457069273+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Output":"--- PASS: TestMalformed/c70004 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457072978+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457075713+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70005"}
+{"Time":"2026-12-09T22:39:40.457077926+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Output":"=== RUN   TestMalformed/c70005\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457087651+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Output":"--- PASS: TestMalformed/c70005 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457090895+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.45709363+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000"}
+{"Time":"2026-12-09T22:39:40.457095753+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Output":"=== RUN   TestMalformed/c7040300000000\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457099108+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Output":"--- PASS: TestMalformed/c7040300000000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457102182+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457105297+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed","Output":"--- PASS: TestMalformed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457114731+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457117636+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues"}
+{"Time":"2026-12-09T22:39:40.457120059+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Output":"=== RUN   TestEncodeRejectsInvalidValues\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457123394+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Output":"--- PASS: TestEncodeRejectsInvalidValues (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457134962+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457137826+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDepthAndBudgets"}
+{"Time":"2026-12-09T22:39:40.45714012+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Output":"=== RUN   TestDepthAndBudgets\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457143685+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Output":"--- PASS: TestDepthAndBudgets (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457147821+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457150736+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestOwnership"}
+{"Time":"2026-12-09T22:39:40.457152989+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestOwnership","Output":"=== RUN   TestOwnership\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457167361+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestOwnership","Output":"--- PASS: TestOwnership (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457175914+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestOwnership","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457179048+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation"}
+{"Time":"2026-12-09T22:39:40.457181772+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Output":"=== RUN   TestNestedStreamsOutliveParentAndCancellation\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457185768+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Output":"--- PASS: TestNestedStreamsOutliveParentAndCancellation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457195032+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457198057+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState"}
+{"Time":"2026-12-09T22:39:40.45720028+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Output":"=== RUN   TestCreditAndPoisonedState\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457203906+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Output":"--- PASS: TestCreditAndPoisonedState (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.4572068+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457209164+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace"}
+{"Time":"2026-12-09T22:39:40.457211087+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Output":"=== RUN   TestCancellationBeforeStartAndRace\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457214291+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Output":"--- PASS: TestCancellationBeforeStartAndRace (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457216875+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457219209+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete"}
+{"Time":"2026-12-09T22:39:40.457221282+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Output":"=== RUN   TestRejectAndIncomplete\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457224437+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Output":"--- PASS: TestRejectAndIncomplete (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457237236+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457240571+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestEventValidation"}
+{"Time":"2026-12-09T22:39:40.457242684+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEventValidation","Output":"=== RUN   TestEventValidation\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457245989+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEventValidation","Output":"--- PASS: TestEventValidation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457249014+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestEventValidation","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457251557+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder"}
+{"Time":"2026-12-09T22:39:40.457253861+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Output":"=== RUN   TestFramingEverySplitAndClosedDecoder\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457257406+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Output":"--- PASS: TestFramingEverySplitAndClosedDecoder (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.45726651+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457269615+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections"}
+{"Time":"2026-12-09T22:39:40.457271768+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Output":"=== RUN   TestFieldHelperRejectsCyclesAndDeepSelections\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457275403+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Output":"--- PASS: TestFieldHelperRejectsCyclesAndDeepSelections (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457279089+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Elapsed":0}
+{"Time":"2026-12-09T22:39:40.457281743+03:00","Action":"output","Package":"lita.local/sdk","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-09T22:39:40.457284387+03:00","Action":"output","Package":"lita.local/sdk","Output":"ok  \tlita.local/sdk\t(cached)\n"}
+{"Time":"2026-12-09T22:39:40.457290336+03:00","Action":"pass","Package":"lita.local/sdk","Elapsed":0.002}

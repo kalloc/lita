@@ -1,0 +1,13 @@
+[unit-go] running
+[unit-go] passed
+[unit-js] running
+[unit-js] passed
+[types-js] running
+[types-js] passed
+[browser-js] running
+[browser-js] passed
+[unit-python] running
+[unit-python] passed
+[conformance] running
+[conformance] passed
+{"passed": true, "summary": "/workspace/scratch/4ec6b18213e0/lita/libs/test-results/final/summary.json"}

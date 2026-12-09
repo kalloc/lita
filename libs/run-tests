@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+lita_launcher_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "${LITA_LAUNCHER_PYTHON:-python3}" "$lita_launcher_dir/run_tests.py" "$@"

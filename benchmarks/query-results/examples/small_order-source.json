@@ -1,0 +1,1 @@
+{"op":1,"requestId":"req-query-0","seq":0,"select":{"notation":"lita/0.4","source":"request SmallOrder { order = Pizza.order(id: \"order-000000\") { id, status, customer { name } }; }"}}

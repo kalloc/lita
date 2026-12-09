@@ -1,0 +1,2102 @@
+{
+  "title": "Lita: JSON text versus numeric binary query AST",
+  "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+  "assembledFromExistingMeasurements": true,
+  "measuredSourcesVerifiedAtAssembly": {
+    "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+    "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+    "query-browser.mjs": "56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345",
+    "query-browser.html": "ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3",
+    "query-build.mjs": "160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd",
+    "query-run.mjs": "229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c",
+    "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+    "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+  },
+  "rawResultFileSHA256": {
+    "node.json": "2303809674247836708870d8940c89aee4cab7e6e300a7a11511ab3d8794c683",
+    "browser.json": "c3c635158f09ba46ef1c89d180a143effbce1cd216ec4efda346b0f1d355bd3e",
+    "sizes.json": "384235354a01ff6a5abdc8ebf12d683acbf97f8321cc6b8da5cbd50622c35b40",
+    "cross-runtime.json": "a45e3ac90e364da65f3b93ae0397e3f9ed32d0de44ca98ec05c95c3dc3bd9a73",
+    "environment.json": "adeb48bddc36f0296cc452b1cef4a59e52d1abd5ee12936024755b74ead1844d",
+    "settings.json": "f5764c2cbe174bfe0706304ba65b7b20380725d99ad5c6b12f28015566e69957",
+    "source-sha256.json": "9cc973553bf01ffcdefe09fd68aee83baf0c70a9d284dafc925b13f55f4c4a2c"
+  },
+  "rawResults": {
+    "node.json": {
+      "startedAt": "2026-12-09T16:41:19.888Z",
+      "finishedAt": "2026-12-09T16:41:30.260Z",
+      "settings": {
+        "rounds": 7,
+        "targetMs": 60,
+        "warmupMs": 80,
+        "includeIR": true,
+        "maxIterations": 1048576,
+        "timer": "performance.now",
+        "sampleMetric": "microseconds per whole query averaged over each timed batch; not individual-message latency percentiles",
+        "quantileMethod": "linear interpolation at (n - 1) * p",
+        "iterationPolicy": "calibrated per fixture/codec/metric; whole corpus multiples; fixed across measured rounds",
+        "orderPolicy": "metric and codec order rotated per round and fixture; Node and browser measured sequentially",
+        "observableSink": "O(1) output header/size read and final output retained; no recursive walk during raw decode",
+        "jsonBaseline": "native JSON.stringify/JSON.parse strings; no TextEncoder/TextDecoder inside CPU measurements",
+        "rawMetricScope": "codec only: named object for JSON, prepared numeric Map for MessagePack; decoded raw representations differ",
+        "includedEndToEnd": "same named query AST input and output; MessagePack includes recursive names-to-IDs or IDs-to-names conversion against a preloaded contract",
+        "executionIRScope": "auxiliary decode: identical numeric Map output; JSON includes name-to-ID resolution, MessagePack unpacks directly; both check contract fingerprint",
+        "byteSizeScope": "JSON UTF-8 bytes versus binary bytes; byte counting is outside CPU measurements",
+        "excluded": [
+          "DSL parsing",
+          "contract loading",
+          "contract SHA256 calculation",
+          "model validation",
+          "full untrusted-wire validation",
+          "resolver execution",
+          "network",
+          "WebSocket framing",
+          "browser-managed UTF-8 transport conversion",
+          "compression"
+        ],
+        "legacySourceScope": "historical JSON envelope with textual DSL is a size-only reference; its parsing is not benchmarked",
+        "fixtureDescriptions": [
+          {
+            "id": "small_order",
+            "description": "One order: id, status, customer.name; 64 argument/request-ID variants",
+            "corpusSize": 64
+          },
+          {
+            "id": "full_screen",
+            "description": "Order and conversation with nested profiles, items and new_messages projection; 64 variants",
+            "corpusSize": 64
+          }
+        ]
+      },
+      "codecProfiles": [
+        {
+          "id": "json",
+          "label": "JSON text / named query AST",
+          "format": "JSON text",
+          "options": {
+            "nativeStringify": true,
+            "nativeParse": true,
+            "textTransport": true,
+            "namedQueryAST": true,
+            "contract": "base64-sha256"
+          },
+          "nativeAcceleration": false
+        },
+        {
+          "id": "msgpack",
+          "label": "MessagePack / numeric query AST",
+          "format": "MessagePack bytes",
+          "options": {
+            "useRecords": false,
+            "mapsAsObjects": false,
+            "sequential": false,
+            "structuredClone": false,
+            "bundleStrings": false,
+            "useFloat32": 0,
+            "variableMapSize": true,
+            "moreTypes": false,
+            "useBigIntExtension": false,
+            "largeBigIntToFloat": false,
+            "largeBigIntToString": false,
+            "int64AsType": "bigint",
+            "copyBuffers": false
+          },
+          "nativeAcceleration": true
+        }
+      ],
+      "correctness": {
+        "passed": true,
+        "semanticChecks": 1024,
+        "executionIRChecks": 512,
+        "numericTreesChecked": 256,
+        "details": [
+          {
+            "fixture": "small_order",
+            "codec": "json",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "small_order",
+            "codec": "msgpack",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "full_screen",
+            "codec": "json",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "full_screen",
+            "codec": "msgpack",
+            "values": 64,
+            "passed": true
+          }
+        ],
+        "selfTest": {
+          "messages": 128,
+          "codecs": 2,
+          "namedRoundtrips": 256,
+          "irRoundtrips": 256,
+          "numericMapKeys": true,
+          "noSourceDSLOrNamesInBinary": true,
+          "contractMismatchRejected": true,
+          "unsupportedStagesRejected": true,
+          "duplicateSelectionsRejectedByNamedAdapter": true
+        }
+      },
+      "results": [
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 92224,
+          "samplesUs": [
+            0.667237,
+            0.650031,
+            0.649467,
+            0.643996,
+            0.643971,
+            0.839486,
+            0.639654
+          ],
+          "samplesMs": [
+            61.535228,
+            59.948436,
+            59.896471,
+            59.391845,
+            59.389622,
+            77.420733,
+            58.991446
+          ],
+          "medianUs": 0.649467,
+          "iqrUs": 0.01465,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 71744,
+          "samplesUs": [
+            0.816117,
+            0.828893,
+            0.807318,
+            0.819229,
+            0.814387,
+            0.944853,
+            0.809944
+          ],
+          "samplesMs": [
+            58.551532,
+            59.468066,
+            57.920232,
+            58.774731,
+            58.427381,
+            67.787514,
+            58.10865
+          ],
+          "medianUs": 0.816117,
+          "iqrUs": 0.011895,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 45632,
+          "samplesUs": [
+            1.385029,
+            1.323639,
+            1.332124,
+            1.327568,
+            1.315307,
+            1.571584,
+            1.338201
+          ],
+          "samplesMs": [
+            63.201653,
+            60.400281,
+            60.787462,
+            60.579594,
+            60.020097,
+            71.71454,
+            61.064774
+          ],
+          "medianUs": 1.332124,
+          "iqrUs": 0.036011,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 38784,
+          "samplesUs": [
+            1.606893,
+            1.504768,
+            1.502831,
+            1.512047,
+            1.49135,
+            1.757524,
+            1.513197
+          ],
+          "samplesMs": [
+            62.32173,
+            58.360938,
+            58.285809,
+            58.643245,
+            57.840503,
+            68.163794,
+            58.68782
+          ],
+          "medianUs": 1.512047,
+          "iqrUs": 0.056245,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 26496,
+          "samplesUs": [
+            2.355069,
+            2.30196,
+            2.263908,
+            2.263071,
+            2.282589,
+            2.575792,
+            2.321801
+          ],
+          "samplesMs": [
+            62.399898,
+            60.992723,
+            59.984513,
+            59.962329,
+            60.479473,
+            68.248191,
+            61.518445
+          ],
+          "medianUs": 2.30196,
+          "iqrUs": 0.065186,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 83648,
+          "samplesUs": [
+            0.711252,
+            0.705821,
+            0.706963,
+            0.701429,
+            0.714435,
+            0.731717,
+            0.717867
+          ],
+          "samplesMs": [
+            59.49483,
+            59.040538,
+            59.136082,
+            58.673159,
+            59.761028,
+            61.206622,
+            60.048165
+          ],
+          "medianUs": 0.711252,
+          "iqrUs": 0.009759,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 35264,
+          "samplesUs": [
+            1.733549,
+            1.704637,
+            1.671158,
+            1.684688,
+            1.707819,
+            1.704244,
+            1.717195
+          ],
+          "samplesMs": [
+            61.131872,
+            60.112319,
+            58.931727,
+            59.408821,
+            60.224513,
+            60.098474,
+            60.555151
+          ],
+          "medianUs": 1.704637,
+          "iqrUs": 0.018041,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 122432,
+          "samplesUs": [
+            0.490637,
+            0.500434,
+            0.473064,
+            0.478669,
+            0.484162,
+            0.476142,
+            0.476461
+          ],
+          "samplesMs": [
+            60.069645,
+            61.269187,
+            57.918139,
+            58.604396,
+            59.276874,
+            58.295024,
+            58.334103
+          ],
+          "medianUs": 0.478669,
+          "iqrUs": 0.011098,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 54528,
+          "samplesUs": [
+            1.159501,
+            1.115528,
+            1.177885,
+            1.126037,
+            1.133515,
+            1.134719,
+            1.10531
+          ],
+          "samplesMs": [
+            63.225257,
+            60.827513,
+            64.227704,
+            61.400572,
+            61.808292,
+            61.873951,
+            60.270351
+          ],
+          "medianUs": 1.133515,
+          "iqrUs": 0.026327,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 86400,
+          "samplesUs": [
+            0.692593,
+            0.6844,
+            0.660441,
+            0.682108,
+            0.688662,
+            0.696681,
+            0.662775
+          ],
+          "samplesMs": [
+            59.84004,
+            59.132135,
+            57.062109,
+            58.93413,
+            59.500428,
+            60.193266,
+            57.263732
+          ],
+          "medianUs": 0.6844,
+          "iqrUs": 0.018186,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 31168,
+          "samplesUs": [
+            1.923517,
+            1.929981,
+            1.97423,
+            1.981418,
+            2.008195,
+            2.018608,
+            2.077285
+          ],
+          "samplesMs": [
+            59.952182,
+            60.153653,
+            61.532806,
+            61.756843,
+            62.591427,
+            62.915984,
+            64.744813
+          ],
+          "medianUs": 1.981418,
+          "iqrUs": 0.061296,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 27072,
+          "samplesUs": [
+            2.208699,
+            2.200535,
+            2.199095,
+            2.24387,
+            2.246781,
+            2.232898,
+            2.287762
+          ],
+          "samplesMs": [
+            59.793893,
+            59.572881,
+            59.533913,
+            60.746054,
+            60.824852,
+            60.449028,
+            61.934292
+          ],
+          "medianUs": 2.232898,
+          "iqrUs": 0.040709,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 13568,
+          "samplesUs": [
+            4.4555,
+            4.61619,
+            4.558078,
+            4.770078,
+            4.984823,
+            4.619783,
+            5.253431
+          ],
+          "samplesMs": [
+            60.452222,
+            62.632468,
+            61.844003,
+            64.720417,
+            67.634075,
+            62.681222,
+            71.278557
+          ],
+          "medianUs": 4.619783,
+          "iqrUs": 0.290316,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 12416,
+          "samplesUs": [
+            4.839298,
+            4.888871,
+            4.872297,
+            4.969219,
+            4.805228,
+            5.051946,
+            5.289131
+          ],
+          "samplesMs": [
+            60.08472,
+            60.700224,
+            60.494445,
+            61.697824,
+            59.661714,
+            62.724957,
+            65.669853
+          ],
+          "medianUs": 4.888871,
+          "iqrUs": 0.154785,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 7232,
+          "samplesUs": [
+            8.357822,
+            9.437467,
+            7.953898,
+            8.638029,
+            8.449565,
+            8.375765,
+            8.547358
+          ],
+          "samplesMs": [
+            60.443769,
+            68.251763,
+            57.52259,
+            62.470225,
+            61.107257,
+            60.573534,
+            61.814491
+          ],
+          "medianUs": 8.449565,
+          "iqrUs": 0.2259,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 33152,
+          "samplesUs": [
+            1.846356,
+            1.784884,
+            1.844004,
+            1.880861,
+            1.944799,
+            1.923642,
+            1.839736
+          ],
+          "samplesMs": [
+            61.210391,
+            59.172479,
+            61.132434,
+            62.354311,
+            64.473986,
+            63.772591,
+            60.990925
+          ],
+          "medianUs": 1.846356,
+          "iqrUs": 0.060382,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 11520,
+          "samplesUs": [
+            5.141714,
+            5.165117,
+            5.426297,
+            5.332231,
+            5.801982,
+            5.335117,
+            5.326379
+          ],
+          "samplesMs": [
+            59.232541,
+            59.502145,
+            62.51094,
+            61.427297,
+            66.83883,
+            61.460548,
+            61.359889
+          ],
+          "medianUs": 5.332231,
+          "iqrUs": 0.134959,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 32704,
+          "samplesUs": [
+            1.869448,
+            1.842236,
+            2.239323,
+            1.99338,
+            1.936603,
+            1.921986,
+            1.921093
+          ],
+          "samplesMs": [
+            61.138433,
+            60.248495,
+            73.234831,
+            65.191484,
+            63.334664,
+            62.856625,
+            62.827422
+          ],
+          "medianUs": 1.921986,
+          "iqrUs": 0.069721,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 13440,
+          "samplesUs": [
+            4.494698,
+            4.776747,
+            4.818048,
+            4.537338,
+            4.535527,
+            4.578447,
+            4.527632
+          ],
+          "samplesMs": [
+            60.408737,
+            64.199473,
+            64.754567,
+            60.981818,
+            60.957481,
+            61.534328,
+            60.851372
+          ],
+          "medianUs": 4.537338,
+          "iqrUs": 0.146017,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 26496,
+          "samplesUs": [
+            2.334677,
+            2.251726,
+            2.250488,
+            2.299494,
+            2.241704,
+            2.267317,
+            2.284529
+          ],
+          "samplesMs": [
+            61.859597,
+            59.661745,
+            59.628936,
+            60.927406,
+            59.396186,
+            60.074826,
+            60.53087
+          ],
+          "medianUs": 2.267317,
+          "iqrUs": 0.040904,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        }
+      ],
+      "checksum": 1574107629,
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "digestBytes": 32,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      },
+      "environment": {
+        "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+        "recordedAt": "2026-12-09T16:41:19.883Z",
+        "platform": "linux",
+        "arch": "x64",
+        "node": "v24.22.3",
+        "v8": "13.6.233.17-node.63",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logicalCpus": 9,
+        "availableParallelism": 9,
+        "cpuLimit": null,
+        "memoryLimit": null,
+        "packages": {
+          "msgpackr": "2.1.4",
+          "playwright": "1.65.2",
+          "esbuild": "0.28.2",
+          "@sparticuz/chromium": "158.0.1"
+        }
+      }
+    },
+    "browser.json": {
+      "startedAt": "2026-12-09T16:41:31.718Z",
+      "finishedAt": "2026-12-09T16:41:42.282Z",
+      "settings": {
+        "rounds": 7,
+        "targetMs": 60,
+        "warmupMs": 80,
+        "includeIR": true,
+        "maxIterations": 1048576,
+        "timer": "performance.now",
+        "sampleMetric": "microseconds per whole query averaged over each timed batch; not individual-message latency percentiles",
+        "quantileMethod": "linear interpolation at (n - 1) * p",
+        "iterationPolicy": "calibrated per fixture/codec/metric; whole corpus multiples; fixed across measured rounds",
+        "orderPolicy": "metric and codec order rotated per round and fixture; Node and browser measured sequentially",
+        "observableSink": "O(1) output header/size read and final output retained; no recursive walk during raw decode",
+        "jsonBaseline": "native JSON.stringify/JSON.parse strings; no TextEncoder/TextDecoder inside CPU measurements",
+        "rawMetricScope": "codec only: named object for JSON, prepared numeric Map for MessagePack; decoded raw representations differ",
+        "includedEndToEnd": "same named query AST input and output; MessagePack includes recursive names-to-IDs or IDs-to-names conversion against a preloaded contract",
+        "executionIRScope": "auxiliary decode: identical numeric Map output; JSON includes name-to-ID resolution, MessagePack unpacks directly; both check contract fingerprint",
+        "byteSizeScope": "JSON UTF-8 bytes versus binary bytes; byte counting is outside CPU measurements",
+        "excluded": [
+          "DSL parsing",
+          "contract loading",
+          "contract SHA256 calculation",
+          "model validation",
+          "full untrusted-wire validation",
+          "resolver execution",
+          "network",
+          "WebSocket framing",
+          "browser-managed UTF-8 transport conversion",
+          "compression"
+        ],
+        "legacySourceScope": "historical JSON envelope with textual DSL is a size-only reference; its parsing is not benchmarked",
+        "fixtureDescriptions": [
+          {
+            "id": "small_order",
+            "description": "One order: id, status, customer.name; 64 argument/request-ID variants",
+            "corpusSize": 64
+          },
+          {
+            "id": "full_screen",
+            "description": "Order and conversation with nested profiles, items and new_messages projection; 64 variants",
+            "corpusSize": 64
+          }
+        ]
+      },
+      "codecProfiles": [
+        {
+          "id": "json",
+          "label": "JSON text / named query AST",
+          "format": "JSON text",
+          "options": {
+            "nativeStringify": true,
+            "nativeParse": true,
+            "textTransport": true,
+            "namedQueryAST": true,
+            "contract": "base64-sha256"
+          },
+          "nativeAcceleration": false
+        },
+        {
+          "id": "msgpack",
+          "label": "MessagePack / numeric query AST",
+          "format": "MessagePack bytes",
+          "options": {
+            "useRecords": false,
+            "mapsAsObjects": false,
+            "sequential": false,
+            "structuredClone": false,
+            "bundleStrings": false,
+            "useFloat32": 0,
+            "variableMapSize": true,
+            "moreTypes": false,
+            "useBigIntExtension": false,
+            "largeBigIntToFloat": false,
+            "largeBigIntToString": false,
+            "int64AsType": "bigint",
+            "copyBuffers": false
+          },
+          "nativeAcceleration": false
+        }
+      ],
+      "correctness": {
+        "passed": true,
+        "semanticChecks": 1024,
+        "executionIRChecks": 512,
+        "numericTreesChecked": 256,
+        "details": [
+          {
+            "fixture": "small_order",
+            "codec": "json",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "small_order",
+            "codec": "msgpack",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "full_screen",
+            "codec": "json",
+            "values": 64,
+            "passed": true
+          },
+          {
+            "fixture": "full_screen",
+            "codec": "msgpack",
+            "values": 64,
+            "passed": true
+          }
+        ],
+        "selfTest": {
+          "messages": 128,
+          "codecs": 2,
+          "namedRoundtrips": 256,
+          "irRoundtrips": 256,
+          "numericMapKeys": true,
+          "noSourceDSLOrNamesInBinary": true,
+          "contractMismatchRejected": true,
+          "unsupportedStagesRejected": true,
+          "duplicateSelectionsRejectedByNamedAdapter": true
+        }
+      },
+      "results": [
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 168832,
+          "samplesUs": [
+            0.37256,
+            0.379075,
+            0.397437,
+            0.397437,
+            0.39329,
+            0.382629,
+            0.369598
+          ],
+          "samplesMs": [
+            62.9,
+            64,
+            67.1,
+            67.1,
+            66.4,
+            64.6,
+            62.4
+          ],
+          "medianUs": 0.382629,
+          "iqrUs": 0.019546,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 112896,
+          "samplesUs": [
+            0.54032,
+            0.561579,
+            0.598781,
+            0.548292,
+            0.55095,
+            0.570437,
+            0.547406
+          ],
+          "samplesMs": [
+            61,
+            63.4,
+            67.6,
+            61.9,
+            62.2,
+            64.4,
+            61.8
+          ],
+          "medianUs": 0.55095,
+          "iqrUs": 0.018158,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 76480,
+          "samplesUs": [
+            0.8159,
+            0.768828,
+            0.779289,
+            0.767521,
+            0.768828,
+            0.784519,
+            0.955805
+          ],
+          "samplesMs": [
+            62.4,
+            58.8,
+            59.6,
+            58.7,
+            58.8,
+            60,
+            73.1
+          ],
+          "medianUs": 0.779289,
+          "iqrUs": 0.031381,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 65920,
+          "samplesUs": [
+            1.005765,
+            0.935983,
+            0.929915,
+            0.964806,
+            0.95267,
+            0.963289,
+            0.948119
+          ],
+          "samplesMs": [
+            66.3,
+            61.7,
+            61.3,
+            63.6,
+            62.8,
+            63.5,
+            62.5
+          ],
+          "medianUs": 0.95267,
+          "iqrUs": 0.021996,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 39168,
+          "samplesUs": [
+            1.59569,
+            1.582925,
+            1.623775,
+            1.656965,
+            1.572712,
+            1.651859,
+            1.626328
+          ],
+          "samplesMs": [
+            62.5,
+            62,
+            63.6,
+            64.9,
+            61.6,
+            64.7,
+            63.7
+          ],
+          "medianUs": 1.623775,
+          "iqrUs": 0.049786,
+          "rawBytesMean": 260.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 62720,
+          "samplesUs": [
+            0.819515,
+            0.773278,
+            0.782844,
+            0.744579,
+            0.873724,
+            0.816327,
+            0.848214
+          ],
+          "samplesMs": [
+            51.4,
+            48.5,
+            49.1,
+            46.7,
+            54.8,
+            51.2,
+            53.2
+          ],
+          "medianUs": 0.816327,
+          "iqrUs": 0.055804,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 41728,
+          "samplesUs": [
+            1.507381,
+            1.478623,
+            1.531346,
+            1.447469,
+            1.464245,
+            1.524156,
+            1.5625
+          ],
+          "samplesMs": [
+            62.9,
+            61.7,
+            63.9,
+            60.4,
+            61.1,
+            63.6,
+            65.2
+          ],
+          "medianUs": 1.507381,
+          "iqrUs": 0.056317,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 132480,
+          "samplesUs": [
+            0.44837,
+            0.452899,
+            0.457428,
+            0.501963,
+            0.469505,
+            0.469505,
+            0.49064
+          ],
+          "samplesMs": [
+            59.4,
+            60,
+            60.6,
+            66.5,
+            62.2,
+            62.2,
+            65
+          ],
+          "medianUs": 0.469505,
+          "iqrUs": 0.024909,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 62336,
+          "samplesUs": [
+            0.967338,
+            0.967338,
+            1.111717,
+            0.986589,
+            0.997818,
+            1.04434,
+            1.004235
+          ],
+          "samplesMs": [
+            60.3,
+            60.3,
+            69.3,
+            61.5,
+            62.2,
+            65.1,
+            62.6
+          ],
+          "medianUs": 0.997818,
+          "iqrUs": 0.047324,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 99072,
+          "samplesUs": [
+            0.601583,
+            0.628836,
+            0.645995,
+            0.607639,
+            0.641957,
+            0.634892,
+            0.62177
+          ],
+          "samplesMs": [
+            59.6,
+            62.3,
+            64,
+            60.2,
+            63.6,
+            62.9,
+            61.6
+          ],
+          "medianUs": 0.628836,
+          "iqrUs": 0.02372,
+          "rawBytesMean": 90.84375,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 57472,
+          "samplesUs": [
+            1.057906,
+            1.012667,
+            1.017887,
+            2.035774,
+            1.009187,
+            1.035287,
+            1.031807
+          ],
+          "samplesMs": [
+            60.8,
+            58.2,
+            58.5,
+            117,
+            58,
+            59.5,
+            59.3
+          ],
+          "medianUs": 1.031807,
+          "iqrUs": 0.03132,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 48000,
+          "samplesUs": [
+            1.252083,
+            1.345833,
+            1.247917,
+            1.270833,
+            1.233333,
+            1.222917,
+            1.277083
+          ],
+          "samplesMs": [
+            60.1,
+            64.6,
+            59.9,
+            61,
+            59.2,
+            58.7,
+            61.3
+          ],
+          "medianUs": 1.252083,
+          "iqrUs": 0.033333,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 24576,
+          "samplesUs": [
+            2.563477,
+            3.902181,
+            2.478027,
+            2.486165,
+            2.429199,
+            2.738444,
+            2.600098
+          ],
+          "samplesMs": [
+            63,
+            95.9,
+            60.9,
+            61.1,
+            59.7,
+            67.3,
+            63.9
+          ],
+          "medianUs": 2.563477,
+          "iqrUs": 0.187174,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 21120,
+          "samplesUs": [
+            2.779356,
+            3.636364,
+            2.784091,
+            2.807765,
+            2.840909,
+            3.001894,
+            2.850379
+          ],
+          "samplesMs": [
+            58.7,
+            76.8,
+            58.8,
+            59.3,
+            60,
+            63.4,
+            60.2
+          ],
+          "medianUs": 2.840909,
+          "iqrUs": 0.130208,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 10880,
+          "samplesUs": [
+            5.477941,
+            5.321691,
+            5.376838,
+            6.075368,
+            5.505515,
+            5.946691,
+            5.818015
+          ],
+          "samplesMs": [
+            59.6,
+            57.9,
+            58.5,
+            66.1,
+            59.9,
+            64.7,
+            63.3
+          ],
+          "medianUs": 5.505515,
+          "iqrUs": 0.454963,
+          "rawBytesMean": 850.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "encodeWire",
+          "category": "primary",
+          "iterations": 31488,
+          "samplesUs": [
+            2.07063,
+            2.2453,
+            2.051575,
+            1.949949,
+            2.105564,
+            2.311992,
+            1.889609
+          ],
+          "samplesMs": [
+            65.2,
+            70.7,
+            64.6,
+            61.4,
+            66.3,
+            72.8,
+            59.5
+          ],
+          "medianUs": 2.07063,
+          "iqrUs": 0.17467,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "encodeEndToEnd",
+          "category": "primary",
+          "iterations": 12736,
+          "samplesUs": [
+            4.671796,
+            4.726759,
+            4.436244,
+            4.522613,
+            4.750314,
+            4.444095,
+            6.336369
+          ],
+          "samplesMs": [
+            59.5,
+            60.2,
+            56.5,
+            57.6,
+            60.5,
+            56.6,
+            80.7
+          ],
+          "medianUs": 4.671796,
+          "iqrUs": 0.255182,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeWire",
+          "category": "primary",
+          "iterations": 43072,
+          "samplesUs": [
+            1.341939,
+            1.325687,
+            1.283897,
+            1.311757,
+            1.281575,
+            1.283897,
+            1.379086
+          ],
+          "samplesMs": [
+            57.8,
+            57.1,
+            55.3,
+            56.5,
+            55.2,
+            55.3,
+            59.4
+          ],
+          "medianUs": 1.311757,
+          "iqrUs": 0.049916,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeEndToEnd",
+          "category": "primary",
+          "iterations": 17472,
+          "samplesUs": [
+            3.422619,
+            3.342491,
+            3.376832,
+            6.839515,
+            3.302427,
+            3.239469,
+            3.497024
+          ],
+          "samplesMs": [
+            59.8,
+            58.4,
+            59,
+            119.5,
+            57.7,
+            56.6,
+            61.1
+          ],
+          "medianUs": 3.376832,
+          "iqrUs": 0.137363,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "operation": "decodeExecutionIR",
+          "category": "auxiliary",
+          "iterations": 39552,
+          "samplesUs": [
+            1.537217,
+            1.50182,
+            1.567557,
+            1.527104,
+            1.50182,
+            1.527104,
+            1.590311
+          ],
+          "samplesMs": [
+            60.8,
+            59.4,
+            62,
+            60.4,
+            59.4,
+            60.4,
+            62.9
+          ],
+          "medianUs": 1.527104,
+          "iqrUs": 0.037925,
+          "rawBytesMean": 192.6875,
+          "corpusSize": 64
+        }
+      ],
+      "checksum": 2484650817,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "hardwareConcurrency": 9,
+        "crossOriginIsolated": false,
+        "language": "en-US",
+        "browserVersion": "158.0.8127.0",
+        "binarySource": "npm:@sparticuz/chromium",
+        "launchArgs": [
+          "--ash-no-nudges",
+          "--disable-domain-reliability",
+          "--disable-print-preview",
+          "--disk-cache-size=33554432",
+          "--no-default-browser-check",
+          "--no-pings",
+          "--font-render-hinting=none",
+          "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process",
+          "--enable-features=SharedArrayBuffer",
+          "--ignore-gpu-blocklist",
+          "--in-process-gpu",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--allow-running-insecure-content",
+          "--disable-setuid-sandbox",
+          "--disable-site-isolation-trials",
+          "--disable-web-security",
+          "--headless='shell'",
+          "--no-sandbox",
+          "--no-zygote"
+        ],
+        "host": {
+          "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+          "recordedAt": "2026-12-09T16:41:19.883Z",
+          "platform": "linux",
+          "arch": "x64",
+          "node": "v24.22.3",
+          "v8": "13.6.233.17-node.63",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logicalCpus": 9,
+          "availableParallelism": 9,
+          "cpuLimit": null,
+          "memoryLimit": null,
+          "packages": {
+            "msgpackr": "2.1.4",
+            "playwright": "1.65.2",
+            "esbuild": "0.28.2",
+            "@sparticuz/chromium": "158.0.1"
+          }
+        }
+      },
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "digestBytes": 32,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      }
+    },
+    "sizes.json": {
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "gzipLevel": 6,
+      "brotliQuality": 5,
+      "compressionScope": "Each message independently; compression CPU is not timed",
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "digestBytes": 32,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      },
+      "results": [
+        {
+          "fixture": "small_order",
+          "codec": "json-source-reference",
+          "variants": 64,
+          "rawBytes": {
+            "first": 186,
+            "mean": 186.84375,
+            "min": 186,
+            "max": 187
+          },
+          "gzipBytes": {
+            "first": 160,
+            "mean": 163.578125,
+            "min": 160,
+            "max": 165
+          },
+          "brotliBytes": {
+            "first": 141,
+            "mean": 144.046875,
+            "min": 140,
+            "max": 145
+          },
+          "scope": "Size-only reference: historical JSON envelope containing textual DSL; no AST, no shared-contract digest, no DSL parser CPU measurement"
+        },
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "variants": 64,
+          "rawBytes": {
+            "first": 260,
+            "mean": 260.84375,
+            "min": 260,
+            "max": 261
+          },
+          "gzipBytes": {
+            "first": 214,
+            "mean": 215.75,
+            "min": 214,
+            "max": 217
+          },
+          "brotliBytes": {
+            "first": 184,
+            "mean": 186.671875,
+            "min": 184,
+            "max": 187
+          },
+          "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "variants": 64,
+          "rawBytes": {
+            "first": 90,
+            "mean": 90.84375,
+            "min": 90,
+            "max": 91
+          },
+          "gzipBytes": {
+            "first": 109,
+            "mean": 113.359375,
+            "min": 109,
+            "max": 114
+          },
+          "brotliBytes": {
+            "first": 94,
+            "mean": 94.84375,
+            "min": 94,
+            "max": 95
+          },
+          "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json-source-reference",
+          "variants": 64,
+          "rawBytes": {
+            "first": 566,
+            "mean": 567.6875,
+            "min": 566,
+            "max": 568
+          },
+          "gzipBytes": {
+            "first": 295,
+            "mean": 299.109375,
+            "min": 295,
+            "max": 301
+          },
+          "brotliBytes": {
+            "first": 271,
+            "mean": 273.3125,
+            "min": 271,
+            "max": 275
+          },
+          "scope": "Size-only reference: historical JSON envelope containing textual DSL; no AST, no shared-contract digest, no DSL parser CPU measurement"
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "variants": 64,
+          "rawBytes": {
+            "first": 849,
+            "mean": 850.6875,
+            "min": 849,
+            "max": 851
+          },
+          "gzipBytes": {
+            "first": 353,
+            "mean": 356.46875,
+            "min": 353,
+            "max": 357
+          },
+          "brotliBytes": {
+            "first": 325,
+            "mean": 327.671875,
+            "min": 325,
+            "max": 328
+          },
+          "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "variants": 64,
+          "rawBytes": {
+            "first": 191,
+            "mean": 192.6875,
+            "min": 191,
+            "max": 193
+          },
+          "gzipBytes": {
+            "first": 164,
+            "mean": 168.359375,
+            "min": 164,
+            "max": 169
+          },
+          "brotliBytes": {
+            "first": 151,
+            "mean": 155.375,
+            "min": 151,
+            "max": 157
+          },
+          "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+        }
+      ],
+      "examples": [
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "files": {
+            "named": "examples/small_order-named.json",
+            "source": "examples/small_order-source.json",
+            "binary": "examples/small_order.bin",
+            "xxd": "examples/small_order.xxd.txt"
+          },
+          "bytes": {
+            "namedJSON": 260,
+            "sourceJSON": 186,
+            "binary": 90
+          }
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "files": {
+            "named": "examples/full_screen-named.json",
+            "source": "examples/full_screen-source.json",
+            "binary": "examples/full_screen.bin",
+            "xxd": "examples/full_screen.xxd.txt"
+          },
+          "bytes": {
+            "namedJSON": 849,
+            "sourceJSON": 566,
+            "binary": 191
+          }
+        }
+      ]
+    },
+    "cross-runtime.json": {
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "scope": "First variant of every fixture and codec in both directions, named AST and numeric execution IR checked; all variants separately round-tripped within both runtimes",
+      "passed": true,
+      "checks": 8,
+      "nodeToBrowser": [
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "variant": 0,
+          "bytes": 260,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "variant": 0,
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "variant": 0,
+          "bytes": 849,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "variant": 0,
+          "bytes": 191,
+          "passed": true
+        }
+      ],
+      "browserToNode": [
+        {
+          "fixture": "small_order",
+          "codec": "json",
+          "variant": 0,
+          "bytes": 260,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpack",
+          "variant": 0,
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "json",
+          "variant": 0,
+          "bytes": 849,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpack",
+          "variant": 0,
+          "bytes": 191,
+          "passed": true
+        }
+      ]
+    },
+    "environment.json": {
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "recordedAt": "2026-12-09T16:41:19.883Z",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.22.3",
+      "v8": "13.6.233.17-node.63",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 9,
+      "availableParallelism": 9,
+      "cpuLimit": null,
+      "memoryLimit": null,
+      "packages": {
+        "msgpackr": "2.1.4",
+        "playwright": "1.65.2",
+        "esbuild": "0.28.2",
+        "@sparticuz/chromium": "158.0.1"
+      }
+    },
+    "settings.json": {
+      "rounds": 7,
+      "targetMs": 60,
+      "warmupMs": 80,
+      "includeIR": true,
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "digestBytes": 32,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      }
+    },
+    "source-sha256.json": {
+      "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+      "unchanged": true,
+      "sha256": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "query-browser.mjs": "56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345",
+        "query-browser.html": "ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3",
+        "query-build.mjs": "160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd",
+        "query-run.mjs": "229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+      },
+      "sha256After": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "query-browser.mjs": "56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345",
+        "query-browser.html": "ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3",
+        "query-build.mjs": "160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd",
+        "query-run.mjs": "229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+      }
+    }
+  },
+  "derived": {
+    "sizeComparisons": [
+      {
+        "fixture": "small_order",
+        "baseline": "json-source-reference",
+        "binaryReductionPercentFromMeanBytes": {
+          "rawBytes": 51.37982940291019,
+          "gzipBytes": 30.700162384181873,
+          "brotliBytes": 34.15771775680659
+        }
+      },
+      {
+        "fixture": "small_order",
+        "baseline": "json",
+        "binaryReductionPercentFromMeanBytes": {
+          "rawBytes": 65.17311608961303,
+          "gzipBytes": 47.457995365005786,
+          "brotliBytes": 49.19226584079686
+        }
+      },
+      {
+        "fixture": "full_screen",
+        "baseline": "json-source-reference",
+        "binaryReductionPercentFromMeanBytes": {
+          "rawBytes": 66.05746999889904,
+          "gzipBytes": 43.71310661860732,
+          "brotliBytes": 43.15115481362909
+        }
+      },
+      {
+        "fixture": "full_screen",
+        "baseline": "json",
+        "binaryReductionPercentFromMeanBytes": {
+          "rawBytes": 77.3492028506355,
+          "gzipBytes": 52.770228806872964,
+          "brotliBytes": 52.582137237137005
+        }
+      }
+    ],
+    "cpuComparisons": [
+      {
+        "runtime": "node",
+        "fixture": "small_order",
+        "operation": "encodeWire",
+        "jsonMedianUs": 0.649467,
+        "binaryMedianUs": 0.711252,
+        "binaryTimeOverJSONTime": 1.0951318542743511
+      },
+      {
+        "runtime": "node",
+        "fixture": "small_order",
+        "operation": "encodeEndToEnd",
+        "jsonMedianUs": 0.816117,
+        "binaryMedianUs": 1.704637,
+        "binaryTimeOverJSONTime": 2.0887164462938523
+      },
+      {
+        "runtime": "node",
+        "fixture": "small_order",
+        "operation": "decodeWire",
+        "jsonMedianUs": 1.332124,
+        "binaryMedianUs": 0.478669,
+        "binaryTimeOverJSONTime": 0.35932766018779033
+      },
+      {
+        "runtime": "node",
+        "fixture": "small_order",
+        "operation": "decodeEndToEnd",
+        "jsonMedianUs": 1.512047,
+        "binaryMedianUs": 1.133515,
+        "binaryTimeOverJSONTime": 0.7496559300074668
+      },
+      {
+        "runtime": "node",
+        "fixture": "small_order",
+        "operation": "decodeExecutionIR",
+        "jsonMedianUs": 2.30196,
+        "binaryMedianUs": 0.6844,
+        "binaryTimeOverJSONTime": 0.2973118559835966
+      },
+      {
+        "runtime": "node",
+        "fixture": "full_screen",
+        "operation": "encodeWire",
+        "jsonMedianUs": 1.981418,
+        "binaryMedianUs": 1.846356,
+        "binaryTimeOverJSONTime": 0.9318356853526112
+      },
+      {
+        "runtime": "node",
+        "fixture": "full_screen",
+        "operation": "encodeEndToEnd",
+        "jsonMedianUs": 2.232898,
+        "binaryMedianUs": 5.332231,
+        "binaryTimeOverJSONTime": 2.3880316073551056
+      },
+      {
+        "runtime": "node",
+        "fixture": "full_screen",
+        "operation": "decodeWire",
+        "jsonMedianUs": 4.619783,
+        "binaryMedianUs": 1.921986,
+        "binaryTimeOverJSONTime": 0.4160338266970548
+      },
+      {
+        "runtime": "node",
+        "fixture": "full_screen",
+        "operation": "decodeEndToEnd",
+        "jsonMedianUs": 4.888871,
+        "binaryMedianUs": 4.537338,
+        "binaryTimeOverJSONTime": 0.9280952596212909
+      },
+      {
+        "runtime": "node",
+        "fixture": "full_screen",
+        "operation": "decodeExecutionIR",
+        "jsonMedianUs": 8.449565,
+        "binaryMedianUs": 2.267317,
+        "binaryTimeOverJSONTime": 0.2683353521749344
+      },
+      {
+        "runtime": "browser",
+        "fixture": "small_order",
+        "operation": "encodeWire",
+        "jsonMedianUs": 0.382629,
+        "binaryMedianUs": 0.816327,
+        "binaryTimeOverJSONTime": 2.133468712512643
+      },
+      {
+        "runtime": "browser",
+        "fixture": "small_order",
+        "operation": "encodeEndToEnd",
+        "jsonMedianUs": 0.55095,
+        "binaryMedianUs": 1.507381,
+        "binaryTimeOverJSONTime": 2.735966966149378
+      },
+      {
+        "runtime": "browser",
+        "fixture": "small_order",
+        "operation": "decodeWire",
+        "jsonMedianUs": 0.779289,
+        "binaryMedianUs": 0.469505,
+        "binaryTimeOverJSONTime": 0.602478669659138
+      },
+      {
+        "runtime": "browser",
+        "fixture": "small_order",
+        "operation": "decodeEndToEnd",
+        "jsonMedianUs": 0.95267,
+        "binaryMedianUs": 0.997818,
+        "binaryTimeOverJSONTime": 1.0473910168263931
+      },
+      {
+        "runtime": "browser",
+        "fixture": "small_order",
+        "operation": "decodeExecutionIR",
+        "jsonMedianUs": 1.623775,
+        "binaryMedianUs": 0.628836,
+        "binaryTimeOverJSONTime": 0.3872679404474142
+      },
+      {
+        "runtime": "browser",
+        "fixture": "full_screen",
+        "operation": "encodeWire",
+        "jsonMedianUs": 1.031807,
+        "binaryMedianUs": 2.07063,
+        "binaryTimeOverJSONTime": 2.006799721265702
+      },
+      {
+        "runtime": "browser",
+        "fixture": "full_screen",
+        "operation": "encodeEndToEnd",
+        "jsonMedianUs": 1.252083,
+        "binaryMedianUs": 4.671796,
+        "binaryTimeOverJSONTime": 3.731219096497596
+      },
+      {
+        "runtime": "browser",
+        "fixture": "full_screen",
+        "operation": "decodeWire",
+        "jsonMedianUs": 2.563477,
+        "binaryMedianUs": 1.311757,
+        "binaryTimeOverJSONTime": 0.5117100719062431
+      },
+      {
+        "runtime": "browser",
+        "fixture": "full_screen",
+        "operation": "decodeEndToEnd",
+        "jsonMedianUs": 2.840909,
+        "binaryMedianUs": 3.376832,
+        "binaryTimeOverJSONTime": 1.1886449020366368
+      },
+      {
+        "runtime": "browser",
+        "fixture": "full_screen",
+        "operation": "decodeExecutionIR",
+        "jsonMedianUs": 5.505515,
+        "binaryMedianUs": 1.527104,
+        "binaryTimeOverJSONTime": 0.277377139105061
+      }
+    ]
+  },
+  "exampleArtifacts": {
+    "examples/small_order-named.json": {
+      "bytes": 260,
+      "sha256": "c7d4e627573ed087e32ac9db0de15ea4fd0c23e181f8042f53270655cd769afd",
+      "contentEncoding": "utf8",
+      "content": "{\"op\":1,\"requestId\":\"req-query-0\",\"seq\":0,\"select\":{\"format\":1,\"contract\":\"rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=\",\"branches\":[{\"api\":\"Pizza\",\"method\":\"order\",\"args\":{\"id\":\"order-000000\"},\"selection\":{\"id\":true,\"status\":true,\"customer\":{\"name\":true}}}]}}"
+    },
+    "examples/small_order-source.json": {
+      "bytes": 186,
+      "sha256": "1e32d2200651bca1d5789255649c8f9654b9852c902030b366aafe041c0a332f",
+      "contentEncoding": "utf8",
+      "content": "{\"op\":1,\"requestId\":\"req-query-0\",\"seq\":0,\"select\":{\"notation\":\"lita/0.4\",\"source\":\"request SmallOrder { order = Pizza.order(id: \\\"order-000000\\\") { id, status, customer { name } }; }\"}}"
+    },
+    "examples/small_order.bin": {
+      "bytes": 90,
+      "sha256": "dc69975ed1087698c0fe6c9f3b3cab9d998e81a224ce29a36ac8048fc598347d",
+      "contentEncoding": "base64",
+      "content": "hAEBAqtyZXEtcXVlcnktMAMABIMBAQLEIKzi1MzMsFZL/f/zZRVzW6OSQIzDEVMnvrW9/dw2FXS9A5GEAQECAQOBAaxvcmRlci0wMDAwMDAEkwECggFkApEC"
+    },
+    "examples/small_order.xxd.txt": {
+      "bytes": 450,
+      "sha256": "2dcddda455a1fec32e1595e2bc4769e33476a66de74cdeb35c64c84a593590ac",
+      "contentEncoding": "utf8",
+      "content": "00000000: 84 01 01 02 ab 72 65 71 2d 71 75 65 72 79 2d 30  .....req-query-0\n00000010: 03 00 04 83 01 01 02 c4 20 ac e2 d4 cc cc b0 56  ........ ......V\n00000020: 4b fd ff f3 65 15 73 5b a3 92 40 8c c3 11 53 27  K...e.s[..@...S'\n00000030: be b5 bd fd dc 36 15 74 bd 03 91 84 01 01 02 01  .....6.t........\n00000040: 03 81 01 ac 6f 72 64 65 72 2d 30 30 30 30 30 30  ....order-000000\n00000050: 04 93 01 02 82 01 64 02 91 02                    ......d...\n"
+    },
+    "examples/full_screen-named.json": {
+      "bytes": 849,
+      "sha256": "9e214222e3feb69d6b55584ac666a2b8d2782719cd1ed7eb6189b034dead53bc",
+      "contentEncoding": "utf8",
+      "content": "{\"op\":1,\"requestId\":\"req-query-0\",\"seq\":0,\"select\":{\"format\":1,\"contract\":\"rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=\",\"branches\":[{\"api\":\"Pizza\",\"method\":\"order\",\"args\":{\"id\":\"order-000000\"},\"selection\":{\"id\":true,\"status\":true,\"customer\":{\"id\":true,\"name\":true,\"user\":{\"id\":true,\"name\":true,\"profile\":{\"avatar_url\":true,\"bio\":true,\"city\":true}}},\"items\":{\"id\":true,\"name\":true,\"quantity\":true,\"unit_price\":{\"minor\":true,\"currency\":true}},\"total\":{\"minor\":true,\"currency\":true}}},{\"api\":\"Pizza\",\"method\":\"conversation\",\"args\":{\"id\":\"chat-0\"},\"selection\":{\"id\":true,\"title\":true,\"participants\":{\"user\":{\"id\":true,\"name\":true,\"profile\":{\"avatar_url\":true,\"bio\":true,\"city\":true}},\"joined_at_ms\":true},\"new_messages\":{\"id\":true,\"sender\":{\"id\":true,\"name\":true,\"profile\":{\"avatar_url\":true,\"bio\":true,\"city\":true}},\"text\":true,\"sent_at_ms\":true}}}]}}"
+    },
+    "examples/full_screen-source.json": {
+      "bytes": 566,
+      "sha256": "73b7d6c96343bd2f95410f4448a28606786bc03379359955c81989b11e4e1ac9",
+      "contentEncoding": "utf8",
+      "content": "{\"op\":1,\"requestId\":\"req-query-0\",\"seq\":0,\"select\":{\"notation\":\"lita/0.4\",\"source\":\"request Screen { order = Pizza.order(id: \\\"order-000000\\\") { id, status, customer { id, name, user { id, name, profile { avatar_url, bio, city } } }, items { id, name, quantity, unit_price { minor, currency } }, total { minor, currency } }; chat = Pizza.conversation(id: \\\"chat-0\\\") { id, title, participants { user { id, name, profile { avatar_url, bio, city } }, joined_at_ms }, new_messages { id, sender { id, name, profile { avatar_url, bio, city } }, text, sent_at_ms } }; }\"}}"
+    },
+    "examples/full_screen.bin": {
+      "bytes": 191,
+      "sha256": "b714d02528b95f74cad0280f3d0ff070ab110f8d37714d8f103d9a7f9c4582db",
+      "contentEncoding": "base64",
+      "content": "hAEBAqtyZXEtcXVlcnktMAMABIMBAQLEIKzi1MzMsFZL/f/zZRVzW6OSQIzDEVMnvrW9/dw2FXS9A5KEAQECAQOBAaxvcmRlci0wMDAwMDAElQECggFkApMBAoIBAwKTAQKCAQMCkwECA4IBZQKUAQIDggEEApIBAoIBZgKSAQKEAQECBgOBAaZjaGF0LTAElAECggEDApKCAQECkwECggEDApMBAgMCggEEApQBggECApMBAoIBAwKTAQIDAwQ="
+    },
+    "examples/full_screen.xxd.txt": {
+      "bytes": 911,
+      "sha256": "a226af9c6a27997b81d8f239a342723ba2a317c5fe9453e4c8ec004241867e1f",
+      "contentEncoding": "utf8",
+      "content": "00000000: 84 01 01 02 ab 72 65 71 2d 71 75 65 72 79 2d 30  .....req-query-0\n00000010: 03 00 04 83 01 01 02 c4 20 ac e2 d4 cc cc b0 56  ........ ......V\n00000020: 4b fd ff f3 65 15 73 5b a3 92 40 8c c3 11 53 27  K...e.s[..@...S'\n00000030: be b5 bd fd dc 36 15 74 bd 03 92 84 01 01 02 01  .....6.t........\n00000040: 03 81 01 ac 6f 72 64 65 72 2d 30 30 30 30 30 30  ....order-000000\n00000050: 04 95 01 02 82 01 64 02 93 01 02 82 01 03 02 93  ......d.........\n00000060: 01 02 82 01 03 02 93 01 02 03 82 01 65 02 94 01  ............e...\n00000070: 02 03 82 01 04 02 92 01 02 82 01 66 02 92 01 02  ...........f....\n00000080: 84 01 01 02 06 03 81 01 a6 63 68 61 74 2d 30 04  .........chat-0.\n00000090: 94 01 02 82 01 03 02 92 82 01 01 02 93 01 02 82  ................\n000000a0: 01 03 02 93 01 02 03 02 82 01 04 02 94 01 82 01  ................\n000000b0: 02 02 93 01 02 82 01 03 02 93 01 02 03 03 04     ...............\n"
+    }
+  }
+}

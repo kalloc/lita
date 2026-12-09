@@ -1,0 +1,320 @@
+[
+  {
+    "codec": "json",
+    "case": "safe-integer",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 16
+  },
+  {
+    "codec": "json",
+    "case": "bigint-zero",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "int64-min",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "int64-max",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "uint64-max",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "uint64-overflow",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "uint128-max",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "Do not know how to serialize a BigInt"
+  },
+  {
+    "codec": "json",
+    "case": "null",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 4
+  },
+  {
+    "codec": "json",
+    "case": "bytes-empty",
+    "direction": "same-runtime",
+    "status": "mismatch",
+    "bytes": 2,
+    "expected": "Uint8Array(0)",
+    "actual": "object:[object Object]"
+  },
+  {
+    "codec": "json",
+    "case": "bytes-32",
+    "direction": "same-runtime",
+    "status": "mismatch",
+    "bytes": 265,
+    "expected": "Uint8Array(32)",
+    "actual": "object:[object Object]"
+  },
+  {
+    "codec": "json",
+    "case": "bytes-65536",
+    "direction": "same-runtime",
+    "status": "mismatch",
+    "bytes": 747163,
+    "expected": "Uint8Array(65536)",
+    "actual": "object:[object Object]"
+  },
+  {
+    "codec": "msgpack",
+    "case": "safe-integer",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpack",
+    "case": "bigint-zero",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpack",
+    "case": "int64-min",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpack",
+    "case": "int64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpack",
+    "case": "uint64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpack",
+    "case": "uint64-overflow",
+    "direction": "same-runtime",
+    "status": "mismatch",
+    "bytes": 9,
+    "expected": "bigint:18446744073709551616",
+    "actual": "bigint:0"
+  },
+  {
+    "codec": "msgpack",
+    "case": "uint128-max",
+    "direction": "same-runtime",
+    "status": "mismatch",
+    "bytes": 9,
+    "expected": "bigint:340282366920938463463374607431768211455",
+    "actual": "bigint:18446744073709551615"
+  },
+  {
+    "codec": "msgpack",
+    "case": "null",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 1
+  },
+  {
+    "codec": "msgpack",
+    "case": "bytes-empty",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 2
+  },
+  {
+    "codec": "msgpack",
+    "case": "bytes-32",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 34
+  },
+  {
+    "codec": "msgpack",
+    "case": "bytes-65536",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 65541
+  },
+  {
+    "codec": "msgpackr",
+    "case": "safe-integer",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpackr",
+    "case": "bigint-zero",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpackr",
+    "case": "int64-min",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpackr",
+    "case": "int64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpackr",
+    "case": "uint64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "msgpackr",
+    "case": "uint64-overflow",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "18446744073709551616 was too large to fit in MessagePack 64-bit integer format, use useBigIntExtension, or set largeBigIntToFloat to convert to float-64, or set largeBigIntToString to convert to string"
+  },
+  {
+    "codec": "msgpackr",
+    "case": "uint128-max",
+    "direction": "same-runtime",
+    "status": "encode-error",
+    "error": "340282366920938463463374607431768211455 was too large to fit in MessagePack 64-bit integer format, use useBigIntExtension, or set largeBigIntToFloat to convert to float-64, or set largeBigIntToString to convert to string"
+  },
+  {
+    "codec": "msgpackr",
+    "case": "null",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 1
+  },
+  {
+    "codec": "msgpackr",
+    "case": "bytes-empty",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 2
+  },
+  {
+    "codec": "msgpackr",
+    "case": "bytes-32",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 34
+  },
+  {
+    "codec": "msgpackr",
+    "case": "bytes-65536",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 65541
+  },
+  {
+    "codec": "cbor-x",
+    "case": "safe-integer",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "cbor-x",
+    "case": "bigint-zero",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "cbor-x",
+    "case": "int64-min",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "cbor-x",
+    "case": "int64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "cbor-x",
+    "case": "uint64-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 9
+  },
+  {
+    "codec": "cbor-x",
+    "case": "uint64-overflow",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 11
+  },
+  {
+    "codec": "cbor-x",
+    "case": "uint128-max",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 18
+  },
+  {
+    "codec": "cbor-x",
+    "case": "null",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 1
+  },
+  {
+    "codec": "cbor-x",
+    "case": "bytes-empty",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 1
+  },
+  {
+    "codec": "cbor-x",
+    "case": "bytes-32",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 34
+  },
+  {
+    "codec": "cbor-x",
+    "case": "bytes-65536",
+    "direction": "same-runtime",
+    "status": "exact",
+    "bytes": 65541
+  }
+]

@@ -1,0 +1,4 @@
+WASM_FAST_ENVIRONMENT {"runId":"43365ca1-6ce8-4095-9a4c-2761903f9eca","recordedAt":"2026-12-09T17:43:52.516Z","platform":"linux","arch":"x64","node":"v24.22.3","v8":"13.6.233.17-node.63","cpu":"AMD EPYC 9V74 80-Core Processor","logicalCpus":9,"availableParallelism":9,"cpuLimit":null,"memoryLimit":null,"packages":{"msgpackr":"2.1.4","playwright":"1.65.2","esbuild":"0.28.2","@sparticuz/chromium":"158.0.1"}}
+WASM_FAST_NODE_COMPLETE
+WASM_FAST_BROWSER_COMPLETE 158.0.8127.0
+WASM_FAST_RESULTS /workspace/scratch/4ec6b18213e0/lita/benchmarks/wasm-fast-checks-final

@@ -1,0 +1,15 @@
+{
+  "format": "lita-english-audit/1",
+  "language": "en",
+  "textFilesChecked": 279,
+  "remainingCyrillicFiles": [],
+  "unicodeFixtures": "Equivalent Unicode escape sequences retain the original runtime data.",
+  "commonCorpusSHA256": "d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db",
+  "historicalFixtureValuesCompared": 560,
+  "historicalSourceHashChecks": 72,
+  "wrongHistoricalDigestRejected": true,
+  "historicalMeasurementsRerun": false,
+  "historicalSnapshot": "benchmarks/measured-source-snapshot.zip",
+  "historicalSnapshotSHA256": "d4fec4c325be55d6d70fe4b4c0362db893f86de2fb4fbf928c66c14e0d10bac7",
+  "scope": "Current authored text, code, documentation, examples, reports and generated browser assets; dependency directories and immutable historical archives excluded."
+}

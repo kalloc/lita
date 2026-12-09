@@ -1,0 +1,24 @@
+{
+  "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+  "unchanged": true,
+  "sha256": {
+    "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+    "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+    "query-browser.mjs": "56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345",
+    "query-browser.html": "ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3",
+    "query-build.mjs": "160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd",
+    "query-run.mjs": "229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c",
+    "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+    "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+  },
+  "sha256After": {
+    "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+    "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+    "query-browser.mjs": "56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345",
+    "query-browser.html": "ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3",
+    "query-build.mjs": "160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd",
+    "query-run.mjs": "229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c",
+    "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+    "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+  }
+}

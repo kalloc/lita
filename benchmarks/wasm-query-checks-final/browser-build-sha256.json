@@ -1,0 +1,9 @@
+{
+  "runId": "b0e542c2-8ea4-4790-8891-d8d3609b1db9",
+  "sha256": {
+    "wasm-query-browser.html": "1c463e2a7c8c185df4580b9d173c4d93b03f9046d567126954fef552d6e97328",
+    "wasm-query-browser.bundle.js": "13921da6aff5791a90a81e23718cb81dce5ba360c1a30f3ddedc309ec7866833",
+    "lita-codec.wasm": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+    "THIRD_PARTY_LICENSES.txt": "fa431292ec65df4d865e2a597753cf9572f56980fea9853121d356811ca50bc2"
+  }
+}

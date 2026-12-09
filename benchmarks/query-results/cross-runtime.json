@@ -1,0 +1,66 @@
+{
+  "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+  "scope": "First variant of every fixture and codec in both directions, named AST and numeric execution IR checked; all variants separately round-tripped within both runtimes",
+  "passed": true,
+  "checks": 8,
+  "nodeToBrowser": [
+    {
+      "fixture": "small_order",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 260,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 849,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 191,
+      "passed": true
+    }
+  ],
+  "browserToNode": [
+    {
+      "fixture": "small_order",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 260,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 849,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 191,
+      "passed": true
+    }
+  ]
+}

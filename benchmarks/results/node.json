@@ -1,0 +1,1235 @@
+{
+  "recordedAt": "2026-12-08T19:45:35.976Z",
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.22.3",
+    "v8": "13.6.233.17-node.63",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 9,
+    "availableParallelism": 9,
+    "cpuLimit": null,
+    "memoryLimit": null,
+    "packages": {
+      "@msgpack/msgpack": "3.1.3",
+      "msgpackr": "2.1.4",
+      "cbor-x": "1.6.9",
+      "playwright": "1.65.2",
+      "esbuild": "0.28.2",
+      "@sparticuz/chromium": "158.0.1"
+    }
+  },
+  "settings": {
+    "rounds": 7,
+    "targetMs": 60,
+    "warmupMs": 80,
+    "timer": "performance.now",
+    "fixtureSeed": 1279874113,
+    "profile": "common-json-values",
+    "utf8Baseline": "reused TextEncoder and TextDecoder in both environments",
+    "iterationPolicy": "calibrated per codec/fixture/operation; whole corpus multiples; fixed across rounds",
+    "maxIterations": 1048576,
+    "orderPolicy": "rotated per round and fixture",
+    "quantileMethod": "linear interpolation at (n - 1) * p",
+    "sampleMetric": "microseconds per operation averaged over one timed batch",
+    "includesCompression": false,
+    "includesTransport": false,
+    "fixtureDescriptions": [
+      {
+        "id": "query",
+        "description": "Small query envelope with projections and a parameterized filter",
+        "corpusSize": 64
+      },
+      {
+        "id": "entity",
+        "description": "Entity with mixed scalar fields and small nested objects",
+        "corpusSize": 64
+      },
+      {
+        "id": "projections",
+        "description": "64 varying selections of entity fields, with varying values",
+        "corpusSize": 64
+      },
+      {
+        "id": "nested10",
+        "description": "Ten entities with sellers, profiles and nested recent sales",
+        "corpusSize": 8
+      },
+      {
+        "id": "batch100",
+        "description": "One complete result message containing 100 entities",
+        "corpusSize": 8
+      },
+      {
+        "id": "unicode",
+        "description": "Long multilingual UTF-8 text including emoji and JSON escapes",
+        "corpusSize": 8
+      }
+    ]
+  },
+  "codecProfiles": [
+    {
+      "id": "json",
+      "format": "JSON UTF-8",
+      "options": {
+        "encoding": "UTF-8",
+        "textEncoderReused": true,
+        "textDecoderReused": true,
+        "customReplacer": false,
+        "customReviver": false
+      },
+      "nativeAcceleration": false
+    },
+    {
+      "id": "msgpack",
+      "format": "MessagePack",
+      "options": {
+        "encoder": {
+          "useBigInt64": false,
+          "forceFloat32": false,
+          "forceIntegerToFloat": false,
+          "sortKeys": false,
+          "ignoreUndefined": false
+        },
+        "decoder": {
+          "useBigInt64": false,
+          "rawStrings": false
+        },
+        "reusedInstances": true
+      },
+      "nativeAcceleration": false
+    },
+    {
+      "id": "msgpackr",
+      "format": "MessagePack",
+      "options": {
+        "useRecords": false,
+        "structuredClone": false,
+        "bundleStrings": false,
+        "mapsAsObjects": true,
+        "useFloat32": 0,
+        "variableMapSize": false,
+        "sequential": false,
+        "copyBuffers": false,
+        "moreTypes": false,
+        "useBigIntExtension": false,
+        "largeBigIntToFloat": false,
+        "largeBigIntToString": false,
+        "int64AsType": "number",
+        "reusedInstances": true
+      },
+      "nativeAcceleration": true
+    },
+    {
+      "id": "cbor-x",
+      "format": "CBOR",
+      "options": {
+        "useRecords": false,
+        "structuredClone": false,
+        "bundleStrings": false,
+        "mapsAsObjects": true,
+        "useFloat32": 0,
+        "variableMapSize": false,
+        "sequential": false,
+        "copyBuffers": false,
+        "pack": false,
+        "alwaysUseFloat": false,
+        "tagUint8Array": false,
+        "useTag259ForMaps": false,
+        "largeBigIntToFloat": false,
+        "int64AsNumber": true,
+        "reusedInstances": true
+      },
+      "nativeAcceleration": true
+    }
+  ],
+  "correctness": {
+    "passed": true,
+    "checks": 2592,
+    "details": [
+      {
+        "fixture": "query",
+        "codec": "json",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "query",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "query",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "query",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "entity",
+        "codec": "json",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "entity",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "entity",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "entity",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "projections",
+        "codec": "json",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "projections",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "projections",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "projections",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 64,
+        "valuesCheckedAfter": 128,
+        "passed": true
+      },
+      {
+        "fixture": "nested10",
+        "codec": "json",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "nested10",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "nested10",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "nested10",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "batch100",
+        "codec": "json",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "batch100",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "batch100",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "batch100",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "unicode",
+        "codec": "json",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "unicode",
+        "codec": "msgpack",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "unicode",
+        "codec": "msgpackr",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      },
+      {
+        "fixture": "unicode",
+        "codec": "cbor-x",
+        "valuesCheckedBefore": 8,
+        "valuesCheckedAfter": 16,
+        "passed": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 25536,
+      "samplesUs": [
+        2.617575,
+        2.119709,
+        2.060774,
+        2.048346,
+        2.330647,
+        2.190991,
+        2.087068
+      ],
+      "medianUs": 2.12,
+      "iqrUs": 0.187,
+      "rawBytesMean": 546.922,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 20032,
+      "samplesUs": [
+        2.988433,
+        2.870951,
+        2.875833,
+        2.884757,
+        3.017181,
+        2.905964,
+        2.888203
+      ],
+      "medianUs": 2.888,
+      "iqrUs": 0.067,
+      "rawBytesMean": 427.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 26752,
+      "samplesUs": [
+        2.795566,
+        2.493409,
+        2.499835,
+        2.674049,
+        2.185047,
+        2.113722,
+        2.184087
+      ],
+      "medianUs": 2.493,
+      "iqrUs": 0.402,
+      "rawBytesMean": 445.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 22464,
+      "samplesUs": [
+        2.567007,
+        2.515734,
+        2.4619,
+        2.808077,
+        2.679544,
+        2.663705,
+        2.605908
+      ],
+      "medianUs": 2.606,
+      "iqrUs": 0.13,
+      "rawBytesMean": 447.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 16832,
+      "samplesUs": [
+        3.365241,
+        3.346455,
+        3.386179,
+        3.415385,
+        3.923225,
+        3.543197,
+        3.944359
+      ],
+      "medianUs": 3.415,
+      "iqrUs": 0.358,
+      "rawBytesMean": 546.922,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 17216,
+      "samplesUs": [
+        3.469647,
+        3.715394,
+        3.689378,
+        3.710291,
+        4.262385,
+        3.660914,
+        4.171118
+      ],
+      "medianUs": 3.71,
+      "iqrUs": 0.268,
+      "rawBytesMean": 427.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 26048,
+      "samplesUs": [
+        2.306576,
+        2.606305,
+        2.523211,
+        2.670964,
+        2.670486,
+        2.484831,
+        2.403086
+      ],
+      "medianUs": 2.523,
+      "iqrUs": 0.194,
+      "rawBytesMean": 445.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "query",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 23872,
+      "samplesUs": [
+        2.556706,
+        2.572525,
+        2.564668,
+        2.610233,
+        2.681056,
+        3.5456,
+        2.890531
+      ],
+      "medianUs": 2.61,
+      "iqrUs": 0.217,
+      "rawBytesMean": 447.703,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 24576,
+      "samplesUs": [
+        2.408305,
+        2.469696,
+        2.462115,
+        2.787337,
+        2.661863,
+        2.427252,
+        2.406874
+      ],
+      "medianUs": 2.462,
+      "iqrUs": 0.148,
+      "rawBytesMean": 580.5,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 19648,
+      "samplesUs": [
+        3.061316,
+        3.436519,
+        3.526211,
+        3.870182,
+        3.571329,
+        3.35229,
+        3.675483
+      ],
+      "medianUs": 3.526,
+      "iqrUs": 0.229,
+      "rawBytesMean": 475.672,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 17472,
+      "samplesUs": [
+        2.165416,
+        2.273549,
+        2.236401,
+        2.201539,
+        2.346662,
+        2.318175,
+        2.30297
+      ],
+      "medianUs": 2.274,
+      "iqrUs": 0.092,
+      "rawBytesMean": 481.672,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 24128,
+      "samplesUs": [
+        2.412142,
+        2.396166,
+        2.725509,
+        2.995372,
+        2.63784,
+        2.699627,
+        2.595013
+      ],
+      "medianUs": 2.638,
+      "iqrUs": 0.209,
+      "rawBytesMean": 483.078,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 24320,
+      "samplesUs": [
+        2.524172,
+        2.700728,
+        2.597383,
+        2.478446,
+        2.476248,
+        2.621333,
+        2.603406
+      ],
+      "medianUs": 2.597,
+      "iqrUs": 0.111,
+      "rawBytesMean": 580.5,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 16448,
+      "samplesUs": [
+        3.828036,
+        3.914945,
+        3.770585,
+        3.911376,
+        3.837834,
+        3.752532,
+        3.960522
+      ],
+      "medianUs": 3.838,
+      "iqrUs": 0.114,
+      "rawBytesMean": 475.672,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 26752,
+      "samplesUs": [
+        2.275438,
+        2.284019,
+        2.363828,
+        2.246162,
+        2.344365,
+        2.21934,
+        2.312637
+      ],
+      "medianUs": 2.284,
+      "iqrUs": 0.068,
+      "rawBytesMean": 481.672,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "entity",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 24768,
+      "samplesUs": [
+        2.54102,
+        2.477713,
+        2.58553,
+        2.451746,
+        2.544516,
+        2.494096,
+        2.581958
+      ],
+      "medianUs": 2.541,
+      "iqrUs": 0.077,
+      "rawBytesMean": 483.078,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 30848,
+      "samplesUs": [
+        1.599745,
+        1.658021,
+        1.685749,
+        1.603236,
+        1.518116,
+        1.674683,
+        1.649613
+      ],
+      "medianUs": 1.65,
+      "iqrUs": 0.065,
+      "rawBytesMean": 310.281,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 28352,
+      "samplesUs": [
+        2.272002,
+        2.188492,
+        2.19221,
+        2.028948,
+        2.005209,
+        2.318176,
+        2.136851
+      ],
+      "medianUs": 2.188,
+      "iqrUs": 0.149,
+      "rawBytesMean": 254.078,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 49792,
+      "samplesUs": [
+        1.269826,
+        1.270343,
+        1.231342,
+        1.190469,
+        1.235383,
+        1.317385,
+        1.2523
+      ],
+      "medianUs": 1.252,
+      "iqrUs": 0.037,
+      "rawBytesMean": 259.141,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 44672,
+      "samplesUs": [
+        1.38505,
+        1.501987,
+        1.412906,
+        1.450033,
+        1.371948,
+        1.410158,
+        1.371334
+      ],
+      "medianUs": 1.41,
+      "iqrUs": 0.053,
+      "rawBytesMean": 259.516,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 42240,
+      "samplesUs": [
+        1.470432,
+        1.475224,
+        1.638029,
+        1.900704,
+        1.687814,
+        1.99999,
+        1.613928
+      ],
+      "medianUs": 1.638,
+      "iqrUs": 0.25,
+      "rawBytesMean": 310.281,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 27776,
+      "samplesUs": [
+        2.217427,
+        2.273817,
+        2.83788,
+        2.342368,
+        2.388932,
+        2.336457,
+        2.486208
+      ],
+      "medianUs": 2.342,
+      "iqrUs": 0.132,
+      "rawBytesMean": 254.078,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 42240,
+      "samplesUs": [
+        1.466797,
+        1.451304,
+        1.427047,
+        2.095213,
+        1.502443,
+        1.398749,
+        1.431081
+      ],
+      "medianUs": 1.451,
+      "iqrUs": 0.056,
+      "rawBytesMean": 259.141,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "projections",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 40320,
+      "samplesUs": [
+        1.801449,
+        1.480934,
+        1.552456,
+        2.098091,
+        2.290323,
+        1.370695,
+        1.454427
+      ],
+      "medianUs": 1.552,
+      "iqrUs": 0.482,
+      "rawBytesMean": 259.516,
+      "corpusSize": 64
+    },
+    {
+      "fixture": "nested10",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 1512,
+      "samplesUs": [
+        31.207947,
+        31.990845,
+        27.385466,
+        28.872444,
+        26.581564,
+        31.4857,
+        28.066265
+      ],
+      "medianUs": 28.872,
+      "iqrUs": 3.621,
+      "rawBytesMean": 9207.75,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 1304,
+      "samplesUs": [
+        55.598645,
+        46.232349,
+        45.106798,
+        42.775669,
+        42.746598,
+        45.732778,
+        42.874376
+      ],
+      "medianUs": 45.107,
+      "iqrUs": 3.158,
+      "rawBytesMean": 7402.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 1664,
+      "samplesUs": [
+        34.93532,
+        36.171258,
+        39.021008,
+        34.646393,
+        33.185644,
+        32.751831,
+        32.81236
+      ],
+      "medianUs": 34.646,
+      "iqrUs": 2.554,
+      "rawBytesMean": 7626.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 1072,
+      "samplesUs": [
+        47.304512,
+        41.787987,
+        43.880098,
+        46.425821,
+        40.315258,
+        41.956422,
+        44.524613
+      ],
+      "medianUs": 43.88,
+      "iqrUs": 3.603,
+      "rawBytesMean": 7641.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 1272,
+      "samplesUs": [
+        47.258939,
+        46.551854,
+        52.516407,
+        48.894678,
+        46.57897,
+        56.119917,
+        51.060994
+      ],
+      "medianUs": 48.895,
+      "iqrUs": 4.87,
+      "rawBytesMean": 9207.75,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 1072,
+      "samplesUs": [
+        60.664954,
+        61.389646,
+        60.820579,
+        60.670755,
+        60.278777,
+        56.85567,
+        64.752413
+      ],
+      "medianUs": 60.671,
+      "iqrUs": 0.633,
+      "rawBytesMean": 7402.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 1256,
+      "samplesUs": [
+        39.769629,
+        40.671631,
+        41.747779,
+        41.211711,
+        56.08645,
+        39.324246,
+        40.406216
+      ],
+      "medianUs": 40.672,
+      "iqrUs": 1.392,
+      "rawBytesMean": 7626.625,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "nested10",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 1440,
+      "samplesUs": [
+        41.849164,
+        43.593489,
+        46.011473,
+        44.107185,
+        43.422565,
+        49.638185,
+        43.389647
+      ],
+      "medianUs": 43.593,
+      "iqrUs": 1.653,
+      "rawBytesMean": 7641.875,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 360,
+      "samplesUs": [
+        170.23395,
+        167.138181,
+        166.907417,
+        188.525992,
+        178.318803,
+        162.464622,
+        153.951625
+      ],
+      "medianUs": 167.138,
+      "iqrUs": 9.59,
+      "rawBytesMean": 58853.75,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 216,
+      "samplesUs": [
+        280.790083,
+        271.574468,
+        273.212764,
+        276.301671,
+        270.004231,
+        320.787194,
+        264.67919
+      ],
+      "medianUs": 273.213,
+      "iqrUs": 7.757,
+      "rawBytesMean": 48344,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 288,
+      "samplesUs": [
+        207.055264,
+        223.204212,
+        203.237958,
+        200.581153,
+        205.621545,
+        210.480521,
+        201.189983
+      ],
+      "medianUs": 205.622,
+      "iqrUs": 6.554,
+      "rawBytesMean": 48948,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 240,
+      "samplesUs": [
+        266.990096,
+        274.691808,
+        252.509362,
+        260.666667,
+        272.293454,
+        261.370746,
+        255.712342
+      ],
+      "medianUs": 261.371,
+      "iqrUs": 11.452,
+      "rawBytesMean": 48987.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 288,
+      "samplesUs": [
+        224.288934,
+        225.500333,
+        226.846493,
+        227.605517,
+        234.454708,
+        242.013385,
+        231.958455
+      ],
+      "medianUs": 227.606,
+      "iqrUs": 7.033,
+      "rawBytesMean": 58853.75,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 136,
+      "samplesUs": [
+        446.77475,
+        408.681493,
+        410.237654,
+        376.053294,
+        385.198301,
+        377.678978,
+        369.150485
+      ],
+      "medianUs": 385.198,
+      "iqrUs": 32.593,
+      "rawBytesMean": 48344,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 88,
+      "samplesUs": [
+        256.182375,
+        233.904,
+        214.980989,
+        231.15542,
+        227.953341,
+        232.089216,
+        226.959455
+      ],
+      "medianUs": 231.155,
+      "iqrUs": 5.54,
+      "rawBytesMean": 48948,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "batch100",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 256,
+      "samplesUs": [
+        237.063223,
+        248.54084,
+        235.892945,
+        238.533012,
+        250.743527,
+        244.906039,
+        256.81352
+      ],
+      "medianUs": 244.906,
+      "iqrUs": 11.844,
+      "rawBytesMean": 48987.25,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "json",
+      "operation": "encode",
+      "iterations": 680,
+      "samplesUs": [
+        88.631979,
+        89.571275,
+        92.002071,
+        93.302732,
+        86.942379,
+        86.283462,
+        88.903991
+      ],
+      "medianUs": 88.904,
+      "iqrUs": 2.999,
+      "rawBytesMean": 31221,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "msgpack",
+      "operation": "encode",
+      "iterations": 224,
+      "samplesUs": [
+        222.375563,
+        174.165455,
+        206.794496,
+        174.743156,
+        175.883844,
+        170.368719,
+        170.544339
+      ],
+      "medianUs": 174.743,
+      "iqrUs": 18.984,
+      "rawBytesMean": 30533,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "msgpackr",
+      "operation": "encode",
+      "iterations": 488,
+      "samplesUs": [
+        92.771902,
+        30.182244,
+        27.809598,
+        28.198891,
+        41.342248,
+        26.858473,
+        29.921934
+      ],
+      "medianUs": 29.922,
+      "iqrUs": 7.758,
+      "rawBytesMean": 30537,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "cbor-x",
+      "operation": "encode",
+      "iterations": 544,
+      "samplesUs": [
+        26.442494,
+        28.866673,
+        29.034059,
+        44.242687,
+        28.049305,
+        26.243075,
+        27.675746
+      ],
+      "medianUs": 28.049,
+      "iqrUs": 1.891,
+      "rawBytesMean": 30537,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "json",
+      "operation": "decode",
+      "iterations": 2288,
+      "samplesUs": [
+        28.633674,
+        27.687508,
+        28.965855,
+        28.538088,
+        28.387157,
+        31.236395,
+        29.445983
+      ],
+      "medianUs": 28.634,
+      "iqrUs": 0.743,
+      "rawBytesMean": 31221,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "msgpack",
+      "operation": "decode",
+      "iterations": 4064,
+      "samplesUs": [
+        17.465713,
+        15.289105,
+        15.932215,
+        15.051247,
+        15.567016,
+        20.649797,
+        14.911716
+      ],
+      "medianUs": 15.567,
+      "iqrUs": 1.529,
+      "rawBytesMean": 30533,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "msgpackr",
+      "operation": "decode",
+      "iterations": 856,
+      "samplesUs": [
+        72.903889,
+        70.157901,
+        72.486613,
+        73.709762,
+        68.918571,
+        68.444377,
+        68.789734
+      ],
+      "medianUs": 70.158,
+      "iqrUs": 3.841,
+      "rawBytesMean": 30537,
+      "corpusSize": 8
+    },
+    {
+      "fixture": "unicode",
+      "codec": "cbor-x",
+      "operation": "decode",
+      "iterations": 872,
+      "samplesUs": [
+        70.600921,
+        68.876158,
+        69.745161,
+        73.241257,
+        70.898639,
+        67.322481,
+        77.784915
+      ],
+      "medianUs": 70.601,
+      "iqrUs": 2.759,
+      "rawBytesMean": 30537,
+      "corpusSize": 8
+    }
+  ],
+  "checksum": 3696321101
+}

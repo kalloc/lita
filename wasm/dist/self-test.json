@@ -1,0 +1,30 @@
+{
+  "format": "lita-wasm-self-test-v1",
+  "moduleBytes": 2867,
+  "moduleSha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+  "fixturesChecked": 128,
+  "exhaustiveTruncatedPrefixes": 18146,
+  "assertions": 19143,
+  "exactByteParity": true,
+  "batchRoundtrips": true,
+  "numericMapKeysEnforced": true,
+  "noUnexpectedTraps": true,
+  "imports": [],
+  "fixedMemoryBytes": 8388608,
+  "tests": [
+    "u32/length boundaries",
+    "str32/bin32/array32/map32",
+    "BOM/Cyrillic/non-BMP",
+    "unpaired UTF16 rejected",
+    "unsupported tags",
+    "truncated prefixes",
+    "depth64",
+    "bounds/overflow",
+    "tape/output capacities",
+    "malformed tape subtrees",
+    "descriptor overlaps",
+    "failed batch and stale handles",
+    "owned byte lifetimes"
+  ],
+  "limitation": "Structural WASM parse does not validate UTF-8, schema semantics, or duplicate map keys; the JS materializer uses fatal UTF-8 decoding."
+}

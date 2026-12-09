@@ -1,0 +1,11 @@
+{
+  "assertions": 635,
+  "fixturesChecked": 128,
+  "mutationCases": 40,
+  "duplicateCases": 52,
+  "allMethods": true,
+  "reorderedRecords": true,
+  "duplicateMapSemantics": true,
+  "fatalUTF8IncludingDiscardedValues": true,
+  "ownedNamedResults": true
+}

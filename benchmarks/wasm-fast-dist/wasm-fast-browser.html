@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lita · Direct writes into WASM</title>
+<style>body{font:15px system-ui,sans-serif;max-width:1260px;margin:36px auto;padding:0 20px;color:#172131;background:#f7f8fb}h1{font-size:27px}button{padding:10px 18px;margin:8px 8px 8px 0;border:1px solid #ccd3de;border-radius:6px;cursor:pointer;background:white}pre{white-space:pre-wrap;padding:16px;background:#e8edf5}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px;border-bottom:1px solid #dfe4ec}th{position:sticky;top:0;background:#f7f8fb}p{line-height:1.55}.muted{color:#53647b}</style>
+</head><body>
+<h1>Lita · Direct writes into WASM</h1>
+<p>The same numeric query trees and binary MessagePack. This compares msgpackr, the previous WASM adapter, and the new adapter that writes directly into module memory. Primary operations return owned, stable data: Map → bytes, bytes → Map, and bytes → a named AST.</p>
+<p class="muted">Borrowed results are a separate comparison of short-lived buffer views consumed before the next call. They are not equivalent to owning a stable buffer. All timings are per query. Median and IQR describe batch averages. WASM compilation, instantiation and contract-table preparation happen before warmup and are excluded from measurements.</p>
+<button id="run">Run comparison</button><button id="download">Download JSON results</button>
+<pre id="status">Ready to run.</pre>
+<table><thead><tr><th>Dataset</th><th>Category</th><th>Codec</th><th>Stage</th><th>Queries/call</th><th>Median, µs</th><th>IQR, µs</th></tr></thead><tbody id="results"></tbody></table>
+<script src="wasm-fast-browser.bundle.js"></script>
+</body></html>

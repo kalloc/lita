@@ -1,0 +1,19 @@
+{
+  "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+  "recordedAt": "2026-12-09T16:41:19.883Z",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "v8": "13.6.233.17-node.63",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logicalCpus": 9,
+  "availableParallelism": 9,
+  "cpuLimit": null,
+  "memoryLimit": null,
+  "packages": {
+    "msgpackr": "2.1.4",
+    "playwright": "1.65.2",
+    "esbuild": "0.28.2",
+    "@sparticuz/chromium": "158.0.1"
+  }
+}

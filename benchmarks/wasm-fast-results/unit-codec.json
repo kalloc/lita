@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "moduleSha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+  "fixturesChecked": 128,
+  "truncatedPrefixes": 18146,
+  "assertions": 19308,
+  "memoryBytes": 8388608,
+  "encodeTapeReservationBytes": 1048576,
+  "initialization": "compiled once and all instances created before their operations; this file is correctness-only, no timing claims"
+}

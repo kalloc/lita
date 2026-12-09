@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "import": "@lita/protocol",
+  "streamDefaults": "finite/source-order",
+  "explicitOpenStream": true,
+  "exactNative64": true,
+  "typedValues": true,
+  "binaryRoundtrip": true,
+  "installedReadmeEnglish": true,
+  "artifact": "lita-protocol-0.1.0.tgz",
+  "sha256": "3d375ab038134b3e9e8cda9f009ab350849ee0d78827693aa80552bd033a6750",
+  "bytes": 17309,
+  "englishOnlyUpdate": true,
+  "fullTestGateRerun": false,
+  "files": [
+    "package/README.md",
+    "package/index.d.ts",
+    "package/package.json",
+    "package/src/codec.mjs",
+    "package/src/diagnostic.mjs",
+    "package/src/framing.mjs",
+    "package/src/index.mjs",
+    "package/src/operation.mjs",
+    "package/src/protocol.mjs",
+    "package/src/types.mjs"
+  ],
+  "freshTemporaryInstall": true,
+  "installFlags": [
+    "--offline",
+    "--omit=dev",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund"
+  ]
+}

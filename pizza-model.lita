@@ -1,0 +1,147 @@
+// Lita notation draft 0.4, 2026-12-09.
+// Proposed language: no parser or executor is implemented yet.
+// Model field numbers are optional: start at 1, then previous + 1.
+// An explicit number must be greater than the previous resolved number.
+// Resolved field IDs belong to this model version; enum codes stay explicit.
+
+enum OrderStatus {
+    1 accepted;
+    2 preparing;
+    3 ready;
+    4 delivering;
+    5 delivered;
+    6 cancelled;
+}
+
+enum PaymentStatus {
+    1 pending;
+    2 paid;
+    3 failed;
+    4 refunded;
+}
+
+model Money {
+    minor: i64;
+    currency: string;
+}
+
+model Profile {
+    avatar_url: string?;
+    bio: string?;
+    city: string?;
+}
+
+model User {
+    id: string;
+    name: string;
+    profile: Profile?;
+}
+
+model Customer {
+    id: string;
+    name: string;
+    user: User;
+}
+
+model OrderItem {
+    id: string;
+    name: string;
+    quantity: u32;
+    unit_price: Money;
+}
+
+model OrderEvent {
+    id: string;
+    order_id: string;
+    kind: string;
+    status: OrderStatus?;
+    at_ms: u64; // Unix time in milliseconds.
+}
+
+model Order {
+    id: string;
+    status: OrderStatus;
+    100 customer: Customer; // Next fields receive 101, 102, 103.
+    items: list<OrderItem>;
+    total: Money;
+
+    // A selected field opens its own live source after access validation.
+    // The initial Order result does not wait for the first event.
+    events: stream<OrderEvent, open>;
+}
+
+model Payment {
+    id: string;
+    status: PaymentStatus;
+    amount: Money;
+}
+
+model PizzaVariant {
+    id: string;
+    name: string;
+    size_cm: u32;
+    price_minor: i64;
+    currency: string;
+    available: bool;
+}
+
+model StockBalance {
+    warehouse_id: string;
+    ingredient_id: string;
+    ingredient_name: string;
+    on_hand: decimal;
+    reserved: decimal;
+    available: decimal;
+    reorder_point: decimal;
+    unit: string;
+}
+
+model Message {
+    id: string;
+    sender: User;
+    text: string;
+    sent_at_ms: u64;
+}
+
+model ConversationParticipant {
+    user: User;
+    joined_at_ms: u64;
+}
+
+model Conversation {
+    id: string;
+    title: string?;
+    participants: list<ConversationParticipant>;
+    new_messages: stream<Message, open>;
+}
+
+api Pizza {
+    read order(id: string) -> Order?;
+
+    // Finite scan; source order is defined by this read implementation.
+    // A finite scan does not promise a transactional snapshot.
+    read orders(kitchen_id: string) -> stream<Order, finite>;
+
+    read payment(order_id: string) -> Payment?;
+    read menu(kitchen_id: string, size_cm: u32) -> list<PizzaVariant>;
+    read stock(kitchen_id: string) -> list<StockBalance>;
+    read conversation(id: string) -> Conversation?;
+
+    // History and live changes have separate semantics in this prototype.
+    // These two reads do not promise a gap-free handoff between them.
+    read order_history(order_id: string) -> stream<OrderEvent, finite>;
+    read order_changes(order_id: string) -> stream<OrderEvent, open>;
+}
+
+// Lifecycle contract of this demonstration API:
+// - Live fields and order_changes start when their server source attaches.
+// - Only selected stream fields attach a source.
+// - They stay open until the request is closed or the source terminates.
+// - Business status "cancelled" is data, not transport cancellation.
+// - A selected nullable field returns explicit null if it has no value.
+// - Access is enforced by server bindings; IDs are not access grants.
+// - Related model fields are resolved by server bindings, e.g. sender by sender_id.
+// - Only selected profile fields need to be loaded and returned.
+// - A missing profile is null; loading failures are errors, not absence.
+// - An ordinary nested profile is ready before its owning value is emitted.
+

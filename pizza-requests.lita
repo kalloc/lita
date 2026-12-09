@@ -1,0 +1,145 @@
+// Lita notation draft 0.4. Independent named requests for illustration.
+// Names are local labels for these examples, not persisted-query IDs.
+// Each request is submitted separately; its branches are independent.
+
+request OrderScreen {
+    purchase = Pizza.order(id: "order-105") {
+        id,
+        status,
+        customer { name },
+        items { name, quantity },
+        total { minor, currency }
+    };
+
+    payment = Pizza.payment(order_id: "order-105") {
+        status,
+        amount { minor, currency }
+    };
+}
+
+request ReadyOrders {
+    ready = Pizza.orders(kitchen_id: "kitchen-1")
+        |> where "expr/1"
+            "row.status == params.wanted && row.total.currency == params.currency && row.total.minor <= params.max"
+            with {
+                wanted: OrderStatus = OrderStatus.ready;
+                currency: string = "RUB";
+                max: i64 = 150000;
+            }
+        |> take 20 {
+            id,
+            status,
+            total.minor,
+            total.currency
+        };
+}
+
+request OrderContents {
+    purchase = Pizza.order(id: "order-105") {
+        id,
+        items as bulk_items
+            |> where "expr/1" "row.quantity > params.minimum"
+                with {
+                    minimum: u32 = 1;
+                }
+            |> take 5 {
+                id,
+                name,
+                quantity,
+                unit_price { minor, currency }
+            }
+    };
+}
+
+request LiveOrder {
+    purchase = Pizza.order(id: "order-105") {
+        id,
+        status,
+        events { id, kind, status, at_ms }
+    };
+}
+
+request LowStock {
+    shortages = Pizza.stock(kitchen_id: "kitchen-1")
+        |> where "expr/1" "row.available < row.reorder_point" {
+            warehouse_id,
+            ingredient_name,
+            available,
+            reorder_point,
+            unit
+        };
+}
+
+request Chat {
+    chat = Pizza.conversation(id: "chat-42") {
+        id,
+        title,
+        participants {
+            joined_at_ms,
+            user {
+                id,
+                name,
+                profile { avatar_url, bio }
+            }
+        },
+        new_messages {
+            id,
+            text,
+            sent_at_ms,
+            sender {
+                id,
+                name,
+                profile { avatar_url }
+            }
+        }
+    };
+}
+
+request ChatFiltered {
+    chat = Pizza.conversation(id: "chat-42") {
+        id,
+        participants |> take 20 {
+            user {
+                id,
+                name,
+                profile { avatar_url, bio }
+            }
+        },
+        new_messages
+            |> where "expr/1" "row.sender.id != params.muted_user"
+                with {
+                    muted_user: string = "user-7";
+                }
+            |> take 100 {
+                id,
+                text,
+                sender {
+                    id,
+                    name,
+                    profile { avatar_url }
+                }
+            }
+    };
+}
+
+request OrderHistory {
+    history = Pizza.order_history(order_id: "order-105") {
+        id as event_id,
+        kind,
+        status,
+        at_ms
+    };
+}
+
+// expr/1 is an example of a registered, versioned server filter dialect.
+// Its evaluator and operators must be implemented separately.
+// A pipeline is executed on the server; parameters are bound values.
+// Each field pipeline runs at that field, independently for each owner.
+// A selection block follows the whole pipeline and projects its result.
+// Nested selections retain object/list/stream nesting and source order.
+// Dotted leaf paths remain shorthand for pure projection (see ReadyOrders).
+// Nested filters do not remove the owner when its selected collection is empty.
+// Each with belongs only to its own where; outer parameters are not inherited.
+// ChatFiltered takes the first 100 matching NEW messages, not message history.
+// take bounds element count but does not guarantee open streams finish in time.
+

@@ -1,0 +1,1 @@
+{"op":1,"requestId":"req-query-0","seq":0,"select":{"format":1,"contract":"rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=","branches":[{"api":"Pizza","method":"order","args":{"id":"order-000000"},"selection":{"id":true,"status":true,"customer":{"name":true}}}]}}

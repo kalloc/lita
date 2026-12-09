@@ -1,0 +1,112 @@
+{
+  "runId": "47ab44d6-0ff2-44d4-beee-9261923f72a1",
+  "artifacts": [
+    {
+      "kind": "wasm-module",
+      "file": "../wasm/dist/lita-codec.wasm",
+      "rawBytes": 2859,
+      "gzipBytes": 1451,
+      "brotliBytes": 1396,
+      "sha256": "87b8ca015c708b3aa22575ba83bdb8a9439243cc11dce7f94a97aaef95c77229"
+    },
+    {
+      "kind": "js-wrapper-source",
+      "file": "../wasm/codec.mjs",
+      "rawBytes": 11237,
+      "gzipBytes": 3322,
+      "brotliBytes": 3139,
+      "sha256": "68582731816db0b5773aa73dbaa9d25afd4c5c0874899a50667c99aeef565881"
+    },
+    {
+      "kind": "wasm-core-source",
+      "file": "../wasm/core.ts",
+      "rawBytes": 12373,
+      "gzipBytes": 3212,
+      "brotliBytes": 3056,
+      "sha256": "8cf0fc202fad1289804d5b1b647668c9c0d150bd0b90d452969c07e7c13f3e7b"
+    }
+  ],
+  "compression": {
+    "gzipLevel": 6,
+    "brotliQuality": 5,
+    "scope": "Whole file independently; compression CPU not benchmarked"
+  },
+  "wrapperRuntimeDependencies": {},
+  "compilerBuildDependencies": {
+    "assemblyscript": "0.28.21"
+  },
+  "buildInfo": {
+    "format": "lita-wasm-prototype-build-v1",
+    "compiler": "AssemblyScript 0.28.21",
+    "flags": [
+      "--outFile",
+      "dist/lita-codec.wasm",
+      "--runtime",
+      "stub",
+      "--optimizeLevel",
+      "3",
+      "--shrinkLevel",
+      "2",
+      "--converge",
+      "--noAssert",
+      "--initialMemory",
+      "128",
+      "--maximumMemory",
+      "128",
+      "--use",
+      "abort=core/abort"
+    ],
+    "moduleBytes": 2859,
+    "moduleSha256": "87b8ca015c708b3aa22575ba83bdb8a9439243cc11dce7f94a97aaef95c77229",
+    "imports": [],
+    "exports": [
+      {
+        "name": "ABI_VERSION",
+        "kind": "global"
+      },
+      {
+        "name": "ARENA_BASE",
+        "kind": "global"
+      },
+      {
+        "name": "TOKEN_BYTES",
+        "kind": "global"
+      },
+      {
+        "name": "MAX_DEPTH",
+        "kind": "global"
+      },
+      {
+        "name": "last_error_offset",
+        "kind": "function"
+      },
+      {
+        "name": "parse",
+        "kind": "function"
+      },
+      {
+        "name": "encode",
+        "kind": "function"
+      },
+      {
+        "name": "parse_batch",
+        "kind": "function"
+      },
+      {
+        "name": "encode_batch",
+        "kind": "function"
+      },
+      {
+        "name": "memory",
+        "kind": "memory"
+      }
+    ],
+    "initialMemoryPages": 128,
+    "maximumMemoryPages": 128,
+    "arenaBase": 65536,
+    "tokenBytes": 16,
+    "maxDepth": 64,
+    "sourceSha256": "8cf0fc202fad1289804d5b1b647668c9c0d150bd0b90d452969c07e7c13f3e7b"
+  },
+  "scope": "Module, JS wrapper source and compiler input are separate; benchmark UI/msgpackr bundle is not product codec size"
+}

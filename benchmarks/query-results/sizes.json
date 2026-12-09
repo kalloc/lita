@@ -1,0 +1,193 @@
+{
+  "runId": "dfb8ecfd-e3af-4252-a54b-f1cbfebebf56",
+  "gzipLevel": 6,
+  "brotliQuality": 5,
+  "compressionScope": "Each message independently; compression CPU is not timed",
+  "contract": {
+    "algorithm": "SHA-256",
+    "descriptor": "query-contract.json",
+    "descriptorBytes": 4213,
+    "digestBytes": 32,
+    "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+    "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+    "verified": true
+  },
+  "results": [
+    {
+      "fixture": "small_order",
+      "codec": "json-source-reference",
+      "variants": 64,
+      "rawBytes": {
+        "first": 186,
+        "mean": 186.84375,
+        "min": 186,
+        "max": 187
+      },
+      "gzipBytes": {
+        "first": 160,
+        "mean": 163.578125,
+        "min": 160,
+        "max": 165
+      },
+      "brotliBytes": {
+        "first": 141,
+        "mean": 144.046875,
+        "min": 140,
+        "max": 145
+      },
+      "scope": "Size-only reference: historical JSON envelope containing textual DSL; no AST, no shared-contract digest, no DSL parser CPU measurement"
+    },
+    {
+      "fixture": "small_order",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "first": 260,
+        "mean": 260.84375,
+        "min": 260,
+        "max": 261
+      },
+      "gzipBytes": {
+        "first": 214,
+        "mean": 215.75,
+        "min": 214,
+        "max": 217
+      },
+      "brotliBytes": {
+        "first": 184,
+        "mean": 186.671875,
+        "min": 184,
+        "max": 187
+      },
+      "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+    },
+    {
+      "fixture": "small_order",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "first": 90,
+        "mean": 90.84375,
+        "min": 90,
+        "max": 91
+      },
+      "gzipBytes": {
+        "first": 109,
+        "mean": 113.359375,
+        "min": 109,
+        "max": 114
+      },
+      "brotliBytes": {
+        "first": 94,
+        "mean": 94.84375,
+        "min": 94,
+        "max": 95
+      },
+      "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "json-source-reference",
+      "variants": 64,
+      "rawBytes": {
+        "first": 566,
+        "mean": 567.6875,
+        "min": 566,
+        "max": 568
+      },
+      "gzipBytes": {
+        "first": 295,
+        "mean": 299.109375,
+        "min": 295,
+        "max": 301
+      },
+      "brotliBytes": {
+        "first": 271,
+        "mean": 273.3125,
+        "min": 271,
+        "max": 275
+      },
+      "scope": "Size-only reference: historical JSON envelope containing textual DSL; no AST, no shared-contract digest, no DSL parser CPU measurement"
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "first": 849,
+        "mean": 850.6875,
+        "min": 849,
+        "max": 851
+      },
+      "gzipBytes": {
+        "first": 353,
+        "mean": 356.46875,
+        "min": 353,
+        "max": 357
+      },
+      "brotliBytes": {
+        "first": 325,
+        "mean": 327.671875,
+        "min": 325,
+        "max": 328
+      },
+      "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+    },
+    {
+      "fixture": "full_screen",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "first": 191,
+        "mean": 192.6875,
+        "min": 191,
+        "max": 193
+      },
+      "gzipBytes": {
+        "first": 164,
+        "mean": 168.359375,
+        "min": 164,
+        "max": 169
+      },
+      "brotliBytes": {
+        "first": 151,
+        "mean": 155.375,
+        "min": 151,
+        "max": 157
+      },
+      "scope": "Whole query payload including the same 32-byte contract digest (JSON base64, binary bin); independently compressed, without framing or cross-message dictionary"
+    }
+  ],
+  "examples": [
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "files": {
+        "named": "examples/small_order-named.json",
+        "source": "examples/small_order-source.json",
+        "binary": "examples/small_order.bin",
+        "xxd": "examples/small_order.xxd.txt"
+      },
+      "bytes": {
+        "namedJSON": 260,
+        "sourceJSON": 186,
+        "binary": 90
+      }
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "files": {
+        "named": "examples/full_screen-named.json",
+        "source": "examples/full_screen-source.json",
+        "binary": "examples/full_screen.bin",
+        "xxd": "examples/full_screen.xxd.txt"
+      },
+      "bytes": {
+        "namedJSON": 849,
+        "sourceJSON": 566,
+        "binary": 191
+      }
+    }
+  ]
+}

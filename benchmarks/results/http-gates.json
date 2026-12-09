@@ -1,0 +1,63 @@
+{
+  "browser": [
+    {
+      "codec": "json",
+      "passed": true,
+      "fastResultsBeforeRelease": 9,
+      "events": 11,
+      "firstObservedMs": 5.900000000023283,
+      "elapsedMs": 7.800000000046566,
+      "note": "Deterministic delivery check over loopback HTTP; timings are not codec ranking."
+    },
+    {
+      "codec": "msgpack",
+      "passed": true,
+      "fastResultsBeforeRelease": 9,
+      "events": 11,
+      "firstObservedMs": 1.7999999999301508,
+      "elapsedMs": 3,
+      "note": "Deterministic delivery check over loopback HTTP; timings are not codec ranking."
+    },
+    {
+      "codec": "msgpackr",
+      "passed": true,
+      "fastResultsBeforeRelease": 9,
+      "events": 11,
+      "firstObservedMs": 1.400000000023283,
+      "elapsedMs": 2.700000000069849,
+      "note": "Deterministic delivery check over loopback HTTP; timings are not codec ranking."
+    },
+    {
+      "codec": "cbor-x",
+      "passed": true,
+      "fastResultsBeforeRelease": 9,
+      "events": 11,
+      "firstObservedMs": 2,
+      "elapsedMs": 9.800000000046566,
+      "note": "Deterministic delivery check over loopback HTTP; timings are not codec ranking."
+    }
+  ],
+  "server": [
+    {
+      "codec": "json",
+      "fastSentBeforeRelease": 9,
+      "released": true
+    },
+    {
+      "codec": "msgpack",
+      "fastSentBeforeRelease": 9,
+      "released": true
+    },
+    {
+      "codec": "msgpackr",
+      "fastSentBeforeRelease": 9,
+      "released": true
+    },
+    {
+      "codec": "cbor-x",
+      "fastSentBeforeRelease": 9,
+      "released": true
+    }
+  ],
+  "scope": "Framed-message delivery integration check, not a complete Lita executor or throughput benchmark."
+}

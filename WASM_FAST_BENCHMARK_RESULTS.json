@@ -1,0 +1,3529 @@
+{
+  "profile": "lita/wasm-boundary-experiment/1",
+  "primaryRunId": "93406264-28e5-4f24-a135-cac52c934db1",
+  "confirmationRunId": "09b36fc5-6e8e-4140-89cc-1e4f0a7c7610",
+  "reportingPolicy": "Chromium primary and Node confirmation highlighted; full primary Node data retained. No samples discarded or timings merged.",
+  "primary": {
+    "node": {
+      "startedAt": "2026-12-09T17:44:24.406Z",
+      "finishedAt": "2026-12-09T17:44:35.991Z",
+      "settings": {
+        "rounds": 7,
+        "targetMs": 60,
+        "warmupMs": 80,
+        "borrowed": true,
+        "maxIterations": 1048576,
+        "timer": "performance.now",
+        "sampleMetric": "microseconds per query averaged inside a timed series, then median/IQR over rounds; not individual-request latency",
+        "quantileMethod": "linear interpolation at (n - 1) * p",
+        "orderPolicy": "codec and metric order rotated per round and fixture; Node and browser run sequentially",
+        "primaryScope": "prepared numeric Map -> owned bytes; bytes -> owned numeric Map or the same named AST; no name-to-ID preparation",
+        "encodeOwnership": "all primary encoders return stable owned Uint8Array; every required ownership copy is inside timing",
+        "decodeOwnership": "all primary decoders return Map with independent binary leaves or owned named AST; input mutation and arena reuse verified",
+        "borrowedScope": "separate msgpackr and wasm-fast encode APIs return short-lived views; checksum consumes bytes synchronously before reuse; no promise of stable bytes",
+        "validationScope": "same valid query corpus and named AST; decodeNamed includes descriptor/fingerprint validation; bounded WASM parser and general-purpose msgpackr differ on malformed inputs",
+        "initializationScope": "one compiled WebAssembly.Module, two instances, and precomputed descriptor adapter before warmup; factories never occur inside sample()",
+        "included": [
+          "per-message traversal",
+          "UTF-8 conversion",
+          "per-message validation",
+          "WASM call",
+          "input staging",
+          "required output copies",
+          "JS result materialization"
+        ],
+        "excluded": [
+          "DSL parsing",
+          "name-to-ID preparation",
+          "complete protocol validation",
+          "WASM compilation/instantiation",
+          "contract loading and adapter table setup",
+          "network",
+          "WebSocket framing",
+          "compression"
+        ],
+        "fixtureDescriptions": [
+          {
+            "id": "small_order",
+            "description": "One order: id, status, customer.name; 64 argument/request-ID variants",
+            "variants": 64
+          },
+          {
+            "id": "full_screen",
+            "description": "Order and conversation with nested profiles, items and new_messages projection; 64 variants",
+            "variants": 64
+          }
+        ]
+      },
+      "module": {
+        "rawBytes": 2867,
+        "sha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "imports": [],
+        "exports": [
+          {
+            "name": "ABI_VERSION",
+            "kind": "global"
+          },
+          {
+            "name": "ARENA_BASE",
+            "kind": "global"
+          },
+          {
+            "name": "TOKEN_BYTES",
+            "kind": "global"
+          },
+          {
+            "name": "MAX_DEPTH",
+            "kind": "global"
+          },
+          {
+            "name": "last_error_offset",
+            "kind": "function"
+          },
+          {
+            "name": "parse",
+            "kind": "function"
+          },
+          {
+            "name": "encode",
+            "kind": "function"
+          },
+          {
+            "name": "parse_batch",
+            "kind": "function"
+          },
+          {
+            "name": "encode_batch",
+            "kind": "function"
+          },
+          {
+            "name": "memory",
+            "kind": "memory"
+          }
+        ],
+        "memoryInitialBytes": {
+          "old": 8388608,
+          "fast": 8388608
+        },
+        "pageBytes": 65536,
+        "fastTapeReservationTokens": 65536,
+        "fastTapeReservationBytes": 1048576,
+        "fastEncodeSourceOffset": 1114112,
+        "memoryAfterBytes": {
+          "old": 8388608,
+          "fast": 8388608
+        },
+        "memoryScope": "linear memory capacity, not JS heap, peak resident set, or allocation throughput"
+      },
+      "initialization": {
+        "compilationCount": 1,
+        "instantiatedCodecs": [
+          "wasm-old",
+          "wasm-fast"
+        ],
+        "excludedFromAllSamples": true,
+        "reusedInstances": true,
+        "contractAdapterCreatedBeforeWarmup": true
+      },
+      "codecs": [
+        {
+          "id": "msgpackr",
+          "implementation": "msgpackr",
+          "nativeAcceleration": true,
+          "options": {
+            "useRecords": false,
+            "mapsAsObjects": false,
+            "sequential": false,
+            "structuredClone": false,
+            "bundleStrings": false,
+            "useFloat32": 0,
+            "variableMapSize": true,
+            "moreTypes": false,
+            "useBigIntExtension": false,
+            "largeBigIntToFloat": false,
+            "largeBigIntToString": false,
+            "int64AsType": "bigint",
+            "copyBuffers": true
+          },
+          "encodeScope": "prepared numeric Map -> pack -> stable owned Uint8Array copy",
+          "decodeScope": "wire -> owned numeric Map; copyBuffers:true copies binary leaves",
+          "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter",
+          "borrowedScope": "prepared numeric Map -> pack view, synchronously consumed before the next encode; no ownership copy"
+        },
+        {
+          "id": "wasm-old",
+          "implementation": "Frozen Lita WASM wrapper, unchanged kernel",
+          "encodeScope": "prepared numeric Map -> temporary JS tape/source -> arena staging -> WASM build -> stable owned wire copy",
+          "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+          "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter"
+        },
+        {
+          "id": "wasm-fast",
+          "implementation": "Lita direct-arena JS wrapper, unchanged WASM kernel",
+          "encodeScope": "prepared numeric Map -> direct resident tape/payload with encodeInto -> WASM build -> stable owned wire copy",
+          "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+          "namedScope": "wire staging copy -> WASM parse -> final named AST directly from resident tape, with contract validation",
+          "borrowedScope": "prepared numeric Map -> direct arena writer -> WASM build -> resident Uint8Array view; synchronously consumed before next arena operation",
+          "tapeReservationTokens": 65536,
+          "tapeReservationBytes": 1048576,
+          "encodeSourceOffset": 1114112
+        }
+      ],
+      "correctness": {
+        "passed": true,
+        "semanticChecks": 3072,
+        "numericTrees": 1280,
+        "retainedOutputs": 384,
+        "ownershipChecks": 24,
+        "identicalWires": 256,
+        "borrowedChecks": 256
+      },
+      "results": [
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 50240,
+          "queriesPerSample": 50240,
+          "samplesUs": [
+            1.305944,
+            1.340355,
+            1.227932,
+            1.209286,
+            1.19212,
+            1.483659,
+            1.762578
+          ],
+          "samplesMs": [
+            65.610607,
+            67.339454,
+            61.69128,
+            60.754547,
+            59.8921,
+            74.539022,
+            88.551939
+          ],
+          "medianUs": 1.305944,
+          "iqrUs": 0.193398,
+          "minUs": 1.19212,
+          "maxUs": 1.762578,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 122560,
+          "queriesPerSample": 122560,
+          "samplesUs": [
+            0.492514,
+            0.488693,
+            0.478348,
+            0.494175,
+            0.495807,
+            0.497927,
+            0.514967
+          ],
+          "samplesMs": [
+            60.36246,
+            59.89425,
+            58.626292,
+            60.566045,
+            60.766157,
+            61.025878,
+            63.114332
+          ],
+          "medianUs": 0.494175,
+          "iqrUs": 0.006264,
+          "minUs": 0.478348,
+          "maxUs": 0.514967,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 53504,
+          "queriesPerSample": 53504,
+          "samplesUs": [
+            1.131696,
+            1.261632,
+            1.171533,
+            1.147744,
+            1.168899,
+            1.131056,
+            1.190435
+          ],
+          "samplesMs": [
+            60.550272,
+            67.502372,
+            62.681682,
+            61.408887,
+            62.540748,
+            60.516,
+            63.693053
+          ],
+          "medianUs": 1.168899,
+          "iqrUs": 0.041264,
+          "minUs": 1.131056,
+          "maxUs": 1.261632,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 13632,
+          "queriesPerSample": 13632,
+          "samplesUs": [
+            4.274026,
+            5.489656,
+            4.9621,
+            4.889659,
+            5.014175,
+            5.59064,
+            6.419856
+          ],
+          "samplesMs": [
+            58.263519,
+            74.834994,
+            67.643349,
+            66.65583,
+            68.353239,
+            76.21161,
+            87.515478
+          ],
+          "medianUs": 5.014175,
+          "iqrUs": 0.614269,
+          "minUs": 4.274026,
+          "maxUs": 6.419856,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 44032,
+          "queriesPerSample": 44032,
+          "samplesUs": [
+            1.425918,
+            1.532023,
+            1.477799,
+            1.496177,
+            1.452506,
+            2.006198,
+            2.019596
+          ],
+          "samplesMs": [
+            62.786029,
+            67.458031,
+            65.070448,
+            65.879659,
+            63.956731,
+            88.336905,
+            88.926844
+          ],
+          "medianUs": 1.496177,
+          "iqrUs": 0.303958,
+          "minUs": 1.425918,
+          "maxUs": 2.019596,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 28800,
+          "queriesPerSample": 28800,
+          "samplesUs": [
+            3.942464,
+            2.134751,
+            2.0874,
+            2.103669,
+            2.144729,
+            3.746568,
+            2.795825
+          ],
+          "samplesMs": [
+            113.542962,
+            61.480825,
+            60.117113,
+            60.585655,
+            61.768194,
+            107.901161,
+            80.519746
+          ],
+          "medianUs": 2.144729,
+          "iqrUs": 1.151987,
+          "minUs": 2.0874,
+          "maxUs": 3.942464,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 15168,
+          "queriesPerSample": 15168,
+          "samplesUs": [
+            2.551224,
+            2.421636,
+            1.914367,
+            1.805547,
+            1.809319,
+            4.00955,
+            3.697852
+          ],
+          "samplesMs": [
+            38.696972,
+            36.73138,
+            29.037123,
+            27.386533,
+            27.443749,
+            60.816853,
+            56.089025
+          ],
+          "medianUs": 2.421636,
+          "iqrUs": 1.262695,
+          "minUs": 1.805547,
+          "maxUs": 4.00955,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 67584,
+          "queriesPerSample": 67584,
+          "samplesUs": [
+            0.93894,
+            1.039618,
+            0.869536,
+            0.869791,
+            0.885456,
+            1.086448,
+            0.926586
+          ],
+          "samplesMs": [
+            63.457323,
+            70.261518,
+            58.766723,
+            58.783948,
+            59.842636,
+            73.426527,
+            62.622411
+          ],
+          "medianUs": 0.926586,
+          "iqrUs": 0.111656,
+          "minUs": 0.869536,
+          "maxUs": 1.086448,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 56768,
+          "queriesPerSample": 56768,
+          "samplesUs": [
+            1.050527,
+            1.031,
+            1.009146,
+            1.029179,
+            1.019728,
+            1.000343,
+            1.038017
+          ],
+          "samplesMs": [
+            59.636324,
+            58.527805,
+            57.287178,
+            58.42442,
+            57.887903,
+            56.787447,
+            58.926156
+          ],
+          "medianUs": 1.029179,
+          "iqrUs": 0.020072,
+          "minUs": 1.000343,
+          "maxUs": 1.050527,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 90048,
+          "queriesPerSample": 90048,
+          "samplesUs": [
+            0.688338,
+            0.67161,
+            0.678155,
+            0.688616,
+            0.68066,
+            0.696082,
+            0.74881
+          ],
+          "samplesMs": [
+            61.983447,
+            60.477132,
+            61.066464,
+            62.008455,
+            61.292058,
+            62.680789,
+            67.428833
+          ],
+          "medianUs": 0.688338,
+          "iqrUs": 0.012942,
+          "minUs": 0.67161,
+          "maxUs": 0.74881,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 17280,
+          "queriesPerSample": 17280,
+          "samplesUs": [
+            1.449901,
+            3.54219,
+            1.565487,
+            1.662775,
+            1.366543,
+            3.269357,
+            3.878389
+          ],
+          "samplesMs": [
+            25.054281,
+            61.209048,
+            27.051611,
+            28.732748,
+            23.613861,
+            56.494495,
+            67.01857
+          ],
+          "medianUs": 1.662775,
+          "iqrUs": 1.89808,
+          "minUs": 1.366543,
+          "maxUs": 3.878389,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 27456,
+          "queriesPerSample": 27456,
+          "samplesUs": [
+            2.393982,
+            2.442881,
+            2.349242,
+            2.674621,
+            3.239171,
+            2.46394,
+            2.630466
+          ],
+          "samplesMs": [
+            65.729178,
+            67.071739,
+            64.500778,
+            73.4344,
+            88.934691,
+            67.649945,
+            72.222079
+          ],
+          "medianUs": 2.46394,
+          "iqrUs": 0.234112,
+          "minUs": 2.349242,
+          "maxUs": 3.239171,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 31232,
+          "queriesPerSample": 31232,
+          "samplesUs": [
+            1.915745,
+            1.941976,
+            1.980219,
+            1.909761,
+            1.97809,
+            2.069983,
+            1.870261
+          ],
+          "samplesMs": [
+            59.832551,
+            60.651803,
+            61.846202,
+            59.645658,
+            61.779692,
+            64.649712,
+            58.412006
+          ],
+          "medianUs": 1.941976,
+          "iqrUs": 0.066401,
+          "minUs": 1.870261,
+          "maxUs": 2.069983,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 12672,
+          "queriesPerSample": 12672,
+          "samplesUs": [
+            4.646547,
+            4.978441,
+            4.498675,
+            4.447797,
+            6.764361,
+            4.432475,
+            4.522261
+          ],
+          "samplesMs": [
+            58.881038,
+            63.086799,
+            57.007211,
+            56.362479,
+            85.717982,
+            56.168318,
+            57.306086
+          ],
+          "medianUs": 4.522261,
+          "iqrUs": 0.339258,
+          "minUs": 4.432475,
+          "maxUs": 6.764361,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 4352,
+          "queriesPerSample": 4352,
+          "samplesUs": [
+            14.303554,
+            14.183838,
+            13.613614,
+            14.096359,
+            17.537478,
+            12.510161,
+            12.842351
+          ],
+          "samplesMs": [
+            62.249069,
+            61.728064,
+            59.246448,
+            61.347353,
+            76.323106,
+            54.444219,
+            55.88991
+          ],
+          "medianUs": 14.096359,
+          "iqrUs": 1.015714,
+          "minUs": 12.510161,
+          "maxUs": 17.537478,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 12544,
+          "queriesPerSample": 12544,
+          "samplesUs": [
+            3.981919,
+            3.895592,
+            3.718055,
+            3.723656,
+            3.721268,
+            3.556013,
+            3.595554
+          ],
+          "samplesMs": [
+            49.949191,
+            48.8663,
+            46.639287,
+            46.709538,
+            46.679582,
+            44.606621,
+            45.102635
+          ],
+          "medianUs": 3.721268,
+          "iqrUs": 0.152819,
+          "minUs": 3.556013,
+          "maxUs": 3.981919,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 7744,
+          "queriesPerSample": 7744,
+          "samplesUs": [
+            6.400662,
+            6.367983,
+            6.371407,
+            6.313178,
+            10.783217,
+            6.29141,
+            5.754229
+          ],
+          "samplesMs": [
+            49.566725,
+            49.313663,
+            49.340173,
+            48.88925,
+            83.505234,
+            48.720676,
+            44.560751
+          ],
+          "medianUs": 6.367983,
+          "iqrUs": 0.08374,
+          "minUs": 5.754229,
+          "maxUs": 10.783217,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 4096,
+          "queriesPerSample": 4096,
+          "samplesUs": [
+            5.501997,
+            5.974943,
+            5.15768,
+            5.133175,
+            5.440954,
+            12.782888,
+            13.782316
+          ],
+          "samplesMs": [
+            22.536179,
+            24.473365,
+            21.125856,
+            21.025486,
+            22.286149,
+            52.358708,
+            56.452365
+          ],
+          "medianUs": 5.501997,
+          "iqrUs": 4.079598,
+          "minUs": 5.133175,
+          "maxUs": 13.782316,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 24384,
+          "queriesPerSample": 24384,
+          "samplesUs": [
+            2.552124,
+            2.610158,
+            2.481814,
+            2.539648,
+            3.752056,
+            2.49077,
+            2.510218
+          ],
+          "samplesMs": [
+            62.230991,
+            63.646082,
+            60.516549,
+            61.926773,
+            91.490138,
+            60.734924,
+            61.209155
+          ],
+          "medianUs": 2.539648,
+          "iqrUs": 0.080647,
+          "minUs": 2.481814,
+          "maxUs": 3.752056,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 16768,
+          "queriesPerSample": 16768,
+          "samplesUs": [
+            3.641461,
+            3.59161,
+            3.634111,
+            3.69959,
+            3.641991,
+            3.545702,
+            3.513152
+          ],
+          "samplesMs": [
+            61.060018,
+            60.22412,
+            60.936773,
+            62.034725,
+            61.068905,
+            59.454331,
+            58.908532
+          ],
+          "medianUs": 3.634111,
+          "iqrUs": 0.07307,
+          "minUs": 3.513152,
+          "maxUs": 3.69959,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 33984,
+          "queriesPerSample": 33984,
+          "samplesUs": [
+            1.82764,
+            2.135615,
+            1.80249,
+            1.764158,
+            1.849584,
+            1.735402,
+            1.744491
+          ],
+          "samplesMs": [
+            62.110519,
+            72.576727,
+            61.255813,
+            59.95313,
+            62.856278,
+            58.975903,
+            59.284796
+          ],
+          "medianUs": 1.80249,
+          "iqrUs": 0.084288,
+          "minUs": 1.735402,
+          "maxUs": 2.135615,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 12992,
+          "queriesPerSample": 12992,
+          "samplesUs": [
+            5.206034,
+            4.962515,
+            4.64782,
+            4.696326,
+            13.20637,
+            13.709823,
+            13.591397
+          ],
+          "samplesMs": [
+            67.6368,
+            64.472996,
+            60.384481,
+            61.014664,
+            171.577156,
+            178.118016,
+            176.579426
+          ],
+          "medianUs": 5.206034,
+          "iqrUs": 8.569463,
+          "minUs": 4.64782,
+          "maxUs": 13.709823,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        }
+      ],
+      "checksum": 584024459,
+      "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      },
+      "environment": {
+        "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+        "recordedAt": "2026-12-09T17:44:24.393Z",
+        "platform": "linux",
+        "arch": "x64",
+        "node": "v24.22.3",
+        "v8": "13.6.233.17-node.63",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "logicalCpus": 9,
+        "availableParallelism": 9,
+        "cpuLimit": null,
+        "memoryLimit": null,
+        "packages": {
+          "msgpackr": "2.1.4",
+          "playwright": "1.65.2",
+          "esbuild": "0.28.2",
+          "@sparticuz/chromium": "158.0.1"
+        }
+      }
+    },
+    "browser": {
+      "startedAt": "2026-12-09T17:44:36.764Z",
+      "finishedAt": "2026-12-09T17:44:49.268Z",
+      "settings": {
+        "rounds": 7,
+        "targetMs": 60,
+        "warmupMs": 80,
+        "borrowed": true,
+        "maxIterations": 1048576,
+        "timer": "performance.now",
+        "sampleMetric": "microseconds per query averaged inside a timed series, then median/IQR over rounds; not individual-request latency",
+        "quantileMethod": "linear interpolation at (n - 1) * p",
+        "orderPolicy": "codec and metric order rotated per round and fixture; Node and browser run sequentially",
+        "primaryScope": "prepared numeric Map -> owned bytes; bytes -> owned numeric Map or the same named AST; no name-to-ID preparation",
+        "encodeOwnership": "all primary encoders return stable owned Uint8Array; every required ownership copy is inside timing",
+        "decodeOwnership": "all primary decoders return Map with independent binary leaves or owned named AST; input mutation and arena reuse verified",
+        "borrowedScope": "separate msgpackr and wasm-fast encode APIs return short-lived views; checksum consumes bytes synchronously before reuse; no promise of stable bytes",
+        "validationScope": "same valid query corpus and named AST; decodeNamed includes descriptor/fingerprint validation; bounded WASM parser and general-purpose msgpackr differ on malformed inputs",
+        "initializationScope": "one compiled WebAssembly.Module, two instances, and precomputed descriptor adapter before warmup; factories never occur inside sample()",
+        "included": [
+          "per-message traversal",
+          "UTF-8 conversion",
+          "per-message validation",
+          "WASM call",
+          "input staging",
+          "required output copies",
+          "JS result materialization"
+        ],
+        "excluded": [
+          "DSL parsing",
+          "name-to-ID preparation",
+          "complete protocol validation",
+          "WASM compilation/instantiation",
+          "contract loading and adapter table setup",
+          "network",
+          "WebSocket framing",
+          "compression"
+        ],
+        "fixtureDescriptions": [
+          {
+            "id": "small_order",
+            "description": "One order: id, status, customer.name; 64 argument/request-ID variants",
+            "variants": 64
+          },
+          {
+            "id": "full_screen",
+            "description": "Order and conversation with nested profiles, items and new_messages projection; 64 variants",
+            "variants": 64
+          }
+        ]
+      },
+      "module": {
+        "rawBytes": 2867,
+        "sha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "imports": [],
+        "exports": [
+          {
+            "name": "ABI_VERSION",
+            "kind": "global"
+          },
+          {
+            "name": "ARENA_BASE",
+            "kind": "global"
+          },
+          {
+            "name": "TOKEN_BYTES",
+            "kind": "global"
+          },
+          {
+            "name": "MAX_DEPTH",
+            "kind": "global"
+          },
+          {
+            "name": "last_error_offset",
+            "kind": "function"
+          },
+          {
+            "name": "parse",
+            "kind": "function"
+          },
+          {
+            "name": "encode",
+            "kind": "function"
+          },
+          {
+            "name": "parse_batch",
+            "kind": "function"
+          },
+          {
+            "name": "encode_batch",
+            "kind": "function"
+          },
+          {
+            "name": "memory",
+            "kind": "memory"
+          }
+        ],
+        "memoryInitialBytes": {
+          "old": 8388608,
+          "fast": 8388608
+        },
+        "pageBytes": 65536,
+        "fastTapeReservationTokens": 65536,
+        "fastTapeReservationBytes": 1048576,
+        "fastEncodeSourceOffset": 1114112,
+        "memoryAfterBytes": {
+          "old": 8388608,
+          "fast": 8388608
+        },
+        "memoryScope": "linear memory capacity, not JS heap, peak resident set, or allocation throughput"
+      },
+      "initialization": {
+        "compilationCount": 1,
+        "instantiatedCodecs": [
+          "wasm-old",
+          "wasm-fast"
+        ],
+        "excludedFromAllSamples": true,
+        "reusedInstances": true,
+        "contractAdapterCreatedBeforeWarmup": true
+      },
+      "codecs": [
+        {
+          "id": "msgpackr",
+          "implementation": "msgpackr",
+          "nativeAcceleration": false,
+          "options": {
+            "useRecords": false,
+            "mapsAsObjects": false,
+            "sequential": false,
+            "structuredClone": false,
+            "bundleStrings": false,
+            "useFloat32": 0,
+            "variableMapSize": true,
+            "moreTypes": false,
+            "useBigIntExtension": false,
+            "largeBigIntToFloat": false,
+            "largeBigIntToString": false,
+            "int64AsType": "bigint",
+            "copyBuffers": true
+          },
+          "encodeScope": "prepared numeric Map -> pack -> stable owned Uint8Array copy",
+          "decodeScope": "wire -> owned numeric Map; copyBuffers:true copies binary leaves",
+          "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter",
+          "borrowedScope": "prepared numeric Map -> pack view, synchronously consumed before the next encode; no ownership copy"
+        },
+        {
+          "id": "wasm-old",
+          "implementation": "Frozen Lita WASM wrapper, unchanged kernel",
+          "encodeScope": "prepared numeric Map -> temporary JS tape/source -> arena staging -> WASM build -> stable owned wire copy",
+          "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+          "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter"
+        },
+        {
+          "id": "wasm-fast",
+          "implementation": "Lita direct-arena JS wrapper, unchanged WASM kernel",
+          "encodeScope": "prepared numeric Map -> direct resident tape/payload with encodeInto -> WASM build -> stable owned wire copy",
+          "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+          "namedScope": "wire staging copy -> WASM parse -> final named AST directly from resident tape, with contract validation",
+          "borrowedScope": "prepared numeric Map -> direct arena writer -> WASM build -> resident Uint8Array view; synchronously consumed before next arena operation",
+          "tapeReservationTokens": 65536,
+          "tapeReservationBytes": 1048576,
+          "encodeSourceOffset": 1114112
+        }
+      ],
+      "correctness": {
+        "passed": true,
+        "semanticChecks": 3072,
+        "numericTrees": 1280,
+        "retainedOutputs": 384,
+        "ownershipChecks": 24,
+        "identicalWires": 256,
+        "borrowedChecks": 256
+      },
+      "results": [
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 56448,
+          "queriesPerSample": 56448,
+          "samplesUs": [
+            1.404833,
+            1.70068,
+            1.419005,
+            1.419005,
+            1.387117,
+            1.521755,
+            1.594388
+          ],
+          "samplesMs": [
+            79.3,
+            96,
+            80.1,
+            80.1,
+            78.3,
+            85.9,
+            90
+          ],
+          "medianUs": 1.419005,
+          "iqrUs": 0.146152,
+          "minUs": 1.387117,
+          "maxUs": 1.70068,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 136704,
+          "queriesPerSample": 136704,
+          "samplesUs": [
+            0.474748,
+            0.615198,
+            0.497425,
+            0.507666,
+            0.522296,
+            0.618855,
+            0.531074
+          ],
+          "samplesMs": [
+            64.9,
+            84.1,
+            68,
+            69.4,
+            71.4,
+            84.6,
+            72.6
+          ],
+          "medianUs": 0.522296,
+          "iqrUs": 0.07059,
+          "minUs": 0.474748,
+          "maxUs": 0.618855,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 62208,
+          "queriesPerSample": 62208,
+          "samplesUs": [
+            0.982189,
+            0.938786,
+            1.059349,
+            0.893776,
+            0.962899,
+            1.022377,
+            0.977366
+          ],
+          "samplesMs": [
+            61.1,
+            58.4,
+            65.9,
+            55.6,
+            59.9,
+            63.6,
+            60.8
+          ],
+          "medianUs": 0.977366,
+          "iqrUs": 0.05144,
+          "minUs": 0.893776,
+          "maxUs": 1.059349,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 11200,
+          "queriesPerSample": 11200,
+          "samplesUs": [
+            8.705357,
+            6.723214,
+            6.428571,
+            6.366071,
+            6.419643,
+            6.214286,
+            6.803571
+          ],
+          "samplesMs": [
+            97.5,
+            75.3,
+            72,
+            71.3,
+            71.9,
+            69.6,
+            76.2
+          ],
+          "medianUs": 6.428571,
+          "iqrUs": 0.370536,
+          "minUs": 6.214286,
+          "maxUs": 8.705357,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 45248,
+          "queriesPerSample": 45248,
+          "samplesUs": [
+            1.863066,
+            1.756984,
+            1.710573,
+            1.692893,
+            1.531559,
+            1.518299,
+            1.56029
+          ],
+          "samplesMs": [
+            84.3,
+            79.5,
+            77.4,
+            76.6,
+            69.3,
+            68.7,
+            70.6
+          ],
+          "medianUs": 1.692893,
+          "iqrUs": 0.187854,
+          "minUs": 1.518299,
+          "maxUs": 1.863066,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-old",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 32320,
+          "queriesPerSample": 32320,
+          "samplesUs": [
+            2.762995,
+            1.930693,
+            2.261757,
+            1.967822,
+            1.924505,
+            2.212252,
+            2.038985
+          ],
+          "samplesMs": [
+            89.3,
+            62.4,
+            73.1,
+            63.6,
+            62.2,
+            71.5,
+            65.9
+          ],
+          "medianUs": 2.038985,
+          "iqrUs": 0.287748,
+          "minUs": 1.924505,
+          "maxUs": 2.762995,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 24512,
+          "queriesPerSample": 24512,
+          "samplesUs": [
+            2.578329,
+            3.186195,
+            2.823107,
+            2.729275,
+            2.513055,
+            2.300914,
+            2.843505
+          ],
+          "samplesMs": [
+            63.2,
+            78.1,
+            69.2,
+            66.9,
+            61.6,
+            56.4,
+            69.7
+          ],
+          "medianUs": 2.729275,
+          "iqrUs": 0.287614,
+          "minUs": 2.300914,
+          "maxUs": 3.186195,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 68160,
+          "queriesPerSample": 68160,
+          "samplesUs": [
+            1.043134,
+            1.056338,
+            1.031397,
+            1.01966,
+            1.006455,
+            1.063674,
+            1.107688
+          ],
+          "samplesMs": [
+            71.1,
+            72,
+            70.3,
+            69.5,
+            68.6,
+            72.5,
+            75.5
+          ],
+          "medianUs": 1.043134,
+          "iqrUs": 0.034478,
+          "minUs": 1.006455,
+          "maxUs": 1.107688,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 62656,
+          "queriesPerSample": 62656,
+          "samplesUs": [
+            1.232125,
+            1.029431,
+            1.015066,
+            0.984742,
+            0.98953,
+            0.967186,
+            1.157112
+          ],
+          "samplesMs": [
+            77.2,
+            64.5,
+            63.6,
+            61.7,
+            62,
+            60.6,
+            72.5
+          ],
+          "medianUs": 1.015066,
+          "iqrUs": 0.106135,
+          "minUs": 0.967186,
+          "maxUs": 1.232125,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "msgpackr",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 85056,
+          "queriesPerSample": 85056,
+          "samplesUs": [
+            0.780662,
+            0.758324,
+            0.778311,
+            0.75127,
+            0.712472,
+            0.772432,
+            0.934678
+          ],
+          "samplesMs": [
+            66.4,
+            64.5,
+            66.2,
+            63.9,
+            60.6,
+            65.7,
+            79.5
+          ],
+          "medianUs": 0.772432,
+          "iqrUs": 0.02469,
+          "minUs": 0.712472,
+          "maxUs": 0.934678,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "small_order",
+          "codec": "wasm-fast",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 30208,
+          "queriesPerSample": 30208,
+          "samplesUs": [
+            2.029264,
+            1.744571,
+            2.035885,
+            1.761123,
+            1.857124,
+            2.042505,
+            2.221266
+          ],
+          "samplesMs": [
+            61.3,
+            52.7,
+            61.5,
+            53.2,
+            56.1,
+            61.7,
+            67.1
+          ],
+          "medianUs": 2.029264,
+          "iqrUs": 0.230072,
+          "minUs": 1.744571,
+          "maxUs": 2.221266,
+          "rawBytesMean": 90.84375,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 24256,
+          "queriesPerSample": 24256,
+          "samplesUs": [
+            3.145613,
+            2.415897,
+            2.877639,
+            2.473615,
+            2.737467,
+            2.391161,
+            2.753958
+          ],
+          "samplesMs": [
+            76.3,
+            58.6,
+            69.8,
+            60,
+            66.4,
+            58,
+            66.8
+          ],
+          "medianUs": 2.737467,
+          "iqrUs": 0.371042,
+          "minUs": 2.391161,
+          "maxUs": 3.145613,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 42432,
+          "queriesPerSample": 42432,
+          "samplesUs": [
+            1.496512,
+            1.435238,
+            1.371606,
+            1.39046,
+            1.355109,
+            1.381033,
+            1.687406
+          ],
+          "samplesMs": [
+            63.5,
+            60.9,
+            58.2,
+            59,
+            57.5,
+            58.6,
+            71.6
+          ],
+          "medianUs": 1.39046,
+          "iqrUs": 0.089555,
+          "minUs": 1.355109,
+          "maxUs": 1.687406,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 17728,
+          "queriesPerSample": 17728,
+          "samplesUs": [
+            3.739847,
+            3.988042,
+            3.328069,
+            3.378836,
+            3.328069,
+            3.373195,
+            3.660875
+          ],
+          "samplesMs": [
+            66.3,
+            70.7,
+            59,
+            59.9,
+            59,
+            59.8,
+            64.9
+          ],
+          "medianUs": 3.378836,
+          "iqrUs": 0.349729,
+          "minUs": 3.328069,
+          "maxUs": 3.988042,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 4800,
+          "queriesPerSample": 4800,
+          "samplesUs": [
+            14.895833,
+            14.541667,
+            13.125,
+            16.083333,
+            12.708333,
+            14.0625,
+            16.145833
+          ],
+          "samplesMs": [
+            71.5,
+            69.8,
+            63,
+            77.2,
+            61,
+            67.5,
+            77.5
+          ],
+          "medianUs": 14.541667,
+          "iqrUs": 1.895833,
+          "minUs": 12.708333,
+          "maxUs": 16.145833,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 17664,
+          "queriesPerSample": 17664,
+          "samplesUs": [
+            3.81567,
+            4.002491,
+            3.934556,
+            4.874321,
+            4.087409,
+            3.736413,
+            4.161005
+          ],
+          "samplesMs": [
+            67.4,
+            70.7,
+            69.5,
+            86.1,
+            72.2,
+            66,
+            73.5
+          ],
+          "medianUs": 4.002491,
+          "iqrUs": 0.249094,
+          "minUs": 3.736413,
+          "maxUs": 4.874321,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-old",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 11008,
+          "queriesPerSample": 11008,
+          "samplesUs": [
+            7.921512,
+            5.714026,
+            5.868459,
+            7.512718,
+            5.868459,
+            5.904797,
+            5.759448
+          ],
+          "samplesMs": [
+            87.2,
+            62.9,
+            64.6,
+            82.7,
+            64.6,
+            65,
+            63.4
+          ],
+          "medianUs": 5.868459,
+          "iqrUs": 0.894804,
+          "minUs": 5.714026,
+          "maxUs": 7.921512,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "encodeMap",
+          "category": "primary",
+          "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+          "queriesPerCall": 1,
+          "iterations": 11264,
+          "queriesPerSample": 11264,
+          "samplesUs": [
+            8.877841,
+            6.178977,
+            5.300071,
+            6.04581,
+            5.610795,
+            5.149148,
+            6.880327
+          ],
+          "samplesMs": [
+            100,
+            69.6,
+            59.7,
+            68.1,
+            63.2,
+            58,
+            77.5
+          ],
+          "medianUs": 6.04581,
+          "iqrUs": 1.074219,
+          "minUs": 5.149148,
+          "maxUs": 8.877841,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "decodeMap",
+          "category": "primary",
+          "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+          "queriesPerCall": 1,
+          "iterations": 24704,
+          "queriesPerSample": 24704,
+          "samplesUs": [
+            2.817358,
+            2.606865,
+            2.594722,
+            2.635201,
+            2.752591,
+            2.48138,
+            2.902364
+          ],
+          "samplesMs": [
+            69.6,
+            64.4,
+            64.1,
+            65.1,
+            68,
+            61.3,
+            71.7
+          ],
+          "medianUs": 2.635201,
+          "iqrUs": 0.184181,
+          "minUs": 2.48138,
+          "maxUs": 2.902364,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "decodeNamed",
+          "category": "primary",
+          "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+          "queriesPerCall": 1,
+          "iterations": 18432,
+          "queriesPerSample": 18432,
+          "samplesUs": [
+            3.173828,
+            3.304036,
+            3.238932,
+            3.108724,
+            3.238932,
+            3.070747,
+            3.423394
+          ],
+          "samplesMs": [
+            58.5,
+            60.9,
+            59.7,
+            57.3,
+            59.7,
+            56.6,
+            63.1
+          ],
+          "medianUs": 3.238932,
+          "iqrUs": 0.130208,
+          "minUs": 3.070747,
+          "maxUs": 3.423394,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "msgpackr",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 33152,
+          "queriesPerSample": 33152,
+          "samplesUs": [
+            2.093388,
+            1.791747,
+            1.945584,
+            1.858108,
+            2.051158,
+            1.800796,
+            1.99083
+          ],
+          "samplesMs": [
+            69.4,
+            59.4,
+            64.5,
+            61.6,
+            68,
+            59.7,
+            66
+          ],
+          "medianUs": 1.945584,
+          "iqrUs": 0.191542,
+          "minUs": 1.791747,
+          "maxUs": 2.093388,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        },
+        {
+          "fixture": "full_screen",
+          "codec": "wasm-fast",
+          "operation": "encodeMapView",
+          "category": "borrowed",
+          "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+          "queriesPerCall": 1,
+          "iterations": 12288,
+          "queriesPerSample": 12288,
+          "samplesUs": [
+            5.371094,
+            5.655924,
+            5.330404,
+            6.542969,
+            4.923503,
+            5.395508,
+            5.42806
+          ],
+          "samplesMs": [
+            66,
+            69.5,
+            65.5,
+            80.4,
+            60.5,
+            66.3,
+            66.7
+          ],
+          "medianUs": 5.395508,
+          "iqrUs": 0.191243,
+          "minUs": 4.923503,
+          "maxUs": 6.542969,
+          "rawBytesMean": 192.6875,
+          "variants": 64
+        }
+      ],
+      "checksum": 637898049,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "hardwareConcurrency": 9,
+        "crossOriginIsolated": false,
+        "language": "en-US",
+        "browserVersion": "158.0.8127.0",
+        "binarySource": "npm:@sparticuz/chromium",
+        "launchArgs": [
+          "--ash-no-nudges",
+          "--disable-domain-reliability",
+          "--disable-print-preview",
+          "--disk-cache-size=33554432",
+          "--no-default-browser-check",
+          "--no-pings",
+          "--font-render-hinting=none",
+          "--disable-features=AudioServiceOutOfProcess,IsolateOrigins,site-per-process",
+          "--enable-features=SharedArrayBuffer",
+          "--ignore-gpu-blocklist",
+          "--in-process-gpu",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--allow-running-insecure-content",
+          "--disable-setuid-sandbox",
+          "--disable-site-isolation-trials",
+          "--disable-web-security",
+          "--headless='shell'",
+          "--no-sandbox",
+          "--no-zygote"
+        ],
+        "host": {
+          "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+          "recordedAt": "2026-12-09T17:44:24.393Z",
+          "platform": "linux",
+          "arch": "x64",
+          "node": "v24.22.3",
+          "v8": "13.6.233.17-node.63",
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "logicalCpus": 9,
+          "availableParallelism": 9,
+          "cpuLimit": null,
+          "memoryLimit": null,
+          "packages": {
+            "msgpackr": "2.1.4",
+            "playwright": "1.65.2",
+            "esbuild": "0.28.2",
+            "@sparticuz/chromium": "158.0.1"
+          }
+        }
+      },
+      "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+      "contract": {
+        "algorithm": "SHA-256",
+        "descriptor": "query-contract.json",
+        "descriptorBytes": 4213,
+        "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+        "verified": true
+      }
+    },
+    "crossRuntime": {
+      "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+      "passed": true,
+      "checks": 36,
+      "scope": "First variant of both fixtures, all three producers and all three consumers, both directions; numeric Map and named AST verified",
+      "nodeToBrowser": [
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        }
+      ],
+      "browserToNode": [
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "msgpackr",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-old",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "small_order",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-fast",
+          "bytes": 90,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "msgpackr",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-old",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "msgpackr",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-old",
+          "bytes": 191,
+          "passed": true
+        },
+        {
+          "fixture": "full_screen",
+          "variant": 0,
+          "producer": "wasm-fast",
+          "consumer": "wasm-fast",
+          "bytes": 191,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "nodeConfirmation": {
+    "startedAt": "2026-12-09T17:46:24.433Z",
+    "finishedAt": "2026-12-09T17:47:06.065Z",
+    "settings": {
+      "rounds": 9,
+      "targetMs": 150,
+      "warmupMs": 500,
+      "borrowed": true,
+      "maxIterations": 1048576,
+      "timer": "performance.now",
+      "sampleMetric": "microseconds per query averaged inside a timed series, then median/IQR over rounds; not individual-request latency",
+      "quantileMethod": "linear interpolation at (n - 1) * p",
+      "orderPolicy": "codec and metric order rotated per round and fixture; Node and browser run sequentially",
+      "primaryScope": "prepared numeric Map -> owned bytes; bytes -> owned numeric Map or the same named AST; no name-to-ID preparation",
+      "encodeOwnership": "all primary encoders return stable owned Uint8Array; every required ownership copy is inside timing",
+      "decodeOwnership": "all primary decoders return Map with independent binary leaves or owned named AST; input mutation and arena reuse verified",
+      "borrowedScope": "separate msgpackr and wasm-fast encode APIs return short-lived views; checksum consumes bytes synchronously before reuse; no promise of stable bytes",
+      "validationScope": "same valid query corpus and named AST; decodeNamed includes descriptor/fingerprint validation; bounded WASM parser and general-purpose msgpackr differ on malformed inputs",
+      "initializationScope": "one compiled WebAssembly.Module, two instances, and precomputed descriptor adapter before warmup; factories never occur inside sample()",
+      "included": [
+        "per-message traversal",
+        "UTF-8 conversion",
+        "per-message validation",
+        "WASM call",
+        "input staging",
+        "required output copies",
+        "JS result materialization"
+      ],
+      "excluded": [
+        "DSL parsing",
+        "name-to-ID preparation",
+        "complete protocol validation",
+        "WASM compilation/instantiation",
+        "contract loading and adapter table setup",
+        "network",
+        "WebSocket framing",
+        "compression"
+      ],
+      "fixtureDescriptions": [
+        {
+          "id": "small_order",
+          "description": "One order: id, status, customer.name; 64 argument/request-ID variants",
+          "variants": 64
+        },
+        {
+          "id": "full_screen",
+          "description": "Order and conversation with nested profiles, items and new_messages projection; 64 variants",
+          "variants": 64
+        }
+      ]
+    },
+    "module": {
+      "rawBytes": 2867,
+      "sha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+      "imports": [],
+      "exports": [
+        {
+          "name": "ABI_VERSION",
+          "kind": "global"
+        },
+        {
+          "name": "ARENA_BASE",
+          "kind": "global"
+        },
+        {
+          "name": "TOKEN_BYTES",
+          "kind": "global"
+        },
+        {
+          "name": "MAX_DEPTH",
+          "kind": "global"
+        },
+        {
+          "name": "last_error_offset",
+          "kind": "function"
+        },
+        {
+          "name": "parse",
+          "kind": "function"
+        },
+        {
+          "name": "encode",
+          "kind": "function"
+        },
+        {
+          "name": "parse_batch",
+          "kind": "function"
+        },
+        {
+          "name": "encode_batch",
+          "kind": "function"
+        },
+        {
+          "name": "memory",
+          "kind": "memory"
+        }
+      ],
+      "memoryInitialBytes": {
+        "old": 8388608,
+        "fast": 8388608
+      },
+      "pageBytes": 65536,
+      "fastTapeReservationTokens": 65536,
+      "fastTapeReservationBytes": 1048576,
+      "fastEncodeSourceOffset": 1114112,
+      "memoryAfterBytes": {
+        "old": 8388608,
+        "fast": 8388608
+      },
+      "memoryScope": "linear memory capacity, not JS heap, peak resident set, or allocation throughput"
+    },
+    "initialization": {
+      "compilationCount": 1,
+      "instantiatedCodecs": [
+        "wasm-old",
+        "wasm-fast"
+      ],
+      "excludedFromAllSamples": true,
+      "reusedInstances": true,
+      "contractAdapterCreatedBeforeWarmup": true
+    },
+    "codecs": [
+      {
+        "id": "msgpackr",
+        "implementation": "msgpackr",
+        "nativeAcceleration": true,
+        "options": {
+          "useRecords": false,
+          "mapsAsObjects": false,
+          "sequential": false,
+          "structuredClone": false,
+          "bundleStrings": false,
+          "useFloat32": 0,
+          "variableMapSize": true,
+          "moreTypes": false,
+          "useBigIntExtension": false,
+          "largeBigIntToFloat": false,
+          "largeBigIntToString": false,
+          "int64AsType": "bigint",
+          "copyBuffers": true
+        },
+        "encodeScope": "prepared numeric Map -> pack -> stable owned Uint8Array copy",
+        "decodeScope": "wire -> owned numeric Map; copyBuffers:true copies binary leaves",
+        "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter",
+        "borrowedScope": "prepared numeric Map -> pack view, synchronously consumed before the next encode; no ownership copy"
+      },
+      {
+        "id": "wasm-old",
+        "implementation": "Frozen Lita WASM wrapper, unchanged kernel",
+        "encodeScope": "prepared numeric Map -> temporary JS tape/source -> arena staging -> WASM build -> stable owned wire copy",
+        "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+        "namedScope": "wire -> owned numeric Map -> existing contract-driven named AST adapter"
+      },
+      {
+        "id": "wasm-fast",
+        "implementation": "Lita direct-arena JS wrapper, unchanged WASM kernel",
+        "encodeScope": "prepared numeric Map -> direct resident tape/payload with encodeInto -> WASM build -> stable owned wire copy",
+        "decodeScope": "wire staging copy -> WASM parse -> owned numeric Map/string/bin materialization from resident tape",
+        "namedScope": "wire staging copy -> WASM parse -> final named AST directly from resident tape, with contract validation",
+        "borrowedScope": "prepared numeric Map -> direct arena writer -> WASM build -> resident Uint8Array view; synchronously consumed before next arena operation",
+        "tapeReservationTokens": 65536,
+        "tapeReservationBytes": 1048576,
+        "encodeSourceOffset": 1114112
+      }
+    ],
+    "correctness": {
+      "passed": true,
+      "semanticChecks": 3072,
+      "numericTrees": 1280,
+      "retainedOutputs": 384,
+      "ownershipChecks": 24,
+      "identicalWires": 256,
+      "borrowedChecks": 256
+    },
+    "results": [
+      {
+        "fixture": "small_order",
+        "codec": "msgpackr",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 106048,
+        "queriesPerSample": 106048,
+        "samplesUs": [
+          1.379113,
+          1.255886,
+          1.383367,
+          1.249153,
+          1.351154,
+          1.318929,
+          1.265614,
+          1.256123,
+          1.463099
+        ],
+        "samplesMs": [
+          146.252144,
+          133.184165,
+          146.70333,
+          132.470159,
+          143.287128,
+          139.869819,
+          134.215859,
+          133.209321,
+          155.158774
+        ],
+        "medianUs": 1.318929,
+        "iqrUs": 0.12299,
+        "minUs": 1.249153,
+        "maxUs": 1.463099,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "msgpackr",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 282432,
+        "queriesPerSample": 282432,
+        "samplesUs": [
+          0.537368,
+          0.482983,
+          0.518967,
+          0.521508,
+          0.479666,
+          0.483219,
+          0.482079,
+          0.50084,
+          0.497488
+        ],
+        "samplesMs": [
+          151.769942,
+          136.409852,
+          146.572936,
+          147.290455,
+          135.472972,
+          136.476611,
+          136.154468,
+          141.453314,
+          140.5065
+        ],
+        "medianUs": 0.497488,
+        "iqrUs": 0.035984,
+        "minUs": 0.479666,
+        "maxUs": 0.537368,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "msgpackr",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 135360,
+        "queriesPerSample": 135360,
+        "samplesUs": [
+          1.204093,
+          1.158348,
+          1.180527,
+          1.160737,
+          1.210832,
+          1.155886,
+          1.16962,
+          1.139778,
+          1.185901
+        ],
+        "samplesMs": [
+          162.986057,
+          156.793972,
+          159.796074,
+          157.117409,
+          163.898233,
+          156.460749,
+          158.319767,
+          154.280354,
+          160.523517
+        ],
+        "medianUs": 1.16962,
+        "iqrUs": 0.027553,
+        "minUs": 1.139778,
+        "maxUs": 1.210832,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-old",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 31424,
+        "queriesPerSample": 31424,
+        "samplesUs": [
+          4.984257,
+          4.804489,
+          5.023632,
+          5.03106,
+          5.137029,
+          5.325168,
+          4.887086,
+          4.969083,
+          5.247388
+        ],
+        "samplesMs": [
+          156.625282,
+          150.976253,
+          157.862615,
+          158.096035,
+          161.426001,
+          167.33808,
+          153.571791,
+          156.148471,
+          164.893906
+        ],
+        "medianUs": 5.023632,
+        "iqrUs": 0.167946,
+        "minUs": 4.804489,
+        "maxUs": 5.325168,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-old",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 86208,
+        "queriesPerSample": 86208,
+        "samplesUs": [
+          1.520709,
+          1.428883,
+          1.453799,
+          1.829596,
+          1.553294,
+          1.456785,
+          1.595658,
+          1.559965,
+          1.692065
+        ],
+        "samplesMs": [
+          131.097287,
+          123.181184,
+          125.329146,
+          157.725831,
+          133.906331,
+          125.586492,
+          137.55847,
+          134.481494,
+          145.869552
+        ],
+        "medianUs": 1.553294,
+        "iqrUs": 0.138873,
+        "minUs": 1.428883,
+        "maxUs": 1.829596,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-old",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 60224,
+        "queriesPerSample": 60224,
+        "samplesUs": [
+          2.115777,
+          2.112633,
+          2.265398,
+          2.488228,
+          2.182595,
+          2.494696,
+          2.345616,
+          2.270344,
+          2.237727
+        ],
+        "samplesMs": [
+          127.42058,
+          127.231183,
+          136.431305,
+          149.851029,
+          131.444592,
+          150.240587,
+          141.262399,
+          136.729183,
+          134.76489
+        ],
+        "medianUs": 2.265398,
+        "iqrUs": 0.163022,
+        "minUs": 2.112633,
+        "maxUs": 2.494696,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-fast",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 65600,
+        "queriesPerSample": 65600,
+        "samplesUs": [
+          1.927331,
+          1.978527,
+          1.974639,
+          1.985897,
+          1.929512,
+          2.061838,
+          2.362677,
+          1.993253,
+          2.058504
+        ],
+        "samplesMs": [
+          126.432884,
+          129.791377,
+          129.536332,
+          130.274859,
+          126.575991,
+          135.256597,
+          154.991608,
+          130.757397,
+          135.037831
+        ],
+        "medianUs": 1.985897,
+        "iqrUs": 0.083864,
+        "minUs": 1.927331,
+        "maxUs": 2.362677,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-fast",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 166080,
+        "queriesPerSample": 166080,
+        "samplesUs": [
+          0.897231,
+          0.90894,
+          0.897629,
+          0.934607,
+          0.903403,
+          0.986182,
+          0.895863,
+          0.924096,
+          0.948039
+        ],
+        "samplesMs": [
+          149.012196,
+          150.956674,
+          149.07822,
+          155.219584,
+          150.037136,
+          163.785083,
+          148.784856,
+          153.473851,
+          157.450338
+        ],
+        "medianUs": 0.90894,
+        "iqrUs": 0.036978,
+        "minUs": 0.895863,
+        "maxUs": 0.986182,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-fast",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 147584,
+        "queriesPerSample": 147584,
+        "samplesUs": [
+          1.024544,
+          0.989878,
+          1.033051,
+          1.004654,
+          0.986215,
+          1.063829,
+          1.023093,
+          0.986689,
+          0.981173
+        ],
+        "samplesMs": [
+          151.206299,
+          146.090207,
+          152.461801,
+          148.27084,
+          145.549597,
+          157.004148,
+          150.992128,
+          145.619446,
+          144.805462
+        ],
+        "medianUs": 1.004654,
+        "iqrUs": 0.037855,
+        "minUs": 0.981173,
+        "maxUs": 1.063829,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "msgpackr",
+        "operation": "encodeMapView",
+        "category": "borrowed",
+        "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+        "queriesPerCall": 1,
+        "iterations": 204800,
+        "queriesPerSample": 204800,
+        "samplesUs": [
+          0.686455,
+          0.696755,
+          0.740839,
+          0.691209,
+          0.72447,
+          0.69979,
+          0.675708,
+          0.679411,
+          0.684254
+        ],
+        "samplesMs": [
+          140.586009,
+          142.695465,
+          151.723895,
+          141.559681,
+          148.371465,
+          143.317027,
+          138.385055,
+          139.143372,
+          140.135142
+        ],
+        "medianUs": 0.691209,
+        "iqrUs": 0.015537,
+        "minUs": 0.675708,
+        "maxUs": 0.740839,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "small_order",
+        "codec": "wasm-fast",
+        "operation": "encodeMapView",
+        "category": "borrowed",
+        "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+        "queriesPerCall": 1,
+        "iterations": 98048,
+        "queriesPerSample": 98048,
+        "samplesUs": [
+          1.463215,
+          1.433521,
+          1.48448,
+          1.471821,
+          1.599656,
+          1.44016,
+          2.312246,
+          1.483182,
+          1.650858
+        ],
+        "samplesMs": [
+          143.465285,
+          140.553901,
+          145.550273,
+          144.309102,
+          156.843064,
+          141.204779,
+          226.711088,
+          145.42303,
+          161.863346
+        ],
+        "medianUs": 1.483182,
+        "iqrUs": 0.136441,
+        "minUs": 1.433521,
+        "maxUs": 2.312246,
+        "rawBytesMean": 90.84375,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "msgpackr",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 60672,
+        "queriesPerSample": 60672,
+        "samplesUs": [
+          2.69559,
+          2.517167,
+          2.949301,
+          2.414001,
+          2.407141,
+          2.882767,
+          2.469167,
+          2.404272,
+          2.322177
+        ],
+        "samplesMs": [
+          163.546822,
+          152.721559,
+          178.939983,
+          146.462257,
+          146.046082,
+          174.903213,
+          149.809309,
+          145.871988,
+          140.891108
+        ],
+        "medianUs": 2.469167,
+        "iqrUs": 0.288448,
+        "minUs": 2.322177,
+        "maxUs": 2.949301,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "msgpackr",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 77184,
+        "queriesPerSample": 77184,
+        "samplesUs": [
+          1.980329,
+          1.936399,
+          2.141311,
+          1.937583,
+          1.965562,
+          1.976117,
+          1.907743,
+          1.903389,
+          1.913353
+        ],
+        "samplesMs": [
+          152.849701,
+          149.459054,
+          165.274956,
+          149.55038,
+          151.709937,
+          152.524601,
+          147.247225,
+          146.91116,
+          147.680256
+        ],
+        "medianUs": 1.937583,
+        "iqrUs": 0.062764,
+        "minUs": 1.903389,
+        "maxUs": 2.141311,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "msgpackr",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 32512,
+        "queriesPerSample": 32512,
+        "samplesUs": [
+          4.656335,
+          4.673711,
+          4.535914,
+          4.67933,
+          4.540081,
+          4.720978,
+          4.512185,
+          4.525168,
+          4.593733
+        ],
+        "samplesMs": [
+          151.386771,
+          151.951692,
+          147.471644,
+          152.134366,
+          147.607124,
+          153.488431,
+          146.700163,
+          147.122248,
+          149.351459
+        ],
+        "medianUs": 4.593733,
+        "iqrUs": 0.137797,
+        "minUs": 4.512185,
+        "maxUs": 4.720978,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-old",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 13376,
+        "queriesPerSample": 13376,
+        "samplesUs": [
+          13.028842,
+          13.945093,
+          13.033855,
+          12.954534,
+          13.208754,
+          13.951597,
+          12.989403,
+          12.53623,
+          13.175916
+        ],
+        "samplesMs": [
+          174.273787,
+          186.529562,
+          174.340848,
+          173.279846,
+          176.680296,
+          186.616557,
+          173.746254,
+          167.684618,
+          176.241056
+        ],
+        "medianUs": 13.033855,
+        "iqrUs": 0.219351,
+        "minUs": 12.53623,
+        "maxUs": 13.951597,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-old",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 40384,
+        "queriesPerSample": 40384,
+        "samplesUs": [
+          6.956206,
+          3.476524,
+          3.771282,
+          3.477824,
+          3.660611,
+          3.801479,
+          3.705732,
+          3.599604,
+          4.02781
+        ],
+        "samplesMs": [
+          280.919441,
+          140.395944,
+          152.299463,
+          140.448454,
+          147.830099,
+          153.518916,
+          149.652272,
+          145.366407,
+          162.659065
+        ],
+        "medianUs": 3.705732,
+        "iqrUs": 0.201875,
+        "minUs": 3.476524,
+        "maxUs": 6.956206,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-old",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 26688,
+        "queriesPerSample": 26688,
+        "samplesUs": [
+          6.334715,
+          5.962991,
+          6.03887,
+          6.180704,
+          6.088803,
+          6.091188,
+          7.835044,
+          5.869145,
+          6.86754
+        ],
+        "samplesMs": [
+          169.060869,
+          159.1403,
+          161.165366,
+          164.950618,
+          162.49798,
+          162.561625,
+          209.101645,
+          156.635753,
+          183.280919
+        ],
+        "medianUs": 6.091188,
+        "iqrUs": 0.295845,
+        "minUs": 5.869145,
+        "maxUs": 7.835044,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-fast",
+        "operation": "encodeMap",
+        "category": "primary",
+        "scope": "Same prepared numeric Map -> owned wire bytes; all adapter work and output ownership copy included",
+        "queriesPerCall": 1,
+        "iterations": 28928,
+        "queriesPerSample": 28928,
+        "samplesUs": [
+          8.408576,
+          5.409055,
+          5.67753,
+          5.456712,
+          5.271862,
+          5.3108,
+          5.467954,
+          5.103619,
+          5.394035
+        ],
+        "samplesMs": [
+          243.243276,
+          156.47315,
+          164.239588,
+          157.851773,
+          152.504425,
+          153.630818,
+          158.176981,
+          147.637503,
+          156.038656
+        ],
+        "medianUs": 5.409055,
+        "iqrUs": 0.157154,
+        "minUs": 5.103619,
+        "maxUs": 8.408576,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-fast",
+        "operation": "decodeMap",
+        "category": "primary",
+        "scope": "Wire -> same owned numeric Map, including string/bin/array/map materialization",
+        "queriesPerCall": 1,
+        "iterations": 60928,
+        "queriesPerSample": 60928,
+        "samplesUs": [
+          2.535354,
+          2.616691,
+          2.697603,
+          2.637688,
+          2.51297,
+          2.527735,
+          2.703676,
+          2.461181,
+          2.487412
+        ],
+        "samplesMs": [
+          154.474064,
+          159.429776,
+          164.359534,
+          160.709039,
+          153.110219,
+          154.009815,
+          164.729544,
+          149.954837,
+          151.553025
+        ],
+        "medianUs": 2.535354,
+        "iqrUs": 0.124718,
+        "minUs": 2.461181,
+        "maxUs": 2.703676,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-fast",
+        "operation": "decodeNamed",
+        "category": "primary",
+        "scope": "Wire -> same owned named AST, including contract validation; fast path reads resident tape directly",
+        "queriesPerCall": 1,
+        "iterations": 41600,
+        "queriesPerSample": 41600,
+        "samplesUs": [
+          3.613166,
+          3.492351,
+          3.848499,
+          3.931446,
+          3.560345,
+          4.277265,
+          3.61465,
+          3.676918,
+          3.748977
+        ],
+        "samplesMs": [
+          150.307689,
+          145.281802,
+          160.09757,
+          163.548139,
+          148.110357,
+          177.934222,
+          150.36943,
+          152.959785,
+          155.957444
+        ],
+        "medianUs": 3.676918,
+        "iqrUs": 0.235334,
+        "minUs": 3.492351,
+        "maxUs": 4.277265,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "msgpackr",
+        "operation": "encodeMapView",
+        "category": "borrowed",
+        "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+        "queriesPerCall": 1,
+        "iterations": 86528,
+        "queriesPerSample": 86528,
+        "samplesUs": [
+          1.824207,
+          1.764803,
+          2.01292,
+          1.885316,
+          1.80198,
+          1.853626,
+          1.762366,
+          1.984403,
+          1.822217
+        ],
+        "samplesMs": [
+          157.844983,
+          152.704914,
+          174.173927,
+          163.132624,
+          155.921761,
+          160.39055,
+          152.494025,
+          171.706406,
+          157.672813
+        ],
+        "medianUs": 1.824207,
+        "iqrUs": 0.083336,
+        "minUs": 1.762366,
+        "maxUs": 2.01292,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      },
+      {
+        "fixture": "full_screen",
+        "codec": "wasm-fast",
+        "operation": "encodeMapView",
+        "category": "borrowed",
+        "scope": "Prepared numeric Map -> borrowed wire view, synchronously consumed before the next codec call; no owned-output copy",
+        "queriesPerCall": 1,
+        "iterations": 31424,
+        "queriesPerSample": 31424,
+        "samplesUs": [
+          6.384534,
+          5.682331,
+          5.314937,
+          4.773884,
+          4.739495,
+          5.048162,
+          4.801362,
+          5.767664,
+          4.554223
+        ],
+        "samplesMs": [
+          200.627595,
+          178.561585,
+          167.016574,
+          150.014528,
+          148.933887,
+          158.633437,
+          150.877985,
+          181.243067,
+          143.111907
+        ],
+        "medianUs": 5.048162,
+        "iqrUs": 0.908448,
+        "minUs": 4.554223,
+        "maxUs": 6.384534,
+        "rawBytesMean": 192.6875,
+        "variants": 64
+      }
+    ],
+    "checksum": 2338519179,
+    "runId": "09b36fc5-6e8e-4140-89cc-1e4f0a7c7610",
+    "contract": {
+      "algorithm": "SHA-256",
+      "descriptor": "query-contract.json",
+      "descriptorBytes": 4213,
+      "hex": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+      "base64": "rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=",
+      "verified": true
+    },
+    "environment": {
+      "runId": "09b36fc5-6e8e-4140-89cc-1e4f0a7c7610",
+      "recordedAt": "2026-12-09T17:46:24.418Z",
+      "platform": "linux",
+      "arch": "x64",
+      "node": "v24.22.3",
+      "v8": "13.6.233.17-node.63",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 9,
+      "availableParallelism": 9,
+      "cpuLimit": null,
+      "memoryLimit": null,
+      "packages": {
+        "msgpackr": "2.1.4",
+        "playwright": "1.65.2",
+        "esbuild": "0.28.2",
+        "@sparticuz/chromium": "158.0.1"
+      }
+    }
+  },
+  "artifacts": {
+    "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+    "artifacts": [
+      {
+        "kind": "wasm-module",
+        "file": "../wasm/dist/lita-codec.wasm",
+        "rawBytes": 2867,
+        "gzipBytes": 1452,
+        "brotliBytes": 1399,
+        "sha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4"
+      },
+      {
+        "kind": "old-js-wrapper-source",
+        "file": "../wasm/codec.mjs",
+        "rawBytes": 12284,
+        "gzipBytes": 3580,
+        "brotliBytes": 3384,
+        "sha256": "637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f"
+      },
+      {
+        "kind": "fast-js-wrapper-source",
+        "file": "../wasm/codec-fast.mjs",
+        "rawBytes": 10522,
+        "gzipBytes": 3533,
+        "brotliBytes": 3349,
+        "sha256": "95af2cb3d09e9b159e48cbe28e10ba60da8233eebd2c7a51242b9223d7740722"
+      },
+      {
+        "kind": "direct-named-adapter-source",
+        "file": "../wasm/query-adapter-fast.mjs",
+        "rawBytes": 9942,
+        "gzipBytes": 3206,
+        "brotliBytes": 3055,
+        "sha256": "94fb8d683615a36b7738b16fc56274c0a846634e91bc0b60467d01b1270f1adc"
+      },
+      {
+        "kind": "wasm-core-source",
+        "file": "../wasm/core.ts",
+        "rawBytes": 12409,
+        "gzipBytes": 3212,
+        "brotliBytes": 3055,
+        "sha256": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5"
+      }
+    ],
+    "compression": {
+      "gzipLevel": 6,
+      "brotliQuality": 5,
+      "scope": "Whole file independently; compression CPU not benchmarked"
+    },
+    "wrapperRuntimeDependencies": {},
+    "compilerBuildDependencies": {
+      "assemblyscript": "0.28.21"
+    },
+    "buildInfo": {
+      "format": "lita-wasm-prototype-build-v1",
+      "compiler": "AssemblyScript 0.28.21",
+      "flags": [
+        "--outFile",
+        "dist/lita-codec.wasm",
+        "--runtime",
+        "stub",
+        "--optimizeLevel",
+        "3",
+        "--shrinkLevel",
+        "2",
+        "--converge",
+        "--noAssert",
+        "--initialMemory",
+        "128",
+        "--maximumMemory",
+        "128",
+        "--use",
+        "abort=core/abort"
+      ],
+      "moduleBytes": 2867,
+      "moduleSha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+      "imports": [],
+      "exports": [
+        {
+          "name": "ABI_VERSION",
+          "kind": "global"
+        },
+        {
+          "name": "ARENA_BASE",
+          "kind": "global"
+        },
+        {
+          "name": "TOKEN_BYTES",
+          "kind": "global"
+        },
+        {
+          "name": "MAX_DEPTH",
+          "kind": "global"
+        },
+        {
+          "name": "last_error_offset",
+          "kind": "function"
+        },
+        {
+          "name": "parse",
+          "kind": "function"
+        },
+        {
+          "name": "encode",
+          "kind": "function"
+        },
+        {
+          "name": "parse_batch",
+          "kind": "function"
+        },
+        {
+          "name": "encode_batch",
+          "kind": "function"
+        },
+        {
+          "name": "memory",
+          "kind": "memory"
+        }
+      ],
+      "initialMemoryPages": 128,
+      "maximumMemoryPages": 128,
+      "arenaBase": 65536,
+      "tokenBytes": 16,
+      "maxDepth": 64,
+      "sourceSha256": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5"
+    },
+    "scope": "Unchanged WASM module, old and fast JS wrapper sources, direct named adapter and compiler input are separate; benchmark UI/msgpackr bundle is not product codec size"
+  },
+  "correctnessOnly": {
+    "codec": {
+      "ok": true,
+      "moduleSha256": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+      "fixturesChecked": 128,
+      "truncatedPrefixes": 18146,
+      "assertions": 19308,
+      "memoryBytes": 8388608,
+      "encodeTapeReservationBytes": 1048576,
+      "initialization": "compiled once and all instances created before their operations; this file is correctness-only, no timing claims"
+    },
+    "adapter": {
+      "assertions": 635,
+      "fixturesChecked": 128,
+      "mutationCases": 40,
+      "duplicateCases": 52,
+      "allMethods": true,
+      "reorderedRecords": true,
+      "duplicateMapSemantics": true,
+      "fatalUTF8IncludingDiscardedValues": true,
+      "ownedNamedResults": true
+    }
+  },
+  "sourceManifests": [
+    {
+      "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+      "unchanged": true,
+      "sha256": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "wasm-fast-core.mjs": "0188d9663c4df6819c3688f01452af8484b5c0dae8f1fdd7d5c5c158b7233c75",
+        "wasm-fast-browser.mjs": "0e7fd522d278697a5a0021d60ec735b9e2f4d4125fd39e871f69818b06e45b6d",
+        "wasm-fast-browser.html": "a9f0edbdb66a14e3e39de9f344856612c313431c09794a2d798b0d9ba65b5c61",
+        "wasm-fast-build.mjs": "eb7a0d8a15f0e80498df89f669e580d079d8a4141e30630af5bf08915161e305",
+        "wasm-fast-run.mjs": "27f3628275756e5b0c6826f30add61b04a80f7144a6ce3632589c73254b8e5ba",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c",
+        "../wasm/codec.mjs": "637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f",
+        "../wasm/codec-fast.mjs": "95af2cb3d09e9b159e48cbe28e10ba60da8233eebd2c7a51242b9223d7740722",
+        "../wasm/query-adapter-fast.mjs": "94fb8d683615a36b7738b16fc56274c0a846634e91bc0b60467d01b1270f1adc",
+        "../wasm/core.ts": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5",
+        "../wasm/build.mjs": "36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0",
+        "../wasm/package.json": "811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4",
+        "../wasm/package-lock.json": "cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d",
+        "../wasm/dist/lita-codec.wasm": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "../wasm/dist/build-info.json": "7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8"
+      },
+      "sha256After": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "wasm-fast-core.mjs": "0188d9663c4df6819c3688f01452af8484b5c0dae8f1fdd7d5c5c158b7233c75",
+        "wasm-fast-browser.mjs": "0e7fd522d278697a5a0021d60ec735b9e2f4d4125fd39e871f69818b06e45b6d",
+        "wasm-fast-browser.html": "a9f0edbdb66a14e3e39de9f344856612c313431c09794a2d798b0d9ba65b5c61",
+        "wasm-fast-build.mjs": "eb7a0d8a15f0e80498df89f669e580d079d8a4141e30630af5bf08915161e305",
+        "wasm-fast-run.mjs": "27f3628275756e5b0c6826f30add61b04a80f7144a6ce3632589c73254b8e5ba",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c",
+        "../wasm/codec.mjs": "637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f",
+        "../wasm/codec-fast.mjs": "95af2cb3d09e9b159e48cbe28e10ba60da8233eebd2c7a51242b9223d7740722",
+        "../wasm/query-adapter-fast.mjs": "94fb8d683615a36b7738b16fc56274c0a846634e91bc0b60467d01b1270f1adc",
+        "../wasm/core.ts": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5",
+        "../wasm/build.mjs": "36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0",
+        "../wasm/package.json": "811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4",
+        "../wasm/package-lock.json": "cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d",
+        "../wasm/dist/lita-codec.wasm": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "../wasm/dist/build-info.json": "7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8"
+      }
+    },
+    {
+      "runId": "09b36fc5-6e8e-4140-89cc-1e4f0a7c7610",
+      "unchanged": true,
+      "sha256": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "wasm-fast-core.mjs": "0188d9663c4df6819c3688f01452af8484b5c0dae8f1fdd7d5c5c158b7233c75",
+        "wasm-fast-browser.mjs": "0e7fd522d278697a5a0021d60ec735b9e2f4d4125fd39e871f69818b06e45b6d",
+        "wasm-fast-browser.html": "a9f0edbdb66a14e3e39de9f344856612c313431c09794a2d798b0d9ba65b5c61",
+        "wasm-fast-build.mjs": "eb7a0d8a15f0e80498df89f669e580d079d8a4141e30630af5bf08915161e305",
+        "wasm-fast-run.mjs": "27f3628275756e5b0c6826f30add61b04a80f7144a6ce3632589c73254b8e5ba",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c",
+        "../wasm/codec.mjs": "637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f",
+        "../wasm/codec-fast.mjs": "95af2cb3d09e9b159e48cbe28e10ba60da8233eebd2c7a51242b9223d7740722",
+        "../wasm/query-adapter-fast.mjs": "94fb8d683615a36b7738b16fc56274c0a846634e91bc0b60467d01b1270f1adc",
+        "../wasm/core.ts": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5",
+        "../wasm/build.mjs": "36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0",
+        "../wasm/package.json": "811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4",
+        "../wasm/package-lock.json": "cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d",
+        "../wasm/dist/lita-codec.wasm": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "../wasm/dist/build-info.json": "7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8"
+      },
+      "sha256After": {
+        "query-core.mjs": "050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b",
+        "query-contract.json": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+        "wasm-fast-core.mjs": "0188d9663c4df6819c3688f01452af8484b5c0dae8f1fdd7d5c5c158b7233c75",
+        "wasm-fast-browser.mjs": "0e7fd522d278697a5a0021d60ec735b9e2f4d4125fd39e871f69818b06e45b6d",
+        "wasm-fast-browser.html": "a9f0edbdb66a14e3e39de9f344856612c313431c09794a2d798b0d9ba65b5c61",
+        "wasm-fast-build.mjs": "eb7a0d8a15f0e80498df89f669e580d079d8a4141e30630af5bf08915161e305",
+        "wasm-fast-run.mjs": "27f3628275756e5b0c6826f30add61b04a80f7144a6ce3632589c73254b8e5ba",
+        "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+        "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c",
+        "../wasm/codec.mjs": "637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f",
+        "../wasm/codec-fast.mjs": "95af2cb3d09e9b159e48cbe28e10ba60da8233eebd2c7a51242b9223d7740722",
+        "../wasm/query-adapter-fast.mjs": "94fb8d683615a36b7738b16fc56274c0a846634e91bc0b60467d01b1270f1adc",
+        "../wasm/core.ts": "e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5",
+        "../wasm/build.mjs": "36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0",
+        "../wasm/package.json": "811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4",
+        "../wasm/package-lock.json": "cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d",
+        "../wasm/dist/lita-codec.wasm": "7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4",
+        "../wasm/dist/build-info.json": "7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8"
+      }
+    }
+  ],
+  "frozenBaselineSourcesVerified": 16
+}

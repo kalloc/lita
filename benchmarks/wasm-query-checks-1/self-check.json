@@ -1,0 +1,352 @@
+{
+  "runId": "47ab44d6-0ff2-44d4-beee-9261923f72a1",
+  "measured": false,
+  "node": {
+    "checks": {
+      "passed": true,
+      "semanticChecks": 1024,
+      "numericTrees": 640,
+      "retainedOutputs": 256,
+      "ownershipChecks": 4,
+      "identicalWires": 128,
+      "tapeChecks": 384
+    },
+    "module": {
+      "rawBytes": 2859,
+      "sha256": "87b8ca015c708b3aa22575ba83bdb8a9439243cc11dce7f94a97aaef95c77229",
+      "imports": [],
+      "exports": [
+        {
+          "name": "ABI_VERSION",
+          "kind": "global"
+        },
+        {
+          "name": "ARENA_BASE",
+          "kind": "global"
+        },
+        {
+          "name": "TOKEN_BYTES",
+          "kind": "global"
+        },
+        {
+          "name": "MAX_DEPTH",
+          "kind": "global"
+        },
+        {
+          "name": "last_error_offset",
+          "kind": "function"
+        },
+        {
+          "name": "parse",
+          "kind": "function"
+        },
+        {
+          "name": "encode",
+          "kind": "function"
+        },
+        {
+          "name": "parse_batch",
+          "kind": "function"
+        },
+        {
+          "name": "encode_batch",
+          "kind": "function"
+        },
+        {
+          "name": "memory",
+          "kind": "memory"
+        }
+      ],
+      "memoryInitialBytes": 8388608,
+      "memoryInitialPages": 128,
+      "pageBytes": 65536,
+      "memoryAfterBytes": 8388608,
+      "memoryAfterPages": 128
+    },
+    "codecs": [
+      {
+        "id": "msgpackr",
+        "implementation": "msgpackr",
+        "nativeAcceleration": true,
+        "options": {
+          "useRecords": false,
+          "mapsAsObjects": false,
+          "sequential": false,
+          "structuredClone": false,
+          "bundleStrings": false,
+          "useFloat32": 0,
+          "variableMapSize": true,
+          "moreTypes": false,
+          "useBigIntExtension": false,
+          "largeBigIntToFloat": false,
+          "largeBigIntToString": false,
+          "int64AsType": "bigint",
+          "copyBuffers": true
+        },
+        "encodeScope": "prepared numeric Map -> msgpackr.pack -> owned Uint8Array copy",
+        "decodeScope": "owned numeric Map; copyBuffers:true copies binary leaves"
+      },
+      {
+        "id": "wasm",
+        "implementation": "Lita bounded MessagePack subset in WebAssembly",
+        "encodeScope": "prepared numeric Map -> JS tape/source construction -> WASM build -> owned wire copy",
+        "decodeScope": "wire copy -> WASM parse -> JS Map/string/bin materialization; binary leaves owned",
+        "subset": [
+          "u32",
+          "utf8-string",
+          "bin",
+          "array",
+          "positive-u32-map-key"
+        ],
+        "notSupported": [
+          "DSL parsing",
+          "all MessagePack types",
+          "generated model adapter"
+        ]
+      }
+    ]
+  },
+  "browser": {
+    "checks": {
+      "passed": true,
+      "semanticChecks": 1024,
+      "numericTrees": 640,
+      "retainedOutputs": 256,
+      "ownershipChecks": 4,
+      "identicalWires": 128,
+      "tapeChecks": 384
+    },
+    "module": {
+      "rawBytes": 2859,
+      "sha256": "87b8ca015c708b3aa22575ba83bdb8a9439243cc11dce7f94a97aaef95c77229",
+      "imports": [],
+      "exports": [
+        {
+          "name": "ABI_VERSION",
+          "kind": "global"
+        },
+        {
+          "name": "ARENA_BASE",
+          "kind": "global"
+        },
+        {
+          "name": "TOKEN_BYTES",
+          "kind": "global"
+        },
+        {
+          "name": "MAX_DEPTH",
+          "kind": "global"
+        },
+        {
+          "name": "last_error_offset",
+          "kind": "function"
+        },
+        {
+          "name": "parse",
+          "kind": "function"
+        },
+        {
+          "name": "encode",
+          "kind": "function"
+        },
+        {
+          "name": "parse_batch",
+          "kind": "function"
+        },
+        {
+          "name": "encode_batch",
+          "kind": "function"
+        },
+        {
+          "name": "memory",
+          "kind": "memory"
+        }
+      ],
+      "memoryInitialBytes": 8388608,
+      "memoryInitialPages": 128,
+      "pageBytes": 65536,
+      "memoryAfterBytes": 8388608,
+      "memoryAfterPages": 128
+    },
+    "codecs": [
+      {
+        "id": "msgpackr",
+        "implementation": "msgpackr",
+        "nativeAcceleration": false,
+        "options": {
+          "useRecords": false,
+          "mapsAsObjects": false,
+          "sequential": false,
+          "structuredClone": false,
+          "bundleStrings": false,
+          "useFloat32": 0,
+          "variableMapSize": true,
+          "moreTypes": false,
+          "useBigIntExtension": false,
+          "largeBigIntToFloat": false,
+          "largeBigIntToString": false,
+          "int64AsType": "bigint",
+          "copyBuffers": true
+        },
+        "encodeScope": "prepared numeric Map -> msgpackr.pack -> owned Uint8Array copy",
+        "decodeScope": "owned numeric Map; copyBuffers:true copies binary leaves"
+      },
+      {
+        "id": "wasm",
+        "implementation": "Lita bounded MessagePack subset in WebAssembly",
+        "encodeScope": "prepared numeric Map -> JS tape/source construction -> WASM build -> owned wire copy",
+        "decodeScope": "wire copy -> WASM parse -> JS Map/string/bin materialization; binary leaves owned",
+        "subset": [
+          "u32",
+          "utf8-string",
+          "bin",
+          "array",
+          "positive-u32-map-key"
+        ],
+        "notSupported": [
+          "DSL parsing",
+          "all MessagePack types",
+          "generated model adapter"
+        ]
+      }
+    ]
+  },
+  "crossRuntime": {
+    "passed": true,
+    "checks": 16,
+    "scope": "First variant of both fixtures, both producers and both consumers, both directions; numeric Map and named AST verified",
+    "nodeToBrowser": [
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "msgpackr",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "wasm",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "msgpackr",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "wasm",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "msgpackr",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "wasm",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "msgpackr",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "wasm",
+        "bytes": 191,
+        "passed": true
+      }
+    ],
+    "browserToNode": [
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "msgpackr",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "wasm",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "msgpackr",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "small_order",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "wasm",
+        "bytes": 90,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "msgpackr",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "msgpackr",
+        "consumer": "wasm",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "msgpackr",
+        "bytes": 191,
+        "passed": true
+      },
+      {
+        "fixture": "full_screen",
+        "variant": 0,
+        "producer": "wasm",
+        "consumer": "wasm",
+        "bytes": 191,
+        "passed": true
+      }
+    ]
+  },
+  "passed": true
+}

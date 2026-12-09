@@ -1,0 +1,343 @@
+{
+  "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76",
+  "gzipLevel": 6,
+  "brotliQuality": 5,
+  "results": [
+    {
+      "fixture": "query",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 567.6875,
+        "min": 566,
+        "max": 568
+      },
+      "gzipBytes": {
+        "mean": 299.109375,
+        "min": 295,
+        "max": 301
+      },
+      "brotliBytes": {
+        "mean": 273.3125,
+        "min": 271,
+        "max": 275
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 510.6875,
+        "min": 509,
+        "max": 511
+      },
+      "gzipBytes": {
+        "mean": 279.828125,
+        "min": 275,
+        "max": 281
+      },
+      "brotliBytes": {
+        "mean": 251.4375,
+        "min": 249,
+        "max": 252
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 75.84375,
+        "min": 75,
+        "max": 76
+      },
+      "gzipBytes": {
+        "mean": 85.84375,
+        "min": 85,
+        "max": 86
+      },
+      "brotliBytes": {
+        "mean": 64.625,
+        "min": 64,
+        "max": 65
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 23.84375,
+        "min": 23,
+        "max": 24
+      },
+      "gzipBytes": {
+        "mean": 43.84375,
+        "min": 43,
+        "max": 44
+      },
+      "brotliBytes": {
+        "mean": 27.84375,
+        "min": 27,
+        "max": 28
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 693.625,
+        "min": 622,
+        "max": 723
+      },
+      "gzipBytes": {
+        "mean": 320.53125,
+        "min": 275,
+        "max": 343
+      },
+      "brotliBytes": {
+        "mean": 290.140625,
+        "min": 251,
+        "max": 313
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 273.40625,
+        "min": 225,
+        "max": 300
+      },
+      "gzipBytes": {
+        "mean": 212.3125,
+        "min": 173,
+        "max": 236
+      },
+      "brotliBytes": {
+        "mean": 193.390625,
+        "min": 159,
+        "max": 212
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 680.40625,
+        "min": 612,
+        "max": 731
+      },
+      "gzipBytes": {
+        "mean": 318.953125,
+        "min": 302,
+        "max": 335
+      },
+      "brotliBytes": {
+        "mean": 285.234375,
+        "min": 265,
+        "max": 303
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 281.5625,
+        "min": 225,
+        "max": 322
+      },
+      "gzipBytes": {
+        "mean": 218.5625,
+        "min": 199,
+        "max": 236
+      },
+      "brotliBytes": {
+        "mean": 196.109375,
+        "min": 177,
+        "max": 212
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 327.984375,
+        "min": 250,
+        "max": 359
+      },
+      "gzipBytes": {
+        "mean": 268.890625,
+        "min": 212,
+        "max": 307
+      },
+      "brotliBytes": {
+        "mean": 233.484375,
+        "min": 188,
+        "max": 262
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "variants": 64,
+      "rawBytes": {
+        "mean": 163.734375,
+        "min": 112,
+        "max": 193
+      },
+      "gzipBytes": {
+        "mean": 182.34375,
+        "min": 131,
+        "max": 216
+      },
+      "brotliBytes": {
+        "mean": 160.25,
+        "min": 116,
+        "max": 186
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 1527.625,
+        "min": 1462,
+        "max": 1555
+      },
+      "gzipBytes": {
+        "mean": 407.25,
+        "min": 369,
+        "max": 427
+      },
+      "brotliBytes": {
+        "mean": 366.25,
+        "min": 328,
+        "max": 385
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 587.875,
+        "min": 546,
+        "max": 613
+      },
+      "gzipBytes": {
+        "mean": 303.75,
+        "min": 271,
+        "max": 324
+      },
+      "brotliBytes": {
+        "mean": 268.375,
+        "min": 238,
+        "max": 286
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 12359,
+        "min": 12292,
+        "max": 12387
+      },
+      "gzipBytes": {
+        "mean": 986.75,
+        "min": 933,
+        "max": 1010
+      },
+      "brotliBytes": {
+        "mean": 746.625,
+        "min": 711,
+        "max": 765
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 4761,
+        "min": 4717,
+        "max": 4787
+      },
+      "gzipBytes": {
+        "mean": 879,
+        "min": 844,
+        "max": 899
+      },
+      "brotliBytes": {
+        "mean": 665.375,
+        "min": 631,
+        "max": 688
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 14558.25,
+        "min": 14499,
+        "max": 14583
+      },
+      "gzipBytes": {
+        "mean": 1145.25,
+        "min": 1094,
+        "max": 1165
+      },
+      "brotliBytes": {
+        "mean": 796.125,
+        "min": 767,
+        "max": 819
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "variants": 8,
+      "rawBytes": {
+        "mean": 13858.25,
+        "min": 13823,
+        "max": 13881
+      },
+      "gzipBytes": {
+        "mean": 1054.5,
+        "min": 1017,
+        "max": 1079
+      },
+      "brotliBytes": {
+        "mean": 717.25,
+        "min": 696,
+        "max": 739
+      },
+      "scope": "Whole message payload compressed independently; no framing, cross-message dictionary or compression CPU timing"
+    }
+  ]
+}

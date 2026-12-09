@@ -1,0 +1,122 @@
+# Lita — data selection with results delivered as they become ready
+
+**Status:** protocol-core SDK `0.1.0` is implemented for Go, JavaScript/TypeScript, and Python; binary wire `0.5` with a numeric AST and explicitly selected source profile `0.4`. Model and textual query notation is `0.4`. **Updated:** 2026-12-09.
+
+`Lita` is a working name that requires confirmation. This is a query library and protocol project: the client describes the required data structure and selection conditions, and the server executes the query and delivers independent ready parts of the response as they become available.
+
+Requirements, an architectural description, and a [binary profile without key names](NUMERIC_WIRE.md) have been prepared. All of its maps have numeric keys; names are not transmitted through a hidden dictionary. A generic decoder parses the structure without a model, and the [selection plan](NUMERIC_PROJECTIONS.md) allows the selected data's names to be restored. [Logical events and lifecycle](WIRE_FORMAT.md) remain the foundation, with the newer binary profile and [transport bindings](TRANSPORTS.md) taking precedence.
+
+[libs/](libs/README.md) contains three compatible SDKs using standard MessagePack: a numeric-key codec, exact types, numeric query construction, event validation, incremental framing, and stream lifecycle with credit/cancel. There is a shared cross-language corpus, individual launcher commands, and a unified run with real Chromium. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). The query executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
+
+Project documentation, comments, examples, and user-facing text are in English. Intentional Unicode test values use escapes to preserve their original values and encoded bytes.
+
+```bash
+cd lita/libs
+python3 bootstrap.py
+./run-tests
+```
+
+The [named JSON profile](JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
+
+A new [numeric MessagePack versus JSON benchmark](NUMERIC_BENCHMARKS.md) was run in Node.js and Chromium: for structured data, raw payload is 50–61.5% smaller, while full encoding of large orders with the current Map adapter costs more than JSON. The tables separately show prepared representations, the full path with name restoration, JSON UTF-8, and JSON text; the measurement excludes query execution and networking.
+
+A separate [comparison of JSON text and a fully binary query](QUERY_BENCHMARKS.md) removes DSL text from binary: methods, arguments, and nested selections use numeric IDs. The average order-and-chat query occupies 192.69 bytes with a full 32-byte contract fingerprint; the previous JSON with DSL occupies 567.69 bytes. A matched pair of named JSON AST and binary AST occupies 850.69 and 192.69 bytes. [Experimental AST profile 0.5](BINARY_QUERY.md) is separate from source profile 0.4; its adapter and measurements are already implemented, while the executor and DSL parser are not.
+
+A [WASM parser/builder was implemented and measured](WASM_BENCHMARKS.md) for the same numeric MessagePack. The [core](wasm/README.md) occupies 2867 bytes, has no imports, and runs in Node and Chromium. The initial JS wrapper adds 12 284 bytes of source; fixed linear memory is 8 MiB. In the first run, the full path through JS Map was slower than msgpackr: for order and chat in Chromium, encode took 14.44 versus 2.69 µs, and decode to Map took 4.02 versus 1.62 µs. Parsing data already placed in memory is a separate diagnostic path: 0.69 µs per query in a batch of 64.
+
+A [JS/WASM optimization was then implemented and measured](WASM_FAST_BENCHMARKS.md): writing tape/UTF-8 directly to module memory and creating the final named AST without an intermediate Map. With an unchanged core, a large query in Chromium encodes in 6.05 µs versus 14.54 µs for the old wrapper in the same run; named decode takes 3.24 versus 5.87 µs. A control Node run also showed an approximately 2.4-fold encode speedup. msgpackr still encodes these queries faster; final named decode in Node has a lower median with the new version, while Chromium results are close. Compilation and instantiation are excluded from all measurements. The [new API](wasm/FAST_README.md) explicitly separates stable owned results and temporary borrowed views; the adapter generator and executor are not yet implemented.
+
+## Original task
+
+The user specified three required properties:
+
+1. **Request a data structure.** Select entities, fields, and nested relationships in one query.
+2. **Specify a server-side filter with extensible syntax.** The condition is sent with the selection and executed on the server. Filter notation must allow different variants.
+3. **Receive the response in parts.** If ten independent entities are requested, ready results must arrive before the slowest one finishes.
+
+The discussion added these directions: **binary representation without key names, a `Stream<T>` type, and schemaless decoding on the server and in the browser**. The API schema, field checks, and filter typing remain. String values are allowed; the source query form contains names within DSL text, while the experimental numeric AST removes that text as well.
+
+Standard MessagePack and three languages were selected for the SDK: Go, JavaScript/TypeScript, and Python. The executor, filter dialects, and adapter generator remain the next engineering stages. The protocol remains transport-independent.
+
+## Intended experience for a library user
+
+In one query, the client requests a profile, sale offers, and statistics. It specifies a price and currency condition for the offers and selects only the necessary fields. The server validates the query, starts independent computations, and immediately sends ready results.
+
+For example, the profile is ready in 30 ms, offers in 120 ms, and statistics in 4 seconds. The client receives the profile and offers before the statistics. These numbers illustrate a scenario; they are not measurements or a promised SLA.
+
+A statistics error does not destroy the profile already received. The client can see which parts are ready, which failed, and whether the whole query has finished.
+
+## Three separate contracts
+
+| Layer | Responsibility |
+| --- | --- |
+| Selection | Result structure, arguments, types, field and relationship names |
+| Filters | Expression syntax, parameters, type checking, evaluation rules, and permitted optimizations |
+| Delivery | Part identification, data and error events, ordering, and completion |
+
+Adding a new filter language must not require changing the response event format. Replacing the transport must not change selection semantics.
+
+## Proposed initial implementation scope
+
+A root selection has a unique alias and resolves independently of sibling selections. Ordinary data is returned as soon as it is ready; a value of type **`Stream<T>`** is represented by a reference to a separate stream that continues to produce items.
+
+A stream can be a root value, an object field, or a field of an item in another stream. `result` resolves the root value; the global `complete` also waits for every declared stream to end. Detailed rules and the distinction from the initial atomic MVP are described in [BINARY_STREAMS.md](BINARY_STREAMS.md).
+
+The SDK uses MessagePack in ordinary map mode: `msgpackr` in JS, `vmihailenco/msgpack/v5` in Go, and `msgpack` in Python. CBOR remains a documented project option; SDK 0.1 does not implement it. Measurements did not show a universal speedup over JSON. Detailed timings, sizes, settings, and limits of the earlier comparison are in [BENCHMARKS.md](BENCHMARKS.md).
+
+For filters, a registry of server-side adapters is proposed: the query specifies the dialect, version, expression, and parameters. No particular textual language has been chosen yet. One server may support several dialects.
+
+## Custom model and notation
+
+GraphQL is not a syntax reference for Lita. Models use explicit fields with increasing numbers, and nested selections use `{ ... }` blocks. Binary carries a numeric selection tree; textual notation, model values, and transport have separate versions. The rules are described in [NOTATION.md](NOTATION.md) and [BINARY_QUERY.md](BINARY_QUERY.md).
+
+## Documents
+
+| File | Contents |
+| --- | --- |
+| [libs/README.md](libs/README.md) | Completed Go / JS / Python SDKs, installation, and shared test launcher |
+| [libs/SDK_CONTRACT.md](libs/SDK_CONTRACT.md) | Implemented SDK 0.1 wire contract: AST 0.5, source 0.4, types, framing, lifecycle |
+| [libs/TEST_RESULTS.md](libs/TEST_RESULTS.md) | Final run, cross-language matrix, and verified packages |
+| [WASM_FAST_BENCHMARKS.md](WASM_FAST_BENCHMARKS.md) | Measured direct writer and materializer, old/new WASM and msgpackr, initialization outside the timer |
+| [wasm/FAST_README.md](wasm/FAST_README.md) | New API, direct memory access, owned/borrowed results, and limits |
+| [benchmarks/WASM_FAST_README.md](benchmarks/WASM_FAST_README.md) | Reproducing the new comparison and control run |
+| [WASM_BENCHMARKS.md](WASM_BENCHMARKS.md) | Completed WASM and msgpackr comparison with identical data and buffer ownership |
+| [wasm/README.md](wasm/README.md) | Small WASM core, JS API, tape, batch, types, and limits |
+| [benchmarks/WASM_README.md](benchmarks/WASM_README.md) | Reproducing WASM measurements in Node and Chromium |
+| [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md) | JSON text versus a fully numeric binary AST: sizes and CPU in Node.js and Chromium |
+| [BINARY_QUERY.md](BINARY_QUERY.md) | Experimental AST profile 0.5, contract, exact JSON/hex examples, and support limits |
+| [benchmarks/QUERY_README.md](benchmarks/QUERY_README.md) | Repeating the fully binary query benchmark |
+| [NUMERIC_BENCHMARKS.md](NUMERIC_BENCHMARKS.md) | Completed numeric MessagePack and JSON comparison, sizes and CPU |
+| [benchmarks/NUMERIC_README.md](benchmarks/NUMERIC_README.md) | Commands to repeat the new benchmark and measurement limits |
+| [NUMERIC_WIRE.md](NUMERIC_WIRE.md) | Current binary wire 0.4: numeric keys and enums, exact hex examples |
+| [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md) | Model field IDs, output slots, aliases, and nested results |
+| [NOTATION.md](NOTATION.md) | Notation 0.4 for models and queries with selection blocks |
+| [SERVER_ADAPTER.md](SERVER_ADAPTER.md) | Generated application adapter and execution plan |
+| [TRANSPORTS.md](TRANSPORTS.md) | HTTP/RPC, pipe, WebSocket, and representation selection |
+| [JSON_STREAM.md](JSON_STREAM.md) | Named JSON stream, exact types, and tags |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Requirements with identifiers, first-stage scope, and acceptance criteria |
+| [BINARY_STREAMS.md](BINARY_STREAMS.md) | Binary representation, schemaless codec candidates, server/browser, and `Stream<T>` |
+| [WIRE_FORMAT.md](WIRE_FORMAT.md) | Draft-0.3: prefix, frames, types, operation codes, states, and completion |
+| [BENCHMARKS.md](BENCHMARKS.md) | Completed JSON/MessagePack/CBOR comparison in Node.js and Chromium |
+| [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
+| [DESIGN.md](DESIGN.md) | Selection, filter execution, scheduler, response events, and errors |
+| [DECISIONS.md](DECISIONS.md) | Proposals, open questions, and next-step order |
+| [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
+| [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
+| [examples/response.ndjson](examples/response.ndjson) | Sequential delivery of three successful results |
+| [examples/partial-error.ndjson](examples/partial-error.ndjson) | Two successful results and a slow-branch error |
+
+## Next work
+
+The next stage is to connect the completed protocol core to a small executor with controlled resolvers, model binding, and a server adapter generator. `StreamRef`, event validation, cancellation, credit, framing, and cross-language conformance are already implemented in the SDK. The first filter dialect and server executor language have not yet been fixed.
+
+The main criterion is: **the client receives nine ready results while the tenth resolver is still held by a barrier**. The check must not depend on random network delays or an exact number of milliseconds.
+
+Early delivery of nine frames over HTTP was verified previously. A separate SDK corpus now also checks an early second-branch result, nested streams, independent termination, cancellation, and incomplete EOF. These protocol checks do not run ten real resolvers and do not fully satisfy the executor criterion.
+
+## Primary sources
+
+Checked on 2026-12-04. They support information about existing technologies; these sources do not describe Lita's design decisions.
+
+1. [CEL Overview](https://cel.dev/overview/cel-overview) — a candidate for a separate expression language: the server defines the environment, and an expression is parsed, checked, and evaluated.
+2. [CEL specification](https://github.com/cel-expr/cel-spec) — the language and expression representation specification.

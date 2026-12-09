@@ -1,0 +1,5 @@
+{
+  "rounds": 7,
+  "targetMs": 60,
+  "warmupMs": 80
+}

@@ -1,0 +1,121 @@
+# Lita MessagePack SDK 0.1: shared Go / JavaScript / Python contract
+
+This document defines the scope implemented by the libraries. All three implementations use standard MessagePack without WASM, records, or name dictionaries. The modules provide a codec, event validation, framing, numeric query construction, and operation lifecycle validation. Network I/O is left to the application: the same bytes work with WebSocket, an HTTP body, or a pipe. A query executor, DSL parser, model generator, and database adapters are outside this package.
+
+## Profiles
+
+- Profile `0.5` is explicitly selected by default: the numeric AST from `BINARY_QUERY.md`, format=1. Its envelope and responses use the numeric fields from `NUMERIC_WIRE.md`.
+- Profile `0.4` is available only through explicit configuration: `select={1:"lita/0.4",2:source}`. Select structures are not inferred.
+- Profile 0.5 introduces transport negotiation for the AST experiment: prefix hex `4c49544100050100`, WebSocket subprotocol `lita.v0.5.msgpack`, HTTP media type `application/vnd.lita.stream;version=0.5;codec=msgpack`.
+- For 0.4: prefix `4c49544100040100`, subprotocol `lita.v0.4.msgpack`, media type with `version=0.4`.
+- Other versions, codec IDs, and flags are rejected. A regular WebSocket payload is exactly one encoded event, without a LITA prefix or length.
+
+## Values and codec
+
+Generic-value `encode/decode` are separate from `encode_event/decode_event`: a generic map may have any positive u32 key, while an event also validates the operation contract.
+
+- Numeric map: integer keys `1..4294967295`, including nested maps. Bool/float/string/zero keys are invalid. Duplicate keys are detected before an entry is lost, including different integer encodings of the same key.
+- Generic integer: exact range `[-9223372036854775808,18446744073709551615]`. JS decodes safe integers to Number and the rest to bigint. An unsafe Number cannot be treated as an integer. For an explicit float, including a mathematically integral one, JS provides `Float64`.
+- Float: finite float64 only. Float32/NaN/infinities are forbidden; the sign of -0 and float64 semantics are preserved. Python native float and Go float64 are suitable; JS uses an explicit float64 wrapper on encode/decode to preserve integer-valued floats.
+- String: strict UTF-8; unpaired surrogates are forbidden on encode. BOM is preserved; there is no normalization.
+- Null, bool, bytes, and finite arrays. Unsupported objects, cycles, and undefined are forbidden.
+- Encoding sorts maps by numeric key and selects the shortest integer representation. This provides reproducible SDK vectors, not a new canonicalization/signature standard. The decoder accepts any order and valid non-shortest integer encodings.
+- Results are owned: encoded output and decoded bin leaves do not change after input mutation or another call. SDK 0.1 has no borrowed API.
+
+Extensions from `WIRE_FORMAT.md`, with unchanged bodies:
+
+| Type | Ext | Body |
+| --- | ---: | --- |
+| StreamRef | 1 | streamId:u32be, mode:u8, order:u8; exactly 6 bytes |
+| BigInt | 2 | sign 0/1 + minimal unsigned big-endian magnitude |
+| Decimal | 3 | exponent:i32be + BigInt body |
+| I64 | 4 | 8 bytes signed two's-complement big-endian |
+| U64 | 5 | 8 bytes unsigned big-endian |
+
+StreamRef ID >0, mode/order only 0/1; if the constructor permits omission, defaults are mode=0 (finite), order=0. For an open chat, mode=1 is set explicitly. BigInt zero = sign 0 without magnitude; leading zero, negative zero, and sign >1 are forbidden; magnitude <=4096 bytes. Decimal exponent is signed i32, its coefficient uses the same BigInt representation, and scale is preserved. BigInt/I64/U64 types retain their wrappers even for small values. A generic native64 bigint and an explicit BigInt extension are different API values. Unknown extensions, including timestamp/records, are forbidden.
+
+By default, one payload is <=1048576 bytes; depth <=64 (root depth0, each value/key inside a child container at depth+1); <=100000 nodes, including containers, scalars, and map keys. Headers/lengths/budgets are checked before allocation based on declared sizes. Exactly one value; trailing bytes are forbidden. Errors must be ordinary exceptions/errors, without panic/trap or an unhandled process crash.
+
+## Events
+
+Envelope keys and allowed fields are exactly those in `NUMERIC_WIRE.md` §§4–6. Every envelope is a numeric map. Required fields are 1:op, 2:requestId, 3:seq. Validation rejects unknown keys except the allowed 255:meta. Meta is itself a numeric map. Nested control maps also have exact key sets.
+
+`requestId`: regex `^[A-Za-z0-9._:-]{1,64}$`. Seq/itemSeq/position/summary counts are generic nonnegative safe integers, not tagged/float, maximum 9007199254740991. Branch/stream IDs are positive u32. Query/start/reject have seq0. Other events may structurally have seq>=0; Operation checks the exact sequence.
+
+Directions: client = query1,credit32,cancel33; server = start16,result17,error18,stream_item19,stream_end20,complete21,reject22. The codec may optionally check direction; Operation always checks it.
+
+- query0.5 select exact keys1,2,3: format1; fingerprint bin32; nonempty array branches. Branch exact keys1,2,3,4: positive apiId/methodId, numeric args map, nonempty ordered selection. A selection item is a positive fieldId or map exact{1:fieldId,2:nonempty child selection}. Argument values may be generic Value, but without StreamRef; the application/future binding checks arguments/fields against the model. Repeated fieldId values in an ordered selection are allowed: output slots differ.
+- query0.4 select exact keys1,2: notation `lita/0.4`, source nonempty string. Options absent/empty/{1:flow}; flow0 transport(default),1 credit.
+- start branches exactly [1,2,...,N], N>0; flow0/1.
+- error map exact mandatory1:nonempty string code,2:string message; optional3:bool retryable.
+- stream_end status0 success forbids error; status1 error requires error.code !=CANCELLED; status2 cancelled requires error.code=CANCELLED.
+- complete status0..3,reason0..2; summary exact{1:roots,2:streams}, each exactkeys1..4. Each total equals succeeded+failed+cancelled. reason2 requires status2; status2 requires reason2. Otherwise derive status: if F+C=0 ->0; else if S>0 ->3; else ->1, where S/F/C sum root+stream outcomes.
+- credit items1..65535. cancel target0 request forbids streamId; target1 stream requires streamId.
+- StreamRef is permitted only under data of result/stream_item, recursively. Other event fields, including meta and query arguments, cannot declare references.
+
+The generic codec does not check the fingerprint against a published descriptor. Operation may receive `expectedContract` (32bytes), which it checks on query0.5. Without that setting, only the bin32 structure is checked; the application is responsible for selecting the correct contract before execution.
+
+## Framing
+
+Byte stream: prefix8, followed by repeated u32be payloadLength + encoded event. Length1..1048576. Incremental FrameDecoder.feed(chunk) returns all complete events immediately; it accepts arbitrary fragmentation, including one byte at a time and multiple frames per call. The incomplete-frame buffer is bounded by the maximum length. Payload memory is not allocated before the length is checked.
+
+FrameDecoder.finish() requires a complete prefix and no partial header/body. A prefix without events is valid at the framing level. Operation EOF semantics are checked separately. After finish or an error, the decoder is closed and further feed calls are rejected. Events from different operations are not mixed automatically; the application routes WebSocket events by requestId.
+
+## Operation: lifecycle without networking
+
+One Operation/OperationTracker object tracks one operation and receives accept/apply(direction,event). It stores separate expected seq values for client/server, both starting at0. States are `new`, `pending` (query received), `active` (start), `complete`, `rejected`. An error makes the tracker unusable; subsequent accept/finish calls return an error. The caller invokes the tracker sequentially; concurrent access is not guaranteed.
+
+1. The first event is client query seq0. It records requestId, flow, the number of AST branches for profile0.5, and optional expectedContract.
+2. The first server event is start or reject seq0. Start matches the requested flow; branches match the number of AST branches (0.4: a syntactic list1..N, with no DSL parsing). Reject is terminal; start/complete after it are forbidden.
+3. Each root receives exactly one result/error; order between roots is unrestricted. Outcomes are counted according to WIRE_FORMAT: result is success, error CANCELLED is cancelled, all others are failed.
+4. StreamRef values are registered only in result/stream_item data. An ID is unique for the entire operation and belongs to a root or parent stream. At most 4096 streams may be active simultaneously. The SDK additionally limits the retained history to 100000 unique streams per operation.
+5. stream_item requires a known active stream and the exact itemSeq starting at0; each accepted event increments it by1. In credit flow, it consumes one permit; a new stream has credit0. Credit requires an active known stream, outstanding+items<=65535. Transport flow forbids credit.
+6. stream_end terminates only that stream. Descendants already declared remain active. Complete requires outcomes for all roots and termination of all streams; summary must exactly match the observed outcomes.
+7. Cancel REQUEST is allowed after query, including before start. Cancel STREAM requires a known ID, including an already closed parent. The command does not close streams or forbid items already in flight. Another cancel with a new client seq is allowed. The application receives the command and cancels computation/active descendants; the library does not close the connection or invent terminal events.
+8. For server-side cancellation handling, the library provides activeDescendants(streamId), returning the active IDs in the subtree (including the ID itself if active). The list is sorted by ID. Interrupting tasks/contexts remains the application's responsibility. Cancel request likewise requires application abort.
+9. Complete reason2 (cancelled) requires a previously observed request cancel; sending cancel does not require that particular outcome: complete success/finished is allowed in a race. reason1 deadline is allowed without a separate command because the server sets the deadline. The executor is responsible for checking full enforcement of deadline policy.
+10. After complete/reject, events for that operation are forbidden. finish() succeeds only after complete/reject; otherwise it is incomplete. No terminal operation event closes the WebSocket by itself.
+
+## Helper API
+
+Each language documents idiomatic names. Minimum set: generic encode/decode; validate/encode/decode event; FrameEncoder/FrameDecoder or encodeFrames+incremental decoder; OperationTracker; extension types; helpers field(id,children?), branch(api,method,args,selection), query(requestId,contractHash,branches,flow?). Helpers construct numeric maps and apply the same validation.
+
+## Shared test format (JSON, tests only)
+
+Each value is a tagged array:
+
+```text
+["null"]
+["bool",true]
+["int","18446744073709551615"]
+["float64","8000000000000000"]     // exactly 8 big-endian bytes, hex
+["str","\u041f\u0440\u0438\u0432\u0435\u0442"]
+["bin","00ff"]
+["array",[Value,...]]
+["map",[[1,Value],[100,Value],...]]  // order is normalized for comparison
+["stream",1,1,0]
+["bigint","1208925819614629174706176"]
+["decimal",-2,"12345"]
+["i64","-9223372036854775808"]
+["u64","18446744073709551615"]
+```
+
+Decimal integer strings are canonical (`0` or `-?[1-9][0-9]*`); hex has no prefix and uses lowercase. Tagged JSON is never used as the application protocol. Diagnostic decode normalizes maps by key; all other tags/types/float bits are preserved.
+
+## Interop CLI — shared launcher contract
+
+Each implementation provides a CLI that reads NDJSON from stdin and writes exactly one JSON line to stdout per command. Logs go only to stderr. An error in one command does not stop subsequent commands from being processed. On success: `ok:true`; on error: `ok:false,error:"nonempty string"`. Error text need not match across languages.
+
+```json
+{"op":"encode","value":["int","42"]}
+{"op":"decode","hex":"2a"}
+{"op":"encode_event","profile":"0.5","direction":"client","value":["map",[]]}
+{"op":"decode_event","profile":"0.5","direction":"server","hex":"..."}
+{"op":"frame_encode","profile":"0.5","events":[["map",[]]]}
+{"op":"frames","profile":"0.5","chunks":["4c49","..."],"finish":true}
+{"op":"session","profile":"0.5","steps":[{"direction":"client","event":["map",[]]}],"finish":false}
+```
+
+The empty maps above illustrate only the command structure, not a valid event. Encode/encode_event/frame_encode return `{ok:true,hex}`. Decode/decode_event return `{ok:true,value}`. Frames returns `{ok:true,events:[Value,...]}`. Session returns `{ok:true,state}`. Session optionally accepts `expected_contract` (hex32bytes) and `descendants_of` (streamId): the response additionally includes `active_descendants:[id,...]`. An absent profile means0.5; an absent finish meanstrue. Direction is optional in the event codec and required in session steps. Generic encode/decode do not depend on profile.
+
+The shared launcher checks all producer/consumer pairs, exact test bytes and typed-value semantics, malformed messages, fragmentation, lifecycle, and cancellation. Each language also has its own test launcher; the unified run must not silently skip an unavailable language.

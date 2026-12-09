@@ -1,0 +1,62 @@
+# Exchange examples — draft-0.1
+
+These illustrate the proposed protocol. The server, filter parser, and client described by this historical draft are not implemented. All records and values are fictional.
+
+## Request
+
+[request.json](request.json) contains three root selections:
+
+| Alias | Requested data | Distinction |
+| --- | --- | --- |
+| `offers` | Two active offers in TON priced from 100, ordered by ascending price and ID | The filter runs on the server; `status` is excluded from the response |
+| `profile` | User ID, name, and nested reputation score | Demonstrates a nested structure within one branch |
+| `statistics` | Active-offer count and volume over a day | A deliberately slow independent branch |
+
+`example-infix/0` is an illustrative language name used to demonstrate the envelope, not an actual dependency. The expression receives `row` and decoded `params`; parameters are declared as `Int` and `String`. The `Int` values in this example are small and transferred exactly.
+
+The predicate checks price, currency, and status. Given the following server-side rows, the complete filter followed by `first: 2` must return `offer-2` and `offer-4`:
+
+| ID | username | price | currency | status |
+| --- | --- | --- | --- | --- |
+| `offer-0` | `demo_zero` | 50 | TON | active |
+| `offer-1` | `demo_one` | 110 | USDT | active |
+| `offer-2` | `demo_two` | 150 | TON | active |
+| `offer-3` | `demo_three` | 200 | TON | sold |
+| `offer-4` | `demo_four` | 320 | TON | active |
+| `offer-5` | `demo_five` | 500 | TON | active |
+
+Applying `first: 2` before filtering would produce an incorrect result: the first two source records do not match. The server uses `status` internally, but the field is absent from `result` data.
+
+## Successful stream
+
+[response.ndjson](response.ndjson) shows one valid ordering:
+
+1. `start` announces all three branches.
+2. `profile` arrives even though `offers` appeared first in the request.
+3. The filtered `offers` arrives.
+4. `statistics` arrives later.
+5. `complete` confirms three successes and no errors.
+
+The file does not encode pauses between lines. It is an example of stream contents, not a timing measurement. Proving early delivery requires the barrier-based test below.
+
+## Failure of one branch
+
+[partial-error.ndjson](partial-error.ndjson) is an alternative response to the same demonstration request. Profile and offers succeed, statistics reaches its execution deadline, and the overall `complete.status` is `partial`.
+
+This is a separate scenario, not a continuation of the first file. For an actual repeated execution, the client uses a new `requestId`.
+
+The error retains `branchId: statistics`; data already received from neighboring branches remains valid. If the connection broke before `complete`, request status would be `incomplete` even though some results had arrived.
+
+## Ten-entity scenario
+
+The JSON uses three branches for readability. The required check of the original idea uses ten:
+
+1. Create ten independent root selections with separate controlled barriers and a sufficient concurrency limit.
+2. Confirm that all resolvers have started.
+3. Release nine barriers, leaving the tenth closed.
+4. Receive nine terminal results through an actual client stream. At that point, the tenth barrier is still closed and `complete` has not arrived.
+5. Release the final barrier and receive the tenth result, followed by exactly one `complete`.
+
+The check must observe client-side events, not merely server-side enqueueing. A global timeout may guard against a hung test, but success is determined by event order rather than speed comparisons or `sleep`.
+
+Future delivery of ten rows within one collection needs a separate check: this example establishes independence of root selections.

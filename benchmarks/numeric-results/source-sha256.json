@@ -1,0 +1,12 @@
+{
+  "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76",
+  "sha256": {
+    "numeric-core.mjs": "ea5e477045166647160363cab59ae5234bcc661d85a7d359287ec29b73a92cf0",
+    "numeric-browser.mjs": "39e6fe7297c3940ca429e72158a618f7cc065a7e780c2c79ad59b60d13caeb1b",
+    "numeric-browser.html": "87fa73916a0c740d6148e8a27fb6db70449f3ddf49c5c2e6b304a9e72197725c",
+    "numeric-build.mjs": "6f46cda25ca180e7365bfa2b96b46a19d51fea1dabcd5c52e6916a7dd4e27cc4",
+    "numeric-run.mjs": "13ab54b88f5da534b4694645e248ee883791887846af7760fa2024707a7d48cc",
+    "package.json": "4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113",
+    "package-lock.json": "a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c"
+  }
+}

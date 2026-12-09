@@ -1,0 +1,77 @@
+{
+  "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76",
+  "results": [
+    {
+      "fixture": "query",
+      "label": "Query with DSL source",
+      "jsonRawBytesMean": 567.6875,
+      "msgpackRawBytesMean": 510.6875,
+      "rawSavingPercent": 10.040735439832659,
+      "nodeEncodeRatioMpOverJson": 0.3239748299005387,
+      "browserDecodeRatioJsonTextOverMp": 1.1385342968094434
+    },
+    {
+      "fixture": "cancel",
+      "label": "Cancel subscription",
+      "jsonRawBytesMean": 75.84375,
+      "msgpackRawBytesMean": 23.84375,
+      "rawSavingPercent": 68.56201071281419,
+      "nodeEncodeRatioMpOverJson": 0.6805031660968828,
+      "browserDecodeRatioJsonTextOverMp": 1.4800242500193268
+    },
+    {
+      "fixture": "order_small",
+      "label": "Order: 3 line items",
+      "jsonRawBytesMean": 693.625,
+      "msgpackRawBytesMean": 273.40625,
+      "rawSavingPercent": 60.582987925752384,
+      "nodeEncodeRatioMpOverJson": 1.2564704865544765,
+      "browserDecodeRatioJsonTextOverMp": 1.1951512380327087
+    },
+    {
+      "fixture": "chat_open",
+      "label": "Chat: stream opened",
+      "jsonRawBytesMean": 680.40625,
+      "msgpackRawBytesMean": 281.5625,
+      "rawSavingPercent": 58.61847241996969,
+      "nodeEncodeRatioMpOverJson": 1.2731307814775672,
+      "browserDecodeRatioJsonTextOverMp": 1.0779662020647411
+    },
+    {
+      "fixture": "chat_item",
+      "label": "Chat message",
+      "jsonRawBytesMean": 327.984375,
+      "msgpackRawBytesMean": 163.734375,
+      "rawSavingPercent": 50.07860511647849,
+      "nodeEncodeRatioMpOverJson": 0.6379743869965129,
+      "browserDecodeRatioJsonTextOverMp": 1.0316711184989351
+    },
+    {
+      "fixture": "order_items10",
+      "label": "Order: 10 line items",
+      "jsonRawBytesMean": 1527.625,
+      "msgpackRawBytesMean": 587.875,
+      "rawSavingPercent": 61.51706079698879,
+      "nodeEncodeRatioMpOverJson": 1.5955229448654802,
+      "browserDecodeRatioJsonTextOverMp": 1.1626636869797817
+    },
+    {
+      "fixture": "order_items100",
+      "label": "Order: 100 line items",
+      "jsonRawBytesMean": 12359,
+      "msgpackRawBytesMean": 4761,
+      "rawSavingPercent": 61.47746581438628,
+      "nodeEncodeRatioMpOverJson": 1.72772493731161,
+      "browserDecodeRatioJsonTextOverMp": 1.1840077382430365
+    },
+    {
+      "fixture": "unicode_chat",
+      "label": "Long Unicode text",
+      "jsonRawBytesMean": 14558.25,
+      "msgpackRawBytesMean": 13858.25,
+      "rawSavingPercent": 4.808270224786638,
+      "nodeEncodeRatioMpOverJson": 0.22543830091941436,
+      "browserDecodeRatioJsonTextOverMp": 0.655969174281187
+    }
+  ]
+}

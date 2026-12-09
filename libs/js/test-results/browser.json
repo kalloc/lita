@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "assertions": 73,
+  "specialTypes": true,
+  "duplicateKeys": true,
+  "ownedBuffers": true,
+  "framing": true,
+  "lifecycle": true,
+  "runtime": "browser",
+  "browserVersion": "158.0.8127.0",
+  "binarySource": "npm:@sparticuz/chromium",
+  "platform": "linux",
+  "arch": "x64",
+  "recordedAt": "2026-12-09T19:39:43.529Z"
+}

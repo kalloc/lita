@@ -1,0 +1,13 @@
+# Keep source hashes and executable scripts consistent across platforms.
+* text=auto eol=lf
+
+# Preserve binary fixtures, measured snapshots, and package artifacts exactly.
+*.bin binary
+*.wasm binary
+*.zip binary
+*.tgz binary
+*.whl binary
+*.png binary
+
+# Keep recorded CSV data byte-for-byte, including original line endings.
+*.csv -text

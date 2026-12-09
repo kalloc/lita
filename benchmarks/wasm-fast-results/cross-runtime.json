@@ -1,0 +1,298 @@
+{
+  "runId": "93406264-28e5-4f24-a135-cac52c934db1",
+  "passed": true,
+  "checks": 36,
+  "scope": "First variant of both fixtures, all three producers and all three consumers, both directions; numeric Map and named AST verified",
+  "nodeToBrowser": [
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    }
+  ],
+  "browserToNode": [
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "msgpackr",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-old",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "small_order",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-fast",
+      "bytes": 90,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "msgpackr",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-old",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "msgpackr",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-old",
+      "bytes": 191,
+      "passed": true
+    },
+    {
+      "fixture": "full_screen",
+      "variant": 0,
+      "producer": "wasm-fast",
+      "consumer": "wasm-fast",
+      "bytes": 191,
+      "passed": true
+    }
+  ]
+}

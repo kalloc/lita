@@ -1,0 +1,8 @@
+
+> @lita/protocol@0.1.0 test:browser
+> node test/browser-run.mjs
+
+{"passed":true,"assertions":73,"specialTypes":true,"duplicateKeys":true,"ownedBuffers":true,"framing":true,"lifecycle":true,"runtime":"browser","browserVersion":"158.0.8127.0","binarySource":"npm:@sparticuz/chromium","platform":"linux","arch":"x64","recordedAt":"2026-12-09T19:39:43.529Z"}
+
+STDERR:
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.

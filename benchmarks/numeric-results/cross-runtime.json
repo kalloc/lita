@@ -1,0 +1,234 @@
+{
+  "runId": "0fedb5be-bd23-41df-8226-1ae791c66a76",
+  "scope": "First variant of every fixture and codec in both directions; all variants separately round-tripped within both runtimes",
+  "passed": true,
+  "checks": 32,
+  "nodeToBrowser": [
+    {
+      "fixture": "query",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 566,
+      "passed": true
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 509,
+      "passed": true
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 75,
+      "passed": true
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 23,
+      "passed": true
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 713,
+      "passed": true
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 290,
+      "passed": true
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 651,
+      "passed": true
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 268,
+      "passed": true
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 337,
+      "passed": true
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 171,
+      "passed": true
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 1521,
+      "passed": true
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 577,
+      "passed": true
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 12350,
+      "passed": true
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 4747,
+      "passed": true
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 14566,
+      "passed": true
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 13862,
+      "passed": true
+    }
+  ],
+  "browserToNode": [
+    {
+      "fixture": "query",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 566,
+      "passed": true
+    },
+    {
+      "fixture": "query",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 509,
+      "passed": true
+    },
+    {
+      "fixture": "cancel",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 75,
+      "passed": true
+    },
+    {
+      "fixture": "cancel",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 23,
+      "passed": true
+    },
+    {
+      "fixture": "order_small",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 713,
+      "passed": true
+    },
+    {
+      "fixture": "order_small",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 290,
+      "passed": true
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 651,
+      "passed": true
+    },
+    {
+      "fixture": "chat_open",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 268,
+      "passed": true
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 337,
+      "passed": true
+    },
+    {
+      "fixture": "chat_item",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 171,
+      "passed": true
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 1521,
+      "passed": true
+    },
+    {
+      "fixture": "order_items10",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 577,
+      "passed": true
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 12350,
+      "passed": true
+    },
+    {
+      "fixture": "order_items100",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 4747,
+      "passed": true
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "json",
+      "variant": 0,
+      "bytes": 14566,
+      "passed": true
+    },
+    {
+      "fixture": "unicode_chat",
+      "codec": "msgpack",
+      "variant": 0,
+      "bytes": 13862,
+      "passed": true
+    }
+  ]
+}

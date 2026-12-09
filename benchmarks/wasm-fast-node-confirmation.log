@@ -1,0 +1,25 @@
+WASM_FAST_ENVIRONMENT {"runId":"09b36fc5-6e8e-4140-89cc-1e4f0a7c7610","recordedAt":"2026-12-09T17:46:24.418Z","platform":"linux","arch":"x64","node":"v24.22.3","v8":"13.6.233.17-node.63","cpu":"AMD EPYC 9V74 80-Core Processor","logicalCpus":9,"availableParallelism":9,"cpuLimit":null,"memoryLimit":null,"packages":{"msgpackr":"2.1.4","playwright":"1.65.2","esbuild":"0.28.2","@sparticuz/chromium":"158.0.1"}}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"prepare-and-validate"}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"warmup-and-calibration","tasks":11}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":1,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":2,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":3,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":4,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":5,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":6,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":7,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":8,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"small_order","stage":"measure","round":9,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"prepare-and-validate"}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"warmup-and-calibration","tasks":11}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":1,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":2,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":3,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":4,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":5,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":6,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":7,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":8,"rounds":9}
+WASM_FAST_NODE_PROGRESS {"fixture":"full_screen","stage":"measure","round":9,"rounds":9}
+WASM_FAST_NODE_COMPLETE
+WASM_FAST_RESULTS /workspace/scratch/4ec6b18213e0/lita/benchmarks/wasm-fast-node-confirmation
