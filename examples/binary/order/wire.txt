@@ -4,47 +4,266 @@ client.bin and server.bin: separate framed streams (8-byte prefix, then u32be le
 
 websocket/*.bin: one raw MessagePack event per binary message; no prefix or length header.
 
+Annotated hex: rows follow value boundaries; long values continue on the next row. Offsets refer to the original file bytes.
+
+Comments restore names from the descriptor and query selection. Names in comments are not extra wire fields; fieldId and output slot are distinct.
+
 client.bin (111 bytes, SHA-256 f42c865ee76757a178e02cedf59efb94053caafcd4897e87b978cfc3dcb099a0)
-00000000: 4c 49 54 41 00 05 01 00 00 00 00 63 85 01 01 02  |LITA.......c....|
-00000010: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72 03 00 04  |.binary-order...|
-00000020: 83 01 01 02 c4 20 ac e2 d4 cc cc b0 56 4b fd ff  |..... ......VK..|
-00000030: f3 65 15 73 5b a3 92 40 8c c3 11 53 27 be b5 bd  |.e.s[..@...S'...|
-00000040: fd dc 36 15 74 bd 03 91 84 01 01 02 01 03 81 01  |..6.t...........|
-00000050: a9 6f 72 64 65 72 2d 31 30 35 04 94 01 02 82 01  |.order-105......|
-00000060: 64 02 91 02 82 01 66 02 92 01 02 05 81 01 00     |d.....f........|
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 05                                               |.               |  # minor = 5
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 63                                      |...c            |  # frame[0].length = 99 (u32be; client query, seq=0, illustrative t=0 ms)
+0000000c: 85                                               |.               |  # event = map(5) (query)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 01                                               |.               |  # op = 1 (query)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+0000001d: 03                                               |.               |  # key 3 -> seq
+0000001e: 00                                               |.               |  # seq = 0 (client sequence)
+0000001f: 04                                               |.               |  # key 4 -> select
+00000020: 83                                               |.               |  # select = map(3) (numeric AST)
+00000021: 01                                               |.               |  # key 1 -> select.format
+00000022: 01                                               |.               |  # select.format = 1 (AST-v1)
+00000023: 02                                               |.               |  # key 2 -> select.contract
+00000024: c4 20 ac e2 d4 cc cc b0 56 4b fd ff f3 65 15 73  |. ......VK...e.s|  # select.contract = bin(32) 0xace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd (SHA-256 of the descriptor; 32 bytes)
+00000034: 5b a3 92 40 8c c3 11 53 27 be b5 bd fd dc 36 15  |[..@...S'.....6.|  # select.contract: continued encoded bytes 17-32 of 34
+00000044: 74 bd                                            |t.              |  # select.contract: continued encoded bytes 33-34 of 34
+00000046: 03                                               |.               |  # key 3 -> select.branches
+00000047: 91                                               |.               |  # select.branches = array(1)
+00000048: 84                                               |.               |  # select.branches[0] = map(4) (branchId=1; Pizza.order -> Order?)
+00000049: 01                                               |.               |  # key 1 -> select.branches[0].api
+0000004a: 01                                               |.               |  # select.branches[0].api = 1 (Pizza; apiId=1)
+0000004b: 02                                               |.               |  # key 2 -> select.branches[0].method
+0000004c: 01                                               |.               |  # select.branches[0].method = 1 (Pizza.order; methodId=1)
+0000004d: 03                                               |.               |  # key 3 -> select.branches[0].args
+0000004e: 81                                               |.               |  # select.branches[0].args = map(1)
+0000004f: 01                                               |.               |  # key 1 -> select.branches[0].args.id
+00000050: a9 6f 72 64 65 72 2d 31 30 35                    |.order-105      |  # select.branches[0].args.id = "order-105" (argumentId=1; type=string)
+0000005a: 04                                               |.               |  # key 4 -> select.branches[0].selection
+0000005b: 94                                               |.               |  # select.branches[0].selection = array(4) (selection for Order?; output slots start at 1)
+0000005c: 01                                               |.               |  # select.branches[0].selection[0] = 1 (fieldId=1 -> Order.id; output slot=1; type=string)
+0000005d: 02                                               |.               |  # select.branches[0].selection[1] = 2 (fieldId=2 -> Order.status; output slot=2; type=OrderStatus)
+0000005e: 82                                               |.               |  # select.branches[0].selection[2] = map(2) (fieldId=100 -> Order.customer; output slot=3; type=Customer)
+0000005f: 01                                               |.               |  # key 1 -> select.branches[0].selection[2].field
+00000060: 64                                               |d               |  # select.branches[0].selection[2].field = 100 (fieldId=100 -> Order.customer)
+00000061: 02                                               |.               |  # key 2 -> select.branches[0].selection[2].selection
+00000062: 91                                               |.               |  # select.branches[0].selection[2].selection = array(1) (selection for Customer; output slots start at 1)
+00000063: 02                                               |.               |  # select.branches[0].selection[2].selection[0] = 2 (fieldId=2 -> Customer.name; output slot=1; type=string)
+00000064: 82                                               |.               |  # select.branches[0].selection[3] = map(2) (fieldId=102 -> Order.total; output slot=4; type=Money)
+00000065: 01                                               |.               |  # key 1 -> select.branches[0].selection[3].field
+00000066: 66                                               |f               |  # select.branches[0].selection[3].field = 102 (fieldId=102 -> Order.total)
+00000067: 02                                               |.               |  # key 2 -> select.branches[0].selection[3].selection
+00000068: 92                                               |.               |  # select.branches[0].selection[3].selection = array(2) (selection for Money; output slots start at 1)
+00000069: 01                                               |.               |  # select.branches[0].selection[3].selection[0] = 1 (fieldId=1 -> Money.minor; output slot=1; type=i64)
+0000006a: 02                                               |.               |  # select.branches[0].selection[3].selection[1] = 2 (fieldId=2 -> Money.currency; output slot=2; type=string)
+0000006b: 05                                               |.               |  # key 5 -> options
+0000006c: 81                                               |.               |  # options = map(1)
+0000006d: 01                                               |.               |  # key 1 -> options.flow
+0000006e: 00                                               |.               |  # options.flow = 0 (transport)
 
 server.bin (151 bytes, SHA-256 10c9199f501deefbf15ef7f41fc649d65b0926a25deb11ff593ce10685414350)
-00000000: 4c 49 54 41 00 05 01 00 00 00 00 18 85 01 10 02  |LITA............|
-00000010: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72 03 00 06  |.binary-order...|
-00000020: 91 01 07 00 00 00 00 3e 85 01 11 02 ac 62 69 6e  |.......>.....bin|
-00000030: 61 72 79 2d 6f 72 64 65 72 03 01 08 01 09 84 01  |ary-order.......|
-00000040: a9 6f 72 64 65 72 2d 31 30 35 02 02 03 81 01 a4  |.order-105......|
-00000050: 41 6e 6e 61 04 82 01 d7 04 00 00 00 00 00 01 fb  |Anna............|
-00000060: 6c 02 a3 52 55 42 00 00 00 2d 86 01 15 02 ac 62  |l..RUB...-.....b|
-00000070: 69 6e 61 72 79 2d 6f 72 64 65 72 03 02 0e 00 0f  |inary-order.....|
-00000080: 00 10 82 01 84 01 01 02 01 03 00 04 00 02 84 01  |................|
-00000090: 00 02 00 03 00 04 00                             |.......|
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 05                                               |.               |  # minor = 5
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 18                                      |....            |  # frame[0].length = 24 (u32be; server start, seq=0, illustrative t=1 ms)
+0000000c: 85                                               |.               |  # event = map(5) (start)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 10                                               |.               |  # op = 16 (start)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+0000001d: 03                                               |.               |  # key 3 -> seq
+0000001e: 00                                               |.               |  # seq = 0 (server sequence)
+0000001f: 06                                               |.               |  # key 6 -> branches
+00000020: 91                                               |.               |  # branches = array(1)
+00000021: 01                                               |.               |  # branches[0] = 1 (branchId=1 -> Pizza.order)
+00000022: 07                                               |.               |  # key 7 -> flow
+00000023: 00                                               |.               |  # flow = 0 (transport)
+00000024: 00 00 00 3e                                      |...>            |  # frame[1].length = 62 (u32be; server result, seq=1, illustrative t=20 ms)
+00000028: 85                                               |.               |  # event = map(5) (result)
+00000029: 01                                               |.               |  # key 1 -> op
+0000002a: 11                                               |.               |  # op = 17 (result)
+0000002b: 02                                               |.               |  # key 2 -> requestId
+0000002c: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+00000039: 03                                               |.               |  # key 3 -> seq
+0000003a: 01                                               |.               |  # seq = 1 (server sequence)
+0000003b: 08                                               |.               |  # key 8 -> branchId
+0000003c: 01                                               |.               |  # branchId = 1 (Pizza.order)
+0000003d: 09                                               |.               |  # key 9 -> data
+0000003e: 84                                               |.               |  # data = map(4) (branch 1 -> Pizza.order; type=Order?)
+0000003f: 01                                               |.               |  # key 1 -> data.id
+00000040: a9 6f 72 64 65 72 2d 31 30 35                    |.order-105      |  # data.id = "order-105" (slot 1 -> Order.id; fieldId=1; type=string)
+0000004a: 02                                               |.               |  # key 2 -> data.status
+0000004b: 02                                               |.               |  # data.status = 2 (slot 2 -> Order.status; fieldId=2; type=OrderStatus; OrderStatus.preparing)
+0000004c: 03                                               |.               |  # key 3 -> data.customer
+0000004d: 81                                               |.               |  # data.customer = map(1) (slot 3 -> Order.customer; fieldId=100; type=Customer)
+0000004e: 01                                               |.               |  # key 1 -> data.customer.name
+0000004f: a4 41 6e 6e 61                                   |.Anna           |  # data.customer.name = "Anna" (slot 1 -> Customer.name; fieldId=2; type=string)
+00000054: 04                                               |.               |  # key 4 -> data.total
+00000055: 82                                               |.               |  # data.total = map(2) (slot 4 -> Order.total; fieldId=102; type=Money)
+00000056: 01                                               |.               |  # key 1 -> data.total.minor
+00000057: d7 04 00 00 00 00 00 01 fb 6c                    |.........l      |  # data.total.minor = I64(129900; ext=4) (slot 1 -> Money.minor; fieldId=1; type=i64)
+00000061: 02                                               |.               |  # key 2 -> data.total.currency
+00000062: a3 52 55 42                                      |.RUB            |  # data.total.currency = "RUB" (slot 2 -> Money.currency; fieldId=2; type=string)
+00000066: 00 00 00 2d                                      |...-            |  # frame[2].length = 45 (u32be; server complete, seq=2, illustrative t=21 ms)
+0000006a: 86                                               |.               |  # event = map(6) (complete)
+0000006b: 01                                               |.               |  # key 1 -> op
+0000006c: 15                                               |.               |  # op = 21 (complete)
+0000006d: 02                                               |.               |  # key 2 -> requestId
+0000006e: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+0000007b: 03                                               |.               |  # key 3 -> seq
+0000007c: 02                                               |.               |  # seq = 2 (server sequence)
+0000007d: 0e                                               |.               |  # key 14 -> status
+0000007e: 00                                               |.               |  # status = 0 (success)
+0000007f: 0f                                               |.               |  # key 15 -> reason
+00000080: 00                                               |.               |  # reason = 0 (finished)
+00000081: 10                                               |.               |  # key 16 -> summary
+00000082: 82                                               |.               |  # summary = map(2)
+00000083: 01                                               |.               |  # key 1 -> summary.roots
+00000084: 84                                               |.               |  # summary.roots = map(4)
+00000085: 01                                               |.               |  # key 1 -> summary.roots.total
+00000086: 01                                               |.               |  # summary.roots.total = 1
+00000087: 02                                               |.               |  # key 2 -> summary.roots.succeeded
+00000088: 01                                               |.               |  # summary.roots.succeeded = 1
+00000089: 03                                               |.               |  # key 3 -> summary.roots.failed
+0000008a: 00                                               |.               |  # summary.roots.failed = 0
+0000008b: 04                                               |.               |  # key 4 -> summary.roots.cancelled
+0000008c: 00                                               |.               |  # summary.roots.cancelled = 0
+0000008d: 02                                               |.               |  # key 2 -> summary.streams
+0000008e: 84                                               |.               |  # summary.streams = map(4)
+0000008f: 01                                               |.               |  # key 1 -> summary.streams.opened
+00000090: 00                                               |.               |  # summary.streams.opened = 0
+00000091: 02                                               |.               |  # key 2 -> summary.streams.succeeded
+00000092: 00                                               |.               |  # summary.streams.succeeded = 0
+00000093: 03                                               |.               |  # key 3 -> summary.streams.failed
+00000094: 00                                               |.               |  # summary.streams.failed = 0
+00000095: 04                                               |.               |  # key 4 -> summary.streams.cancelled
+00000096: 00                                               |.               |  # summary.streams.cancelled = 0
 
 websocket/01-client-query.bin (99 bytes, SHA-256 d46efeb4100176d74321dcd43783b01d5a9cfa649885727d2fc3f5ae83c7a0b6)
-00000000: 85 01 01 02 ac 62 69 6e 61 72 79 2d 6f 72 64 65  |.....binary-orde|
-00000010: 72 03 00 04 83 01 01 02 c4 20 ac e2 d4 cc cc b0  |r........ ......|
-00000020: 56 4b fd ff f3 65 15 73 5b a3 92 40 8c c3 11 53  |VK...e.s[..@...S|
-00000030: 27 be b5 bd fd dc 36 15 74 bd 03 91 84 01 01 02  |'.....6.t.......|
-00000040: 01 03 81 01 a9 6f 72 64 65 72 2d 31 30 35 04 94  |.....order-105..|
-00000050: 01 02 82 01 64 02 91 02 82 01 66 02 92 01 02 05  |....d.....f.....|
-00000060: 81 01 00                                         |...|
+00000000: 85                                               |.               |  # event = map(5) (query)
+00000001: 01                                               |.               |  # key 1 -> op
+00000002: 01                                               |.               |  # op = 1 (query)
+00000003: 02                                               |.               |  # key 2 -> requestId
+00000004: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+00000011: 03                                               |.               |  # key 3 -> seq
+00000012: 00                                               |.               |  # seq = 0 (client sequence)
+00000013: 04                                               |.               |  # key 4 -> select
+00000014: 83                                               |.               |  # select = map(3) (numeric AST)
+00000015: 01                                               |.               |  # key 1 -> select.format
+00000016: 01                                               |.               |  # select.format = 1 (AST-v1)
+00000017: 02                                               |.               |  # key 2 -> select.contract
+00000018: c4 20 ac e2 d4 cc cc b0 56 4b fd ff f3 65 15 73  |. ......VK...e.s|  # select.contract = bin(32) 0xace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd (SHA-256 of the descriptor; 32 bytes)
+00000028: 5b a3 92 40 8c c3 11 53 27 be b5 bd fd dc 36 15  |[..@...S'.....6.|  # select.contract: continued encoded bytes 17-32 of 34
+00000038: 74 bd                                            |t.              |  # select.contract: continued encoded bytes 33-34 of 34
+0000003a: 03                                               |.               |  # key 3 -> select.branches
+0000003b: 91                                               |.               |  # select.branches = array(1)
+0000003c: 84                                               |.               |  # select.branches[0] = map(4) (branchId=1; Pizza.order -> Order?)
+0000003d: 01                                               |.               |  # key 1 -> select.branches[0].api
+0000003e: 01                                               |.               |  # select.branches[0].api = 1 (Pizza; apiId=1)
+0000003f: 02                                               |.               |  # key 2 -> select.branches[0].method
+00000040: 01                                               |.               |  # select.branches[0].method = 1 (Pizza.order; methodId=1)
+00000041: 03                                               |.               |  # key 3 -> select.branches[0].args
+00000042: 81                                               |.               |  # select.branches[0].args = map(1)
+00000043: 01                                               |.               |  # key 1 -> select.branches[0].args.id
+00000044: a9 6f 72 64 65 72 2d 31 30 35                    |.order-105      |  # select.branches[0].args.id = "order-105" (argumentId=1; type=string)
+0000004e: 04                                               |.               |  # key 4 -> select.branches[0].selection
+0000004f: 94                                               |.               |  # select.branches[0].selection = array(4) (selection for Order?; output slots start at 1)
+00000050: 01                                               |.               |  # select.branches[0].selection[0] = 1 (fieldId=1 -> Order.id; output slot=1; type=string)
+00000051: 02                                               |.               |  # select.branches[0].selection[1] = 2 (fieldId=2 -> Order.status; output slot=2; type=OrderStatus)
+00000052: 82                                               |.               |  # select.branches[0].selection[2] = map(2) (fieldId=100 -> Order.customer; output slot=3; type=Customer)
+00000053: 01                                               |.               |  # key 1 -> select.branches[0].selection[2].field
+00000054: 64                                               |d               |  # select.branches[0].selection[2].field = 100 (fieldId=100 -> Order.customer)
+00000055: 02                                               |.               |  # key 2 -> select.branches[0].selection[2].selection
+00000056: 91                                               |.               |  # select.branches[0].selection[2].selection = array(1) (selection for Customer; output slots start at 1)
+00000057: 02                                               |.               |  # select.branches[0].selection[2].selection[0] = 2 (fieldId=2 -> Customer.name; output slot=1; type=string)
+00000058: 82                                               |.               |  # select.branches[0].selection[3] = map(2) (fieldId=102 -> Order.total; output slot=4; type=Money)
+00000059: 01                                               |.               |  # key 1 -> select.branches[0].selection[3].field
+0000005a: 66                                               |f               |  # select.branches[0].selection[3].field = 102 (fieldId=102 -> Order.total)
+0000005b: 02                                               |.               |  # key 2 -> select.branches[0].selection[3].selection
+0000005c: 92                                               |.               |  # select.branches[0].selection[3].selection = array(2) (selection for Money; output slots start at 1)
+0000005d: 01                                               |.               |  # select.branches[0].selection[3].selection[0] = 1 (fieldId=1 -> Money.minor; output slot=1; type=i64)
+0000005e: 02                                               |.               |  # select.branches[0].selection[3].selection[1] = 2 (fieldId=2 -> Money.currency; output slot=2; type=string)
+0000005f: 05                                               |.               |  # key 5 -> options
+00000060: 81                                               |.               |  # options = map(1)
+00000061: 01                                               |.               |  # key 1 -> options.flow
+00000062: 00                                               |.               |  # options.flow = 0 (transport)
 
 websocket/02-server-start.bin (24 bytes, SHA-256 028d854cbd71388b87b7e2329810139f299365a34865094911c48a30cc325a28)
-00000000: 85 01 10 02 ac 62 69 6e 61 72 79 2d 6f 72 64 65  |.....binary-orde|
-00000010: 72 03 00 06 91 01 07 00                          |r.......|
+00000000: 85                                               |.               |  # event = map(5) (start)
+00000001: 01                                               |.               |  # key 1 -> op
+00000002: 10                                               |.               |  # op = 16 (start)
+00000003: 02                                               |.               |  # key 2 -> requestId
+00000004: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+00000011: 03                                               |.               |  # key 3 -> seq
+00000012: 00                                               |.               |  # seq = 0 (server sequence)
+00000013: 06                                               |.               |  # key 6 -> branches
+00000014: 91                                               |.               |  # branches = array(1)
+00000015: 01                                               |.               |  # branches[0] = 1 (branchId=1 -> Pizza.order)
+00000016: 07                                               |.               |  # key 7 -> flow
+00000017: 00                                               |.               |  # flow = 0 (transport)
 
 websocket/03-server-result.bin (62 bytes, SHA-256 47341903a4a9194cb1f4ebb83e88b83eb96422687a2dbd2aad0ce7f50ccc114a)
-00000000: 85 01 11 02 ac 62 69 6e 61 72 79 2d 6f 72 64 65  |.....binary-orde|
-00000010: 72 03 01 08 01 09 84 01 a9 6f 72 64 65 72 2d 31  |r........order-1|
-00000020: 30 35 02 02 03 81 01 a4 41 6e 6e 61 04 82 01 d7  |05......Anna....|
-00000030: 04 00 00 00 00 00 01 fb 6c 02 a3 52 55 42        |........l..RUB|
+00000000: 85                                               |.               |  # event = map(5) (result)
+00000001: 01                                               |.               |  # key 1 -> op
+00000002: 11                                               |.               |  # op = 17 (result)
+00000003: 02                                               |.               |  # key 2 -> requestId
+00000004: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+00000011: 03                                               |.               |  # key 3 -> seq
+00000012: 01                                               |.               |  # seq = 1 (server sequence)
+00000013: 08                                               |.               |  # key 8 -> branchId
+00000014: 01                                               |.               |  # branchId = 1 (Pizza.order)
+00000015: 09                                               |.               |  # key 9 -> data
+00000016: 84                                               |.               |  # data = map(4) (branch 1 -> Pizza.order; type=Order?)
+00000017: 01                                               |.               |  # key 1 -> data.id
+00000018: a9 6f 72 64 65 72 2d 31 30 35                    |.order-105      |  # data.id = "order-105" (slot 1 -> Order.id; fieldId=1; type=string)
+00000022: 02                                               |.               |  # key 2 -> data.status
+00000023: 02                                               |.               |  # data.status = 2 (slot 2 -> Order.status; fieldId=2; type=OrderStatus; OrderStatus.preparing)
+00000024: 03                                               |.               |  # key 3 -> data.customer
+00000025: 81                                               |.               |  # data.customer = map(1) (slot 3 -> Order.customer; fieldId=100; type=Customer)
+00000026: 01                                               |.               |  # key 1 -> data.customer.name
+00000027: a4 41 6e 6e 61                                   |.Anna           |  # data.customer.name = "Anna" (slot 1 -> Customer.name; fieldId=2; type=string)
+0000002c: 04                                               |.               |  # key 4 -> data.total
+0000002d: 82                                               |.               |  # data.total = map(2) (slot 4 -> Order.total; fieldId=102; type=Money)
+0000002e: 01                                               |.               |  # key 1 -> data.total.minor
+0000002f: d7 04 00 00 00 00 00 01 fb 6c                    |.........l      |  # data.total.minor = I64(129900; ext=4) (slot 1 -> Money.minor; fieldId=1; type=i64)
+00000039: 02                                               |.               |  # key 2 -> data.total.currency
+0000003a: a3 52 55 42                                      |.RUB            |  # data.total.currency = "RUB" (slot 2 -> Money.currency; fieldId=2; type=string)
 
 websocket/04-server-complete.bin (45 bytes, SHA-256 af385e0f8de950755c8e625fd3a3f2ce55267575e2e6901b67dd36f4ba51bbbb)
-00000000: 86 01 15 02 ac 62 69 6e 61 72 79 2d 6f 72 64 65  |.....binary-orde|
-00000010: 72 03 02 0e 00 0f 00 10 82 01 84 01 01 02 01 03  |r...............|
-00000020: 00 04 00 02 84 01 00 02 00 03 00 04 00           |.............|
+00000000: 86                                               |.               |  # event = map(6) (complete)
+00000001: 01                                               |.               |  # key 1 -> op
+00000002: 15                                               |.               |  # op = 21 (complete)
+00000003: 02                                               |.               |  # key 2 -> requestId
+00000004: ac 62 69 6e 61 72 79 2d 6f 72 64 65 72           |.binary-order   |  # requestId = "binary-order"
+00000011: 03                                               |.               |  # key 3 -> seq
+00000012: 02                                               |.               |  # seq = 2 (server sequence)
+00000013: 0e                                               |.               |  # key 14 -> status
+00000014: 00                                               |.               |  # status = 0 (success)
+00000015: 0f                                               |.               |  # key 15 -> reason
+00000016: 00                                               |.               |  # reason = 0 (finished)
+00000017: 10                                               |.               |  # key 16 -> summary
+00000018: 82                                               |.               |  # summary = map(2)
+00000019: 01                                               |.               |  # key 1 -> summary.roots
+0000001a: 84                                               |.               |  # summary.roots = map(4)
+0000001b: 01                                               |.               |  # key 1 -> summary.roots.total
+0000001c: 01                                               |.               |  # summary.roots.total = 1
+0000001d: 02                                               |.               |  # key 2 -> summary.roots.succeeded
+0000001e: 01                                               |.               |  # summary.roots.succeeded = 1
+0000001f: 03                                               |.               |  # key 3 -> summary.roots.failed
+00000020: 00                                               |.               |  # summary.roots.failed = 0
+00000021: 04                                               |.               |  # key 4 -> summary.roots.cancelled
+00000022: 00                                               |.               |  # summary.roots.cancelled = 0
+00000023: 02                                               |.               |  # key 2 -> summary.streams
+00000024: 84                                               |.               |  # summary.streams = map(4)
+00000025: 01                                               |.               |  # key 1 -> summary.streams.opened
+00000026: 00                                               |.               |  # summary.streams.opened = 0
+00000027: 02                                               |.               |  # key 2 -> summary.streams.succeeded
+00000028: 00                                               |.               |  # summary.streams.succeeded = 0
+00000029: 03                                               |.               |  # key 3 -> summary.streams.failed
+0000002a: 00                                               |.               |  # summary.streams.failed = 0
+0000002b: 04                                               |.               |  # key 4 -> summary.streams.cancelled
+0000002c: 00                                               |.               |  # summary.streams.cancelled = 0

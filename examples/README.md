@@ -9,7 +9,7 @@
 | [Order](binary/order/manifest.json) | A finite query with nested customer and money data |
 | [Order and chat](binary/stream/manifest.json) | Independent results, an open message stream, credit, explicit unsubscribe, and completion |
 
-Each scenario includes framed `client.bin` and `server.bin`, individual WebSocket binary-message payloads, a readable manifest, and `xxd`-style dumps. [generate.mjs](binary/generate.mjs) regenerates the captures, [read.mjs](binary/read.mjs) decodes or replays them, and [check.py](binary/check.py) verifies the exchanges through the Go, JS, and Python SDKs. Commands and the exact event timeline are in the [binary examples guide](binary/README.md).
+Each scenario includes framed `client.bin` and `server.bin`, individual WebSocket binary-message payloads, a readable manifest, and annotated hex dumps with decoded meanings beside the bytes. [generate.mjs](binary/generate.mjs) regenerates the captures and annotations, [read.mjs](binary/read.mjs) decodes or replays them, and [check.py](binary/check.py) verifies the exchanges through the Go, JS, and Python SDKs. Commands and the exact event timeline are in the [binary examples guide](binary/README.md).
 
 ## Named JSON profile 0.3
 

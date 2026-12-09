@@ -18,7 +18,7 @@ Each directory contains two representations of the same exchange:
 - `client.bin` and `server.bin`: a framed byte stream for each direction, suitable for the byte format used by HTTP bodies or pipes.
 - `websocket/*.bin`: one encoded event per file, suitable as the payload of one WebSocket binary message.
 - `manifest.json`: timeline, decoded tagged values, payload hex, sizes, SHA-256 hashes, and frame offsets.
-- `wire.txt`: `xxd`-style dumps of both framed streams and every individual payload.
+- `wire.txt`: annotated hex dumps of both framed streams and every individual payload, with decoded meanings beside the bytes.
 
 `manifest.json` uses the SDK's tagged diagnostic JSON so that numeric keys, `I64`, `U64`, and `StreamRef` survive inspection exactly. It is not a JSON transport binding. The `.bin` files contain MessagePack bytes, not JSON or a hexadecimal string.
 
@@ -85,6 +85,16 @@ xxd -g 1 examples/binary/stream/websocket/01-client-query.bin
 ```
 
 See [SDK_CONTRACT.md](../../libs/SDK_CONTRACT.md) for the implemented framing and validation rules, and [TRANSPORTS.md](../../spec/TRANSPORTS.md) for the broader transport design.
+
+### Read the annotations
+
+Each row in `wire.txt` contains the original byte offset, hex bytes, an ASCII view, and a `#` comment. Rows follow MessagePack value boundaries; a value longer than 16 encoded bytes continues on subsequent rows. Every byte appears exactly once within its file's section, including the stream prefix and frame lengths.
+
+Comments identify numeric keys, operations, API methods, arguments, selected model fields, result values, enums, and stream references. For example, the order result labels slot 3 as `data.customer`, with model field ID 100, and its nested slot 1 as `data.customer.name`, with model field ID 2. Chat items use the projection associated with their earlier stream declaration. Exact scalar annotations retain `I64`, `U64`, and their extension IDs; `StreamRef` shows its ID, mode, and ordering.
+
+Field names in comments come from the descriptor and query selection. The names are diagnostic annotations; the binary maps keep their numeric keys. [describe.mjs](describe.mjs) provides example-specific name restoration, while [wire.mjs](wire.mjs) derives byte spans by re-encoding decoded values with the existing SDK. The generator verifies that those spans reproduce the original payload and cover the entire capture without gaps or overlaps.
+
+Run `node examples/binary/generate.mjs` to refresh both the captures and their adjacent explanations, or add `--check` to verify the committed output.
 
 ## Model IDs and output slots
 
