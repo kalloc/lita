@@ -8,6 +8,8 @@ The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER
 
 [libs/](libs/README.md) contains three compatible SDKs using standard MessagePack: a numeric-key codec, exact types, numeric query construction, event validation, incremental framing, and stream lifecycle with credit/cancel. There is a shared cross-language corpus, individual launcher commands, and a unified run with real Chromium. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). The query executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
 
+[Binary exchange examples](examples/binary/README.md) include complete order and chat requests/responses, framed byte streams, individual WebSocket payloads, hex dumps, a local reader/replayer, and verification through all three SDKs.
+
 Project documentation, comments, examples, and user-facing text are in English. Intentional Unicode test values use escapes to preserve their original values and encoded bytes.
 
 ```bash
@@ -99,6 +101,7 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
 | [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
+| [examples/binary/README.md](examples/binary/README.md) | Binary order/chat captures, framing, WebSocket payloads, regeneration, and cross-language checks |
 | [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
 | [examples/response.ndjson](examples/response.ndjson) | Sequential delivery of three successful results |
 | [examples/partial-error.ndjson](examples/partial-error.ndjson) | Two successful results and a slow-branch error |

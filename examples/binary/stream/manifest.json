@@ -1,0 +1,1104 @@
+{
+  "format": "lita-binary-example/1",
+  "profile": "0.5",
+  "description": "Chat arrives before the order; two credited messages precede a stream-only cancellation.",
+  "timing": "Illustrative replay offsets in milliseconds, not measured latency or wire fields.",
+  "requestId": "binary-chat",
+  "contractSha256": "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd",
+  "flow": 1,
+  "expectedState": "complete",
+  "channels": {
+    "client": {
+      "file": "client.bin",
+      "bytes": 201,
+      "sha256": "b710701d1c6a7706b46c8bf77d54f36b98caa026bb0d6333d97dfca91bda28ff",
+      "events": 3
+    },
+    "server": {
+      "file": "server.bin",
+      "bytes": 434,
+      "sha256": "8cbc75dfe430090bfe4860f723d75928e88b302a6e250bfa1ea16604d2bc1310",
+      "events": 7
+    }
+  },
+  "timeline": [
+    {
+      "atMs": 0,
+      "direction": "client",
+      "op": 1,
+      "name": "query",
+      "seq": 0,
+      "payloadFile": "websocket/01-client-query.bin",
+      "payloadBytes": 137,
+      "payloadSha256": "25d8a2d7cfa87db67e9ad81044aa61492202002b65366c0cef7f05a3c88d5c07",
+      "payloadHex": "85010102ab62696e6172792d6368617403000483010102c420ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd03928401010201038101a96f726465722d31303504940102820164029102820166029201028401010206038101a7636861742d3432049201820104029401038201020292028201030291030405810101",
+      "frameOffset": 8,
+      "payloadOffset": 12,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "1"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "0"
+            ]
+          ],
+          [
+            4,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "int",
+                    "1"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "bin",
+                    "ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd"
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    "array",
+                    [
+                      [
+                        "map",
+                        [
+                          [
+                            1,
+                            [
+                              "int",
+                              "1"
+                            ]
+                          ],
+                          [
+                            2,
+                            [
+                              "int",
+                              "1"
+                            ]
+                          ],
+                          [
+                            3,
+                            [
+                              "map",
+                              [
+                                [
+                                  1,
+                                  [
+                                    "str",
+                                    "order-105"
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ],
+                          [
+                            4,
+                            [
+                              "array",
+                              [
+                                [
+                                  "int",
+                                  "1"
+                                ],
+                                [
+                                  "int",
+                                  "2"
+                                ],
+                                [
+                                  "map",
+                                  [
+                                    [
+                                      1,
+                                      [
+                                        "int",
+                                        "100"
+                                      ]
+                                    ],
+                                    [
+                                      2,
+                                      [
+                                        "array",
+                                        [
+                                          [
+                                            "int",
+                                            "2"
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ],
+                                [
+                                  "map",
+                                  [
+                                    [
+                                      1,
+                                      [
+                                        "int",
+                                        "102"
+                                      ]
+                                    ],
+                                    [
+                                      2,
+                                      [
+                                        "array",
+                                        [
+                                          [
+                                            "int",
+                                            "1"
+                                          ],
+                                          [
+                                            "int",
+                                            "2"
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ],
+                      [
+                        "map",
+                        [
+                          [
+                            1,
+                            [
+                              "int",
+                              "1"
+                            ]
+                          ],
+                          [
+                            2,
+                            [
+                              "int",
+                              "6"
+                            ]
+                          ],
+                          [
+                            3,
+                            [
+                              "map",
+                              [
+                                [
+                                  1,
+                                  [
+                                    "str",
+                                    "chat-42"
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ],
+                          [
+                            4,
+                            [
+                              "array",
+                              [
+                                [
+                                  "int",
+                                  "1"
+                                ],
+                                [
+                                  "map",
+                                  [
+                                    [
+                                      1,
+                                      [
+                                        "int",
+                                        "4"
+                                      ]
+                                    ],
+                                    [
+                                      2,
+                                      [
+                                        "array",
+                                        [
+                                          [
+                                            "int",
+                                            "1"
+                                          ],
+                                          [
+                                            "int",
+                                            "3"
+                                          ],
+                                          [
+                                            "map",
+                                            [
+                                              [
+                                                1,
+                                                [
+                                                  "int",
+                                                  "2"
+                                                ]
+                                              ],
+                                              [
+                                                2,
+                                                [
+                                                  "array",
+                                                  [
+                                                    [
+                                                      "int",
+                                                      "2"
+                                                    ],
+                                                    [
+                                                      "map",
+                                                      [
+                                                        [
+                                                          1,
+                                                          [
+                                                            "int",
+                                                            "3"
+                                                          ]
+                                                        ],
+                                                        [
+                                                          2,
+                                                          [
+                                                            "array",
+                                                            [
+                                                              [
+                                                                "int",
+                                                                "3"
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ],
+                                          [
+                                            "int",
+                                            "4"
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            5,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "int",
+                    "1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 1,
+      "direction": "server",
+      "op": 16,
+      "name": "start",
+      "seq": 0,
+      "payloadFile": "websocket/02-server-start.bin",
+      "payloadBytes": 24,
+      "payloadSha256": "4b47cb40f054283812e009f4705d70723be9e767182eee73d5ee7e3184829dcf",
+      "payloadHex": "85011002ab62696e6172792d636861740300069201020701",
+      "frameOffset": 8,
+      "payloadOffset": 12,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "16"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "0"
+            ]
+          ],
+          [
+            6,
+            [
+              "array",
+              [
+                [
+                  "int",
+                  "1"
+                ],
+                [
+                  "int",
+                  "2"
+                ]
+              ]
+            ]
+          ],
+          [
+            7,
+            [
+              "int",
+              "1"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 5,
+      "direction": "server",
+      "op": 17,
+      "name": "result",
+      "seq": 1,
+      "payloadFile": "websocket/03-server-result.bin",
+      "payloadBytes": 41,
+      "payloadSha256": "4abcefc5dc3e16b843c08d3c011717884352200ccb3a9421831ef5d62b5893db",
+      "payloadHex": "85011102ab62696e6172792d6368617403010802098201a7636861742d343202c70601000000070100",
+      "frameOffset": 36,
+      "payloadOffset": 40,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "17"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "1"
+            ]
+          ],
+          [
+            8,
+            [
+              "int",
+              "2"
+            ]
+          ],
+          [
+            9,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "str",
+                    "chat-42"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "stream",
+                    7,
+                    1,
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 6,
+      "direction": "client",
+      "op": 32,
+      "name": "credit",
+      "seq": 1,
+      "payloadFile": "websocket/04-client-credit.bin",
+      "payloadBytes": 22,
+      "payloadSha256": "8f68f45b89a2101d1de09e93867cec07c03066d0ebe4cabac5f9cbc5d6671c71",
+      "payloadHex": "85012002ab62696e6172792d6368617403010b071202",
+      "frameOffset": 149,
+      "payloadOffset": 153,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "32"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "1"
+            ]
+          ],
+          [
+            11,
+            [
+              "int",
+              "7"
+            ]
+          ],
+          [
+            18,
+            [
+              "int",
+              "2"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 15,
+      "direction": "server",
+      "op": 19,
+      "name": "stream_item",
+      "seq": 2,
+      "payloadFile": "websocket/05-server-stream_item.bin",
+      "payloadBytes": 86,
+      "payloadSha256": "a759ba327152381453364701ffd5f88094224f8893e705ea2171032f0359a9fd",
+      "payloadHex": "86011302ab62696e6172792d636861740302098401a96d6573736167652d3102b450697a7a6120697320696e20746865206f76656e038201a4416e6e61028101a64d6f73636f7704d705000001a25c6432000b070c00",
+      "frameOffset": 81,
+      "payloadOffset": 85,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "19"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "2"
+            ]
+          ],
+          [
+            9,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "str",
+                    "message-1"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "str",
+                    "Pizza is in the oven"
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "str",
+                          "Anna"
+                        ]
+                      ],
+                      [
+                        2,
+                        [
+                          "map",
+                          [
+                            [
+                              1,
+                              [
+                                "str",
+                                "Moscow"
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    "u64",
+                    "1796846400000"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            11,
+            [
+              "int",
+              "7"
+            ]
+          ],
+          [
+            12,
+            [
+              "int",
+              "0"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 50,
+      "direction": "server",
+      "op": 17,
+      "name": "result",
+      "seq": 3,
+      "payloadFile": "websocket/06-server-result.bin",
+      "payloadBytes": 61,
+      "payloadSha256": "f5a8de9eb5ae3ebf7db47d71fe7499866587b870019e5b79d95be1a41d6f4988",
+      "payloadHex": "85011102ab62696e6172792d6368617403030801098401a96f726465722d3130350202038101a4416e6e61048201d704000000000001fb6c02a3525542",
+      "frameOffset": 171,
+      "payloadOffset": 175,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "17"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "3"
+            ]
+          ],
+          [
+            8,
+            [
+              "int",
+              "1"
+            ]
+          ],
+          [
+            9,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "str",
+                    "order-105"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "int",
+                    "2"
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "str",
+                          "Anna"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "i64",
+                          "129900"
+                        ]
+                      ],
+                      [
+                        2,
+                        [
+                          "str",
+                          "RUB"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 80,
+      "direction": "server",
+      "op": 19,
+      "name": "stream_item",
+      "seq": 4,
+      "payloadFile": "websocket/07-server-stream_item.bin",
+      "payloadBytes": 86,
+      "payloadSha256": "a28e2a76a0afc82a440c8f12471d4ae452cb8bf4139df1d4e2803e25eecc8c0d",
+      "payloadHex": "86011302ab62696e6172792d636861740304098401a96d6573736167652d3202b954686520636f7572696572206973206f6e2074686520776179038201a7436f757269657202c004d705000001a25c6435e80b070c01",
+      "frameOffset": 236,
+      "payloadOffset": 240,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "19"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "4"
+            ]
+          ],
+          [
+            9,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "str",
+                    "message-2"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "str",
+                    "The courier is on the way"
+                  ]
+                ],
+                [
+                  3,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "str",
+                          "Courier"
+                        ]
+                      ],
+                      [
+                        2,
+                        [
+                          "null"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  4,
+                  [
+                    "u64",
+                    "1796846401000"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            11,
+            [
+              "int",
+              "7"
+            ]
+          ],
+          [
+            12,
+            [
+              "int",
+              "1"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 100,
+      "direction": "client",
+      "op": 33,
+      "name": "cancel",
+      "seq": 2,
+      "payloadFile": "websocket/08-client-cancel.bin",
+      "payloadBytes": 22,
+      "payloadSha256": "fe886f2af5d723a7915a27c8dfc66208ec318bafb8ce4d76969c31c591bcc299",
+      "payloadHex": "85012102ab62696e6172792d6368617403020b071101",
+      "frameOffset": 175,
+      "payloadOffset": 179,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "33"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "2"
+            ]
+          ],
+          [
+            11,
+            [
+              "int",
+              "7"
+            ]
+          ],
+          [
+            17,
+            [
+              "int",
+              "1"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 105,
+      "direction": "server",
+      "op": 20,
+      "name": "stream_end",
+      "seq": 5,
+      "payloadFile": "websocket/09-server-stream_end.bin",
+      "payloadBytes": 56,
+      "payloadSha256": "33b6e5c95f66c67a0cf543926441d3389c1dd2088713160e84d61030e07dba48",
+      "payloadHex": "86011402ab62696e6172792d6368617403050a8201a943414e43454c4c454402b3436c69656e7420756e737562736372696265640b070e02",
+      "frameOffset": 326,
+      "payloadOffset": 330,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "20"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "5"
+            ]
+          ],
+          [
+            10,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "str",
+                    "CANCELLED"
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "str",
+                    "Client unsubscribed"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            11,
+            [
+              "int",
+              "7"
+            ]
+          ],
+          [
+            14,
+            [
+              "int",
+              "2"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "atMs": 106,
+      "direction": "server",
+      "op": 21,
+      "name": "complete",
+      "seq": 6,
+      "payloadFile": "websocket/10-server-complete.bin",
+      "payloadBytes": 44,
+      "payloadSha256": "a1c6a83729550289ced9bbb95117aa09a80b6543006a5947d089d4fab8056fef",
+      "payloadHex": "86011502ab62696e6172792d6368617403060e030f0010820184010202020300040002840101020003000401",
+      "frameOffset": 386,
+      "payloadOffset": 390,
+      "event": [
+        "map",
+        [
+          [
+            1,
+            [
+              "int",
+              "21"
+            ]
+          ],
+          [
+            2,
+            [
+              "str",
+              "binary-chat"
+            ]
+          ],
+          [
+            3,
+            [
+              "int",
+              "6"
+            ]
+          ],
+          [
+            14,
+            [
+              "int",
+              "3"
+            ]
+          ],
+          [
+            15,
+            [
+              "int",
+              "0"
+            ]
+          ],
+          [
+            16,
+            [
+              "map",
+              [
+                [
+                  1,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "int",
+                          "2"
+                        ]
+                      ],
+                      [
+                        2,
+                        [
+                          "int",
+                          "2"
+                        ]
+                      ],
+                      [
+                        3,
+                        [
+                          "int",
+                          "0"
+                        ]
+                      ],
+                      [
+                        4,
+                        [
+                          "int",
+                          "0"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    "map",
+                    [
+                      [
+                        1,
+                        [
+                          "int",
+                          "1"
+                        ]
+                      ],
+                      [
+                        2,
+                        [
+                          "int",
+                          "0"
+                        ]
+                      ],
+                      [
+                        3,
+                        [
+                          "int",
+                          "0"
+                        ]
+                      ],
+                      [
+                        4,
+                        [
+                          "int",
+                          "1"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -1,8 +1,25 @@
-# Exchange examples — draft-0.1
+# Exchange examples
+
+## Implemented binary profile 0.5
+
+[binary/](binary/README.md) contains complete MessagePack requests and responses for the pizza service:
+
+| Scenario | Contents |
+| --- | --- |
+| [Order](binary/order/manifest.json) | A finite query with nested customer and money data |
+| [Order and chat](binary/stream/manifest.json) | Independent results, an open message stream, credit, explicit unsubscribe, and completion |
+
+Each scenario includes framed `client.bin` and `server.bin`, individual WebSocket binary-message payloads, a readable manifest, and `xxd`-style dumps. [generate.mjs](binary/generate.mjs) regenerates the captures, [read.mjs](binary/read.mjs) decodes or replays them, and [check.py](binary/check.py) verifies the exchanges through the Go, JS, and Python SDKs. Commands and the exact event timeline are in the [binary examples guide](binary/README.md).
+
+## Named JSON profile 0.3
+
+[current-json-stream.ndjson](current-json-stream.ndjson), [websocket-request.json](websocket-request.json), and [websocket-response.jsonl](websocket-response.jsonl) illustrate the separate [named JSON design](../spec/JSON_STREAM.md). The [WebSocket walkthrough](../spec/WEBSOCKET_EXAMPLE.md) explains the latter exchange. These design examples are not the tagged diagnostic JSON used by the binary SDK tools.
+
+## Historical draft 0.1
 
 These illustrate the proposed protocol. The server, filter parser, and client described by this historical draft are not implemented. All records and values are fictional.
 
-## Request
+### Request
 
 [request.json](request.json) contains three root selections:
 
@@ -27,7 +44,7 @@ The predicate checks price, currency, and status. Given the following server-sid
 
 Applying `first: 2` before filtering would produce an incorrect result: the first two source records do not match. The server uses `status` internally, but the field is absent from `result` data.
 
-## Successful stream
+### Successful stream
 
 [response.ndjson](response.ndjson) shows one valid ordering:
 
@@ -39,7 +56,7 @@ Applying `first: 2` before filtering would produce an incorrect result: the firs
 
 The file does not encode pauses between lines. It is an example of stream contents, not a timing measurement. Proving early delivery requires the barrier-based test below.
 
-## Failure of one branch
+### Failure of one branch
 
 [partial-error.ndjson](partial-error.ndjson) is an alternative response to the same demonstration request. Profile and offers succeed, statistics reaches its execution deadline, and the overall `complete.status` is `partial`.
 
@@ -47,7 +64,7 @@ This is a separate scenario, not a continuation of the first file. For an actual
 
 The error retains `branchId: statistics`; data already received from neighboring branches remains valid. If the connection broke before `complete`, request status would be `incomplete` even though some results had arrived.
 
-## Ten-entity scenario
+### Ten-entity scenario
 
 The JSON uses three branches for readability. The required check of the original idea uses ten:
 
