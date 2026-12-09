@@ -1,8 +1,16 @@
 # Lita: Generated Server Adapter
 
-**Date:** 2026-12-09. **Version:** server-adapter-draft-0.3. **Status:** architecture design; the generator and executor are not yet implemented.
+**Date:** 2026-12-10. **Version:** server-adapter-draft-0.6. **Status:** architecture design; the generator and executor are not implemented. SDK 0.2 implements the numeric model binder and protocol-session validation described below.
 
-This refines the server architecture for [notation 0.4](NOTATION.md). The user's direction is to generate an adapter for application code so the server can efficiently load and emit the requested data. Textual selections use `{ ... }` blocks. The operation and event core is transport-independent: the [numeric binary representations](NUMERIC_WIRE.md), source 0.4 and AST 0.5, and the proposed [JSON stream](JSON_STREAM.md) have separate encodings, while HTTP, RPC, WebSocket, and pipe are described by separate [bindings](TRANSPORTS.md).
+This refines the server architecture for [notation 0.6](NOTATION.md). The user's direction is to generate an adapter for application code so the server can efficiently load and emit the requested data. Textual selections retain `{ ... }` blocks. The operation and event core is transport-independent: [sessions 0.6](PROTOCOL_0_6.md) extend the numeric AST and wire contract; legacy source 0.4, AST 0.5, and the proposed [JSON stream 0.3](JSON_STREAM.md) remain separate profiles. HTTP, RPC, WebSocket, and pipe have separate [bindings](TRANSPORTS.md).
+
+## Implemented 0.6 Boundary
+
+Every logical session discovers the trusted server descriptor and fingerprint before calling an operation. The SDK binds method, argument, input, and projection IDs to that descriptor. Authorization is optional: required sessions wait for a verified JWT; other sessions use configured anonymous roles. Role grants permit `read` and/or `update` on named entities or explicit wildcards, with default denial. A read checks its method entity and selected nested models; an update checks its entity and read permission for selected output. The application dispatches only after session validation succeeds, and still enforces ownership and business constraints.
+
+An update handler receives ordinary arguments plus a dedicated unary input or input stream. `input_end` closes only input, and ending output does not close input. Completion also waits for required packet acknowledgments. `Data<T> | Ack | Nack` is discriminated by protocol opcodes; data is not an implicit ACK. Handlers emit ACK after applying a packet under their declared durability policy, or NACK when it was not applied. Empty projections allow only acknowledgments or an application-silent response. Input backpressure remains the binding's responsibility; existing credit controls output streams. Named application unions use stable variant IDs and local projection slots inside their model payloads.
+
+These are implemented validation and state-management rules, not generated application code. The adapter proposed below must connect them to actual storage, stream producers, mutation handlers, cancellation, and transport I/O. [PROTOCOL_0_6.md](PROTOCOL_0_6.md) is authoritative for exact rules and limits.
 
 ## 1. Main Decision
 
@@ -33,6 +41,7 @@ At this stage, `.lita` defines the public API contract, while existing applicati
 | Relationship to a loader and internal keys | `Message.sender` to loading a user by `sender_id` |
 | Batched relationship loading | Fetching several users by a set of IDs |
 | `read` operation to a handler | `Pizza.conversation` to reading a chat accessible to the user |
+| `update` operation and its input to a handler | `Pizza.adjust_stock` to applying independent input packets and producing stock updates |
 | Stream field to a source | `Conversation.new_messages` to a source of new messages |
 | Access check and its dependencies | User, owner, or tenant context |
 | Source capabilities | Supported projections, filters, ordering, limits, and cancellation |
@@ -47,7 +56,7 @@ The exact form of bindings—annotations, a separate file, or a registration API
 
 The adapter must provide the following components:
 
-1. **Contract descriptor.** Allowed names, computed field numbers, types, nullable wrappers, stream modes, operations, and argument types. Numbers follow the model rule: start at 1, an implicit value is the previous value plus 1, and an explicit value is strictly greater than the previous one.
+1. **Contract descriptor.** Allowed names, computed field numbers, types, nullable wrappers, stream modes, operations, argument/input types, union variant IDs, role grants, and public auth settings. Numbers follow the model rule: start at 1, an implicit value is the previous value plus 1, and an explicit value is strictly greater than the previous one. The numeric 0.6 descriptor format and fingerprint are implemented; generating it from textual source remains future work. Verification keys are separate server configuration.
 2. **Typed access operations.** Prepared calls for ordinary fields, relationships, root handlers, and stream sources. The hot path must not require repeated string-based lookup of application properties or general reflection for every value.
 3. **Loading interfaces.** Passing selected fields and required dependencies to a handler, invoking available batch loading, and converting results to public types.
 4. **Projection encoding.** Reading only the required values and writing selected fields through the agreed binary or JSON encoder, with validation of types and value bounds.
@@ -125,19 +134,19 @@ Notation 0.4 preserves source order. A later message whose loading finishes earl
 
 The adapter and executor propagate backpressure to the source where supported and bound queues, active loads, and buffering. A source that cannot be paused needs an explicitly chosen overload policy; an infinite buffer is invalid. Cancellation and deadlines are propagated to running operations, while errors and terminal outcomes follow the wire contract.
 
-Completion of an owner does not close already declared child streams. Overall complete is sent only after every root outcome and completion of every open stream.
+Completion of an owner does not close already declared child streams. Overall complete is sent only after every root outcome and completion of every open stream. For updates, normal completion additionally waits for input closure and required acknowledgments; request cancellation permits unknown packet outcomes. The adapter must not treat a finished output stream as permission to discard still-open input.
 
 A list remains one ordinary value. It must not be silently converted into a sequence of stream_item events. In the byte-stream binding, a binary frame contains a length and one complete event, while a JSON record ends with LF. The WebSocket binding sends one event per message. The encoder may use a bounded buffer for the current record or an equivalent size calculation. Delivery as results become ready does not promise zero buffering or arbitrary splitting of one field; limit violations are handled according to the selected profile.
 
 ## 7. Representation and Output Channel
 
-Generated model field IDs access source fields in a particular contract version. Binary profile 0.4 writes results as maps with local numeric slots of the selected projection; field names and aliases are not repeated in response keys. Branches are addressed by indices 1..N in original query order. For JSON lita-0.3, the same plan writes branch names and output field names. The string keys of the older binary wire 0.3 are not the new profile's representation.
+Generated model field IDs access source fields in a particular contract version. Binary profiles 0.4, 0.5, and 0.6 write model results as maps with local numeric slots of the selected projection; field names and aliases are not repeated in response keys. Branches are addressed by indices 1..N in original query order. A 0.6 application union preserves its stable variant ID in `{1: variantId, 2: value}`. For the proposed JSON lita-0.3 binding, the plan writes branch names and output field names. The string keys of the older binary wire 0.3 are not the current binary representation.
 
 A result slot is not a model field ID and does not depend on value readiness order. Two valid projections of one source field under different aliases have separate slots and may have different child layouts. The adapter does not merge those results by a shared model field ID. The numeric record of each non-null projected object contains exactly the slots in its layout; a selected nullable field is explicitly transmitted as null, and a missing or extra slot is a shape mismatch. [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md) defines normalization, nested containers, and streams in detail.
 
-Special numeric formats, nullable values, and StreamRef are encoded according to the selected profile. The JSON representation provides unambiguous tags for special types and escaping for colliding ordinary maps. Precision loss or treating an absent value as pending is forbidden. A generic client parses binary values without an API model; the original query provides a layout for restoring output names. Full API type checking requires the model descriptor. Standalone conversion of a numeric response into named JSON without a query or plan is undefined.
+Special numeric formats, nullable values, and StreamRef are encoded according to the selected profile. The JSON representation provides unambiguous tags for special types and escaping for colliding ordinary maps. Precision loss or treating an absent value as pending is forbidden. A generic client parses binary values without an API model; a textual query or prepared layout provides output names, while a numeric AST needs the descriptor to recover them. Full API type checking requires the model descriptor. Standalone conversion of a numeric response into named JSON without that context is undefined.
 
-The binary source form still transmits DSL source as a string. Names in the query program and arbitrary filter text remain string data even though binary map keys are numeric. Source profile 0.4 does not add a hidden name dictionary or numeric API identifiers. [AST profile 0.5](BINARY_QUERY.md) separately carries numeric API, method, argument, and field IDs. Its model binding and execution still belong to the future adapter.
+The legacy binary source form still transmits DSL source as a string. Names in the query program and arbitrary filter text remain string data even though binary map keys are numeric. Source profile 0.4 does not add a hidden name dictionary or numeric API identifiers. [AST profile 0.5](BINARY_QUERY.md) introduced numeric API, method, argument, and field IDs. Profile 0.6 implements their model binding and validation; application execution still belongs to the future adapter.
 
 Channel directions may use different representations, such as JSON input and MessagePack output. The selection is known before reading the corresponding body; guessing from the first bytes does not replace negotiation. In HTTP, incoming Content-Type and outgoing Accept are handled independently, and the response declares its actual Content-Type. Pipe formats are set during channel configuration. Encoding, framing, and delivery do not change the shared meaning of result, stream_item, or complete.
 

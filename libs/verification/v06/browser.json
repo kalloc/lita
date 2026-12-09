@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "assertions": 292,
+  "specialTypes": true,
+  "duplicateKeys": true,
+  "ownedBuffers": true,
+  "framing": true,
+  "lifecycle": true,
+  "legacyAssertions": 73,
+  "v06": {
+    "passed": true,
+    "assertions": 219,
+    "discovery": true,
+    "authorization": true,
+    "nativeWebCrypto": true,
+    "duplex": true,
+    "unions": true
+  },
+  "runtime": "browser",
+  "browserVersion": "158.0.8127.0",
+  "binarySource": "npm:@sparticuz/chromium",
+  "platform": "linux",
+  "arch": "x64",
+  "recordedAt": "2026-12-09T22:51:51.204Z"
+}

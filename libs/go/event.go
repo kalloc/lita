@@ -169,6 +169,9 @@ func validateEvent(event Map, profile Profile, direction Direction) error {
 	if !validProfile(profile) || direction > AnyDirection {
 		return errors.New("lita: unsupported profile or direction")
 	}
+	if profile == Session06 {
+		return validateEvent06(event, direction)
+	}
 	op, err := number(event[1], 1, 255)
 	if err != nil {
 		return err

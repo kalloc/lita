@@ -1,18 +1,20 @@
 # Lita: Model and Query Notation
 
-**Date:** 2026-12-09. **Language version:** notation-draft-0.4. **Status:** a design proposal; the parser, adapter generator, and executor are not implemented.
+**Date:** 2026-12-10. **Language version:** notation-draft-0.6. **Status:** the numeric descriptor, model binding, authorization, and update sessions are implemented in SDK 0.2; the textual parser, adapter generator, and executor are not implemented.
 
-Lita is an independent language with three constructs: `model` for data, `api` with `read` operations for server capabilities, and `request` for a specific client query. Explicit declaration of typed fields is the reference point for the model. Under the accepted refinement, nested selections use `{ ... }` blocks; this project defines filter, stream, and execution behavior.
+Lita is an independent language: `model`, `enum`, and `union` describe data; `api` declares `read` and `update` operations; `role` defines access; and `request` describes a specific client query. Explicit declaration of typed fields is the reference point for the model. Nested selections use `{ ... }` blocks; this project defines filter, stream, and execution behavior.
 
-The description language and binary representation are considered separately. This document takes precedence for the current textual notation proposal. The binary byte assignments, numeric maps, and lifecycle are defined separately in [NUMERIC_WIRE.md](NUMERIC_WIRE.md); [BINARY_QUERY.md](BINARY_QUERY.md) defines numeric AST 0.5.
+The description language and binary representation are considered separately. This document takes precedence for the current textual notation proposal. [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented session profile: mandatory discovery, optional JWT authorization, model binding, and duplex updates. It extends the numeric AST from [BINARY_QUERY.md](BINARY_QUERY.md) and the types, numeric maps, and base lifecycle from [NUMERIC_WIRE.md](NUMERIC_WIRE.md). Source profile 0.4 and AST profile 0.5 remain explicit compatibility profiles; a 0.6 session does not execute textual source.
 
-The protocol is transport-independent. One operation and event contract can be carried over HTTP, WebSocket, TCP, or a pipe. Binary frames and JSON streams are different representations of the same events. RPC calls and HTTP routes normalize to one plan; channel and format-selection rules are in [TRANSPORTS.md](TRANSPORTS.md).
+The protocol is transport-independent. One operation and event contract can be carried over HTTP, WebSocket, TCP, or a pipe. The implemented codec is MessagePack; named JSON remains the separate historical 0.3 representation. RPC calls and HTTP routes can normalize to one plan; proposed channel and format-selection rules are in [TRANSPORTS.md](TRANSPORTS.md).
 
-Version 0.4 replaces `pick(...)` with a terminal selection block `{ ... }`. This is the only full projection form in the active grammar. A selected field may have its own where and take pipeline before the block. Dotted paths remain shorthand for a simple projection; the field-numbering rule from version 0.2 is unchanged.
+Version 0.4 replaced `pick(...)` with a terminal selection block `{ ... }`, retained in 0.6. This is the only full projection form in the active grammar. A selected field may have its own where and take pipeline before the block. Dotted paths remain shorthand for a simple projection; the field-numbering rule from version 0.2 is unchanged. The source filter syntax below is a proposal; the current SDK does not execute it.
 
 ## 1. Documents and Examples
 
-- [pizza-model.lita](../pizza-model.lita) — pizzeria models and available read operations.
+- [pizza-model.lita](../pizza-model.lita) — pizzeria models, unions, read/update operations, and roles.
+- [PROTOCOL_0_6.md](PROTOCOL_0_6.md) — implemented discovery, authorization, updates, and exact numeric descriptor rules.
+- [pizza-session.json](../libs/contracts/pizza-session.json) — the exported numeric example descriptor and fingerprint.
 - [SERVER_ADAPTER.md](SERVER_ADAPTER.md) — server adapter generation for application types and handlers.
 - [TRANSPORTS.md](TRANSPORTS.md) — the universal protocol, RPC/HTTP and pipes, and response-format negotiation.
 - [JSON_STREAM.md](JSON_STREAM.md) — a JSON event-stream representation that preserves special types.
@@ -76,16 +78,17 @@ Renaming a field while retaining its number does not automatically preserve old 
 | `bool`, `string`, `bytes` | Boolean value, string, binary data |
 | `i32`, `u32`, `i64`, `u64` | An integer with an explicit range limit |
 | `f64` | A finite double-precision number |
-| `decimal` | An exact decimal value |
-| `Money`, `OrderStatus` | A declared model or enum |
+| `bigint`, `decimal` | An arbitrary-precision integer or exact decimal value |
+| `Money`, `OrderStatus`, `OrderLookup` | A declared model, enum, or named union |
 | `T?` | A value of T or explicit null |
 | `list<T>` | A finite collection as one ordinary value |
 | `stream<T, finite>` | Sequential emission with an expected end of the source |
 | `stream<T, open>` | Sequential emission without a promised natural end |
+| `void` | No application result; valid only as an update's root result type |
 
 `finite` does not mean a known item count, a snapshot, or a promised response deadline. Errors, a stalled source, cancellation, and deadlines require handling regardless of mode. `open` may end successfully or with an error.
 
-`stream<T, open>?` allows the stream itself to be absent. `stream<T?, open>` allows null as an item. A stream may be nested in a model or in an item of another stream. List fields and ordinary models remain ordinary values when a stream field is selected alongside them.
+In output types, `stream<T, open>?` allows the stream itself to be absent, and a stream may be nested in a model or in an item of another stream. `stream<T?, open>` allows null as an item. List fields and ordinary models remain ordinary values when a stream field is selected alongside them. Update input has one lane: a streamed input must be exactly a top-level `stream<T, mode>`, without an outer nullable marker or streams inside T. Ordinary arguments and unary input cannot contain streams.
 
 In the money example, `Money.minor` holds integer minor currency units; for RUB these are kopecks. The example's `at_ms` and `sent_at_ms` fields hold milliseconds of Unix time. These meanings are conventions of the demonstration model.
 
@@ -104,17 +107,66 @@ enum OrderStatus {
 
 Numbers are constant variant codes within an enum. A zero value is not created automatically. A selected variant literal is written `OrderStatus.ready`. An unknown code is not implicitly converted to a known variant or null; compatibility with future enum values must be specified before implementation.
 
-## 3. Server Query Contract
+### Named Union
+
+```text
+union OrderLookup {
+    1 order: Order;
+    2 payment: Payment;
+}
+```
+
+A union has explicitly numbered variants with unique names and strictly increasing positive IDs. Its binary value is `{1: variantId, 2: value}`. The chosen variant ID is stable: it is not renumbered when a query selects a subset of variants. For example, `lookup(id: "order-105") { order { id, status }, payment { id } }` selects variant 1 with an Order projection and variant 2 with a Payment projection. Fields inside either model payload still use local output slots starting at 1. Unknown or unselected variants are rejected. Named application unions are separate from the protocol's `Data | Ack | Nack` reply union.
+
+## 3. Server Operation Contract
 
 ```text
 api Pizza {
     read order(id: string) -> Order?;
     read orders(kitchen_id: string) -> stream<Order, finite>;
     read payment(order_id: string) -> Payment?;
+    read lookup(id: string) -> OrderLookup;
+
+    update set_order_status(input: OrderStatusChange) -> OrderEvent | Ack | Nack;
+    update adjust_stock(kitchen_id: string, input: stream<StockAdjustment, open>)
+        -> stream<StockBalance, open> | Ack | Nack;
+    update record_receipts(order_id: string, input: stream<Receipt, finite>)
+        -> void | Ack | Nack;
 }
 ```
 
-`api` is a named set of operations. `read` declares a read operation, its arguments, and its result type. Its implementation is bound in server code. All arguments are required in this initial version; a nullable type allows null as a value, but does not by itself allow the argument to be omitted. Default arguments are deferred.
+`api` is a named set of operations. `read` declares a read operation, its arguments, and its result type. `update` declares an operation that accepts a dedicated input value or stream. Implementations are bound in server code. All ordinary arguments and input object fields are required; a nullable type allows explicit null, not omission. Selected output slots are also required. Default arguments are deferred.
+
+In profile 0.6, reads return model or union projections, optionally wrapped in nullable/list/stream types. Updates may also return scalar data; `void` is valid only as an update's root result type. Inputs and outputs are validated against the declared types before application dispatch or delivery.
+
+`input` is a reserved update declaration keyword, separate from ordinary method arguments. In the exported descriptor, `kitchen_id` is an argument and the `stream<StockAdjustment, open>` type is the method's dedicated input type. Unary input is carried in the update event with implicit packet ID 0. Streamed input arrives through subsequent `input` events and ends with `input_end`. These events do not need a source-language expression naming a local stream; programmatic SDK APIs supply their values.
+
+The suffix `| Ack | Nack` describes protocol replies, not extra application models. The descriptor's result type is only `OrderEvent`, `stream<StockBalance, open>`, or `void` in the examples. The operation chooses acknowledgment mode `none`, `optional`, or `required`; data does not implicitly acknowledge a packet. An ACK means the handler applied it according to its declared durability policy. A NACK means it was not applied; code `MISSING` can report a skipped input packet ID. The event opcode discriminates application data, ACK, and NACK without an additional union wrapper.
+
+Input and output end independently. Normal completion waits for input closure, all root results and output streams, and required acknowledgments. Request cancellation permits unsettled input outcomes. An empty update projection suppresses all application output and resolves its root to null; `void` requires this projection. With acknowledgment mode `none`, only the ordinary lifecycle control events remain.
+
+### Discovery and Roles
+
+```text
+role guest {
+    allow PizzaVariant: read;
+}
+
+role operator {
+    allow *: read;
+    allow Order, StockBalance: update;
+}
+
+role admin {
+    allow *: *;
+}
+```
+
+Every 0.6 logical session starts with `discover` and `discovered`, even when authentication is disabled. The numeric descriptor contains model, API, union, enum, role, and auth metadata; the returned fingerprint binds subsequent queries to that descriptor. Discovery names are string values in numeric records, not string keys attached to application data.
+
+JWT authorization is optional. With `required = false`, the configured anonymous roles apply after discovery. With `required = true`, the session waits for a verified token. An optional upgrade is allowed only before the first data operation. Invalid supplied credentials fail the session without anonymous fallback. JWT role names select definitions from the trusted server descriptor; tokens cannot define grants. Issuer, audience, algorithms, anonymous roles, and trusted verification keys are deployment/export settings, not inferred from `role` declarations. Keys never appear in discovery.
+
+`*` in the entity position means any model; `*` in the mode position means any supported mode. Missing grants deny access, and grants from assigned roles combine. Reads require `read` on the method's declared entity and every selected result model. Updates require `update` on the method's entity and `read` on selected application result models; input DTO names do not add unrelated permissions. The method-to-entity binding is explicit in the exported descriptor. Row ownership and business constraints remain handler checks. The complete JWT profile and validation rules are in [PROTOCOL_0_6.md](PROTOCOL_0_6.md).
 
 An API operation does not fix a URL or network protocol. For example, Pizza.order can be exposed through RPC or GET/POST `/api/v1/order`. A full query with several branches and a single-operation route use the same models and generated operations. A single-operation HTTP route has root branch name result; arguments and the selection suffix map according to the [binding rules](TRANSPORTS.md). A pipe call requires neither HTTP headers nor a route.
 
@@ -320,7 +372,7 @@ The order's current status is a snapshot; subsequent events do not automatically
 
 In the demonstration API, live sources connect after access checks, emit new events from the moment of connection, and remain active until the query closes or the producer ends. A separate history read followed by a separate subscription does not promise gap-free delivery. Such a guarantee requires an agreed cursor or a unified snapshot+updates contract.
 
-A root containing a StreamRef is considered resolved. Overall complete waits for every root outcome and every declared stream. A finite order stream may finish while open event streams in already emitted orders remain active.
+A root containing a StreamRef is considered resolved. Overall complete waits for every root outcome and every declared stream. A finite order stream may finish while open event streams in already emitted orders remain active. Updates additionally wait for input closure and required acknowledgments, subject to the cancellation rules in section 3.
 
 ## 8. Minimal Grammar Outline
 
@@ -330,13 +382,25 @@ The following is an outline of the proposed constructs, not a finished formal pa
 model       = "model", name, "{", { field }, "}" ;
 field       = [ positive_integer ], name, ":", type, ";" ;
 enum        = "enum", name, "{", { positive_integer, name, ";" }, "}" ;
+union       = "union", name, "{", union_variant, { union_variant }, "}" ;
+union_variant = positive_integer, name, ":", type, ";" ;
 type        = type_base, [ "?" ] ;
 type_base   = primitive | name
             | "list", "<", type, ">"
             | "stream", "<", type, ",", mode, ">" ;
 mode        = "finite" | "open" ;
-api         = "api", name, "{", { read }, "}" ;
+api         = "api", name, "{", { read | update }, "}" ;
 read        = "read", name, "(", [ typed_arguments ], ")", "->", type, ";" ;
+update      = "update", name, "(", { typed_argument, "," },
+              "input", ":", type, ")", "->", update_reply, ";" ;
+typed_arguments = typed_argument, { ",", typed_argument } ;
+typed_argument = argument_name, ":", type ;
+update_reply = ( type | "void" ), [ "|", "Ack", "|", "Nack" ] ;
+role        = "role", name, "{", { grant }, "}" ;
+grant       = "allow", entities, ":", modes, ";" ;
+entities    = "*" | name, { ",", name } ;
+modes       = "*" | permission, { ",", permission } ;
+permission  = "read" | "update" ;
 request     = "request", [ name ], "{", branch, { branch }, "}" ;
 branch      = name, "=", call, operations, [ selection ], ";" ;
 call        = name, ".", name, "(", [ named_values ], ")" ;
@@ -344,20 +408,22 @@ operations  = { where }, [ take ] ;
 where       = "|>", "where", string_literal, string_literal, [ bindings ] ;
 bindings    = "with", "{", { name, ":", type, "=", literal, ";" }, "}" ;
 take        = "|>", "take", positive_integer ;
-selection   = "{", selection_item, { ",", selection_item }, "}" ;
+selection   = "{", [ selection_item, { ",", selection_item } ], "}" ;
 selection_item = name, [ alias ], operations, [ selection ]
                | dotted_path, [ alias ] ;
 alias       = "as", name ;
 dotted_path = name, ".", name, { ".", name } ;
 ```
 
-Branch names are unique within a request block. Field names are unique within a model, and computed numbers increase strictly according to the algorithm in section 2; enum codes are unique within their enum. The 0.2 change applies to model fields: enum codes are still explicit. All name references are resolved after reading the document, so model declaration order does not matter; field order within a model affects numbering.
+Branch names are unique within a request block. Field names are unique within a model, and computed numbers increase strictly according to the algorithm in section 2; enum codes are unique within their enum. Union variant IDs are explicit and strictly increasing. Model, enum, and union names cannot collide. All type references are resolved after reading the document, so model declaration order does not matter; field order within a model affects numbering. An `argument_name` cannot be the reserved word `input`. The `Ack` and `Nack` names in `update_reply` describe protocol outcomes and are not exported application variants.
 
-A `//` comment continues to the end of the line. A semicolon terminates a model field, read declaration, with parameter, or request root branch. Inside a selection, items are comma-separated; a trailing comma and an empty block are forbidden. An alias precedes operations and selection. No further stages may follow a selection in this version.
+A `//` comment continues to the end of the line. A semicolon terminates a model field, enum member, union variant, read/update declaration, grant, with parameter, or request root branch. Inside a selection, items are comma-separated; a trailing comma is forbidden. An empty root block is allowed only for an update that suppresses application output. Reads of models/unions require nonempty projections. An alias precedes operations and selection. No further stages may follow a selection in this version.
 
 Whether selection may be omitted in a root or nested pipeline is checked against the result type according to section 5. A nested pipeline begins with a direct field name; a multi-component dotted_path is used only for a pure projection. where and take are valid only for a non-null outer list/stream collection; this version does not include rules for handling a nullable collection before those stages. A selection recursively contains further selection_item values, so nesting depth is syntactically unbounded; the server limits the allowed cost and depth of a specific query.
 
-Filtering a single object, resolver arguments for an individual field, explicit joins, computed expressions, additional operators, inter-branch dependencies, writes, and transactions require further decisions. Version 0.4 covers recursive projection and where/take pipelines with a selection block over both read-returned collections and nested collections.
+Within a named union selection, item names denote variants and resolve to stable variant IDs. Their child selections project the variant payload; the ordinary model-field alias and pipeline rules do not rename a variant's identity. A 0.6 update operation has exactly one root branch, and its input is supplied through the dedicated SDK input channel rather than an ordinary named argument in `call`. The grammar describes declarations and projection syntax; it does not provide a textual parser or application stream producer.
+
+Filtering a single object, resolver arguments for an individual field, explicit joins, computed expressions, additional operators, inter-branch dependencies, and transaction policies require further decisions. The retained 0.4 query syntax covers recursive projection and where/take pipelines over read-returned and nested collections; 0.6 adds update declarations and protocol input/output lifecycle.
 
 ## 9. Schema, Generated Adapter, and Data Representations
 
@@ -365,15 +431,15 @@ An explicit model is compatible with arbitrary projection: the client selects a 
 
 The adapter reads selected values and allowed dependencies required for relationship keys, filters, and access checks. Suitable bindings can therefore avoid loading unneeded data. If a handler returns an already assembled full entity, generation alone cannot remove loading already performed: that optimization needs support from the handler or source.
 
-For the new [binary profile 0.4](NUMERIC_WIRE.md), result-record keys are numeric slots of a particular projection. After dotted paths are expanded and merged, each output field receives a slot 1..N in order of first occurrence; counting starts over at each nested level. Model field numbers and output slot numbers differ: for example, customer with model field ID 100 may occupy the second slot in `{ id, customer { name } }`. The plan retains the association between each slot, source field, alias, and child selection. Exact rules are in [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md).
+In binary profiles 0.4, 0.5, and 0.6, model result-record keys are numeric slots of a particular projection. After dotted paths are expanded and merged, each output field receives a slot 1..N in order of first occurrence; counting starts over at each nested level. Model field numbers and output slot numbers differ: for example, customer with model field ID 100 may occupy the second slot in `{ id, customer { name } }`. The plan retains the association between each slot, source field, alias, and child selection. Exact rules are in [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md); 0.6 adds the stable union variant IDs described above.
 
 One plan emits logical events. The selected encoder turns them into binary frames or JSON records under [JSON_STREAM.md](JSON_STREAM.md). Input query form and response form are independent. In HTTP, Accept selects response encoding; other bindings use channel configuration or negotiation. This does not change query semantics or stream lifecycle.
 
-A generic binary decoder parses types, values, and container boundaries without an API model. Restoring selected field names requires only the original query and its projection-numbering rules; a full model descriptor is optional for that task. Validating allowed fields and exact API types still requires the model contract. Aliases and the domain meaning of values cannot be recovered from a numeric tree without the original query or plan.
+A generic binary decoder parses types, values, and container boundaries without an API model. Restoring names from an original textual query uses that query and its projection-numbering rules. A numeric AST instead needs the descriptor or an already prepared layout to recover names. Validating allowed fields and exact API types requires the model contract, and the 0.6 session performs that binding. Aliases and the domain meaning of values cannot be recovered from a standalone numeric tree.
 
 A computed model field ID identifies the source field in a specific model version and is used by generated dispatch. Response slots allow that field to be selected multiple times under different aliases without duplicate map keys. Binary-profile root branches receive indices 1..N in declaration order; the branch name remains in the local plan. These rules do not change the model-numbering algorithm or claim compatibility with the Protobuf format.
 
-In [JSON profile lita-0.3](JSON_STREAM.md), output keys remain names and aliases. One validated plan can write named JSON or numeric binary 0.4; converting a standalone numeric response into named JSON requires that plan. The source query form retains DSL text as a string value: names inside query source and filters do not disappear. This change introduces neither a numeric AST nor API method and argument identifiers. [SERVER_ADAPTER.md](SERVER_ADAPTER.md) describes the generation and execution stages.
+In the historical [JSON profile lita-0.3](JSON_STREAM.md), output keys remain names and aliases. Converting a numeric response into that representation requires its plan and an application adapter; the SDK does not implement a 0.6 JSON binding. Source profile 0.4 retains DSL text as a string and introduced neither a numeric AST nor API method and argument identifiers. Profiles 0.5 and 0.6 use numeric API, method, argument, and field IDs; 0.6 obtains the descriptor through discovery. [SERVER_ADAPTER.md](SERVER_ADAPTER.md) describes the still-unimplemented generation and execution stages.
 
 ## Reference Sources
 

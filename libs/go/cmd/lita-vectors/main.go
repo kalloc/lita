@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"time"
 	"unicode/utf8"
 
 	lita "lita.local/sdk"
@@ -269,6 +270,9 @@ func profile(command map[string]any) (lita.Profile, error) {
 	if v == "0.4" {
 		return lita.Source04, nil
 	}
+	if v == "0.6" {
+		return lita.Session06, nil
+	}
 	return 0, errors.New("unknown profile")
 }
 func direction(value any, optional bool) (lita.Direction, error) {
@@ -294,6 +298,57 @@ func finishFlag(command map[string]any) (bool, error) {
 	}
 	return flag, nil
 }
+
+func jwtKeys(value any) ([]lita.JWTKey, error) {
+	if value == nil {
+		return nil, nil
+	}
+	items, err := array(value)
+	if err != nil {
+		return nil, err
+	}
+	keys := make([]lita.JWTKey, 0, len(items))
+	for _, item := range items {
+		record, ok := item.(map[string]any)
+		if !ok || len(record) != 3 {
+			return nil, errors.New("invalid JWT key record")
+		}
+		kid, ok := record["kid"].(string)
+		if !ok {
+			return nil, errors.New("missing JWT key ID")
+		}
+		algorithm, ok := record["alg"].(string)
+		if !ok {
+			return nil, errors.New("missing JWT algorithm")
+		}
+		key, err := bytesHex(record["key"])
+		if err != nil || hex.EncodeToString(key) != record["key"] {
+			return nil, errors.New("invalid lowercase key hex")
+		}
+		keys = append(keys, lita.JWTKey{Kid: kid, Algorithm: algorithm, Key: key})
+	}
+	return keys, nil
+}
+func clockAndLeeway(command map[string]any) (int64, int, error) {
+	now := time.Now().Unix()
+	if value, exists := command["now"]; exists {
+		var err error
+		now, err = jsonInt(value, 0, int64(lita.MaxSafeInteger))
+		if err != nil {
+			return 0, 0, err
+		}
+	}
+	leeway := int64(0)
+	if value, exists := command["leeway"]; exists {
+		var err error
+		leeway, err = jsonInt(value, 0, 60)
+		if err != nil {
+			return 0, 0, err
+		}
+	}
+	return now, int(leeway), nil
+}
+
 func execute(command map[string]any) (map[string]any, error) {
 	c := lita.DefaultCodec()
 	op, ok := command["op"].(string)
@@ -302,6 +357,129 @@ func execute(command map[string]any) (map[string]any, error) {
 	}
 	out := map[string]any{"ok": true}
 	switch op {
+	case "descriptor":
+		value, err := event(command["value"])
+		if err != nil {
+			return nil, err
+		}
+		descriptor, err := lita.NewDescriptor(value)
+		if err != nil {
+			return nil, err
+		}
+		out["contract"] = hex.EncodeToString(descriptor.Contract())
+	case "jwt_verify":
+		token, ok := command["token"].(string)
+		if !ok {
+			return nil, errors.New("missing token")
+		}
+		issuer, ok := command["issuer"].(string)
+		if !ok {
+			return nil, errors.New("missing issuer")
+		}
+		audience, ok := command["audience"].(string)
+		if !ok {
+			return nil, errors.New("missing audience")
+		}
+		keys, err := jwtKeys(command["keys"])
+		if err != nil {
+			return nil, err
+		}
+		items, err := array(command["roles"])
+		if err != nil {
+			return nil, err
+		}
+		roles := make([]string, len(items))
+		for i, item := range items {
+			text, ok := item.(string)
+			if !ok {
+				return nil, errors.New("invalid role name")
+			}
+			roles[i] = text
+		}
+		now, leeway, err := clockAndLeeway(command)
+		if err != nil {
+			return nil, err
+		}
+		principal, err := lita.VerifyJWT(token, lita.JWTConfig{Issuer: issuer, Audience: audience, Keys: keys, Roles: roles, Now: func() int64 { return now }, Leeway: leeway})
+		if err != nil {
+			return nil, err
+		}
+		out["subject"], out["roles"], out["expires_at"] = principal.Subject, principal.Roles, principal.ExpiresAt
+	case "protocol_session":
+		if value, exists := command["profile"]; exists && value != "0.6" {
+			return nil, errors.New("protocol_session requires profile 0.6")
+		}
+		side := "server"
+		if value, exists := command["side"]; exists {
+			var ok bool
+			side, ok = value.(string)
+			if !ok {
+				return nil, errors.New("invalid session side")
+			}
+		}
+		var descriptor *lita.Descriptor
+		if value, exists := command["descriptor"]; exists {
+			record, err := event(value)
+			if err != nil {
+				return nil, err
+			}
+			descriptor, err = lita.NewDescriptor(record)
+			if err != nil {
+				return nil, err
+			}
+		}
+		keys, err := jwtKeys(command["keys"])
+		if err != nil {
+			return nil, err
+		}
+		now, leeway, err := clockAndLeeway(command)
+		if err != nil {
+			return nil, err
+		}
+		session, err := lita.NewProtocolSession(lita.ProtocolSessionOptions{Side: side, Descriptor: descriptor, Keys: keys, Now: func() int64 { return now }, Leeway: leeway})
+		if err != nil {
+			return nil, err
+		}
+		steps, err := array(command["steps"])
+		if err != nil {
+			return nil, err
+		}
+		for _, value := range steps {
+			step, ok := value.(map[string]any)
+			if !ok {
+				return nil, errors.New("invalid session step")
+			}
+			if value, exists := step["now"]; exists {
+				now, err = jsonInt(value, 0, int64(lita.MaxSafeInteger))
+				if err != nil {
+					return nil, err
+				}
+			}
+			d, err := direction(step["direction"], false)
+			if err != nil {
+				return nil, err
+			}
+			message, err := event(step["event"])
+			if err != nil {
+				return nil, err
+			}
+			if err = session.Accept(d, message); err != nil {
+				return nil, err
+			}
+		}
+		finish, err := finishFlag(command)
+		if err != nil {
+			return nil, err
+		}
+		if finish {
+			if err = session.Finish(); err != nil {
+				return nil, err
+			}
+		}
+		out["state"], out["active_operations"], out["roles"], out["subject"] = session.State(), session.ActiveOperations(), session.Roles(), nil
+		if principal := session.Principal(); principal != nil {
+			out["subject"] = principal.Subject
+		}
 	case "encode":
 		v, err := untag(command["value"], 0)
 		if err != nil {

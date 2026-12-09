@@ -1,14 +1,15 @@
 import { createValueCodec, validateValue } from './codec.mjs';
 import { StreamRef, MAX_SAFE, MAX_U32, integer, fail } from './types.mjs';
+import { Descriptor } from './descriptor.mjs';
 
-export const Op = Object.freeze({ QUERY: 1, START: 16, RESULT: 17, ERROR: 18, STREAM_ITEM: 19, STREAM_END: 20, COMPLETE: 21, REJECT: 22, CREDIT: 32, CANCEL: 33 });
-export const CLIENT_OPS = new Set([1, 32, 33]);
-export const SERVER_OPS = new Set([16, 17, 18, 19, 20, 21, 22]);
+export const Op = Object.freeze({ QUERY: 1, DISCOVER: 2, AUTH: 3, UPDATE: 4, START: 16, RESULT: 17, ERROR: 18, STREAM_ITEM: 19, STREAM_END: 20, COMPLETE: 21, REJECT: 22, DISCOVERED: 23, AUTHENTICATED: 24, AUTH_ERROR: 25, ACK: 26, NACK: 27, CREDIT: 32, CANCEL: 33, INPUT: 34, INPUT_END: 35 });
+export const CLIENT_OPS = new Set([1, 2, 3, 4, 32, 33, 34, 35]);
+export const SERVER_OPS = new Set([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
 export const DEFAULT_PROFILE = '0.5';
 
 export function profileInfo(profile = DEFAULT_PROFILE) {
-  if (profile !== '0.4' && profile !== '0.5') fail('profile', 'unsupported Lita profile');
-  return Object.freeze({ profile, prefix: Uint8Array.of(0x4c, 0x49, 0x54, 0x41, 0, profile === '0.5' ? 5 : 4, 1, 0), subprotocol: `lita.v${profile}.msgpack`, mediaType: `application/vnd.lita.stream;version=${profile};codec=msgpack` });
+  if (!['0.4', '0.5', '0.6'].includes(profile)) fail('profile', 'unsupported Lita profile');
+  return Object.freeze({ profile, prefix: Uint8Array.of(0x4c, 0x49, 0x54, 0x41, 0, Number(profile.slice(2)), 1, 0), subprotocol: `lita.v${profile}.msgpack`, mediaType: `application/vnd.lita.stream;version=${profile};codec=msgpack` });
 }
 function exactMap(value, required, optional = [], what = 'record') {
   if (!(value instanceof Map)) fail('event', `${what} must be a numeric Map`);
@@ -46,11 +47,11 @@ function selection(value, depth = 0) {
     else uint(item, 'field ID');
   }
 }
-function branchRecord(value) {
+function branchRecord(value, allowEmpty = false) {
   exactMap(value, [1, 2, 3, 4], [], 'branch'); uint(value.get(1), 'API ID'); uint(value.get(2), 'method ID');
   if (!(value.get(3) instanceof Map)) fail('event', 'arguments must be a numeric Map');
   if (references(value.get(3)).length) fail('event', 'StreamRef not allowed in query arguments');
-  selection(value.get(4));
+  if (!(allowEmpty && Array.isArray(value.get(4)) && value.get(4).length === 0)) selection(value.get(4));
 }
 
 export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
@@ -62,17 +63,23 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
     19: [[11, 12, 9], [13]], 20: [[11, 14], [10]], 21: [[14, 15, 16], []],
     22: [[10], []], 32: [[11, 18], []], 33: [[17], [11]],
   };
+  if (profile === '0.6') Object.assign(rules, {
+    2: [[], []], 3: [[20], []], 4: [[4, 22], [5, 9]],
+    23: [[19, 24], []], 24: [[21], []], 25: [[10], []],
+    26: [[23], []], 27: [[23, 10], []], 34: [[23, 9], []], 35: [[23], []],
+  });
   if (!Number.isInteger(op) || !rules[op]) fail('event', 'unknown operation');
   if (direction && !(direction === 'client' ? CLIENT_OPS : SERVER_OPS).has(op)) fail('direction', 'event has wrong direction');
   exactMap(event, [1, 2, 3, ...rules[op][0]], [...rules[op][1], 255], 'event');
   const requestId = event.get(2);
   if (typeof requestId !== 'string' || requestId.length < 1 || requestId.length > 64 || /[^A-Za-z0-9._:-]/.test(requestId)) fail('event', 'invalid request ID');
   safe(event.get(3), 'seq');
-  if ([1, 16, 22].includes(op) && event.get(3) !== 0) fail('event', 'query/start/reject seq must be zero');
+  if ([1, 2, 4, 16, 22, 23].includes(op) && event.get(3) !== 0) fail('event', 'initial operation sequence must be zero');
+  if ([3, 24, 25].includes(op) && event.get(3) !== 1) fail('event', 'authentication sequence must be one');
   if (event.has(255) && !(event.get(255) instanceof Map)) fail('event', 'meta must be a numeric Map');
   for (const [key, value] of event) if (!(key === 9 && (op === 17 || op === 19)) && references(value).length) fail('event', 'StreamRef allowed only in result or stream_item data');
   switch (op) {
-    case 1: {
+    case 1: case 4: {
       const selected = event.get(4);
       if (profile === '0.4') {
         exactMap(selected, [1, 2], [], 'select');
@@ -84,11 +91,34 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
         if (!(selected.get(2) instanceof Uint8Array) || selected.get(2).length !== 32) fail('event', 'contract fingerprint must be bin32');
         const branches = selected.get(3);
         if (!Array.isArray(branches) || !branches.length) fail('event', 'branches must be a nonempty array');
-        branches.forEach(branchRecord);
+        if (op === 4 && branches.length !== 1) fail('event', 'update requires exactly one branch');
+        branches.forEach(value => branchRecord(value, op === 4));
       }
       if (event.has(5)) { exactMap(event.get(5), [], [1], 'options'); if (event.get(5).has(1)) integer(event.get(5).get(1), 0, 1, 'flow'); }
+      if (op === 4) integer(event.get(22), 0, 2, 'ack mode');
       break;
     }
+    case 2: break;
+    case 3: {
+      const token = event.get(20); text(token, true, 'JWT');
+      if (token.length > 16384 || /[^\x00-\x7f]/.test(token)) fail('event', 'invalid JWT encoding or length');
+      break;
+    }
+    case 23:
+      new Descriptor(event.get(19));
+      if (!(event.get(24) instanceof Uint8Array) || event.get(24).length !== 32) fail('event', 'contract fingerprint must be bin32');
+      break;
+    case 24: {
+      const principal = exactMap(event.get(21), [1, 2, 3], [], 'principal'); text(principal.get(1), true, 'subject');
+      const roles = principal.get(2);
+      if (!Array.isArray(roles) || new Set(roles).size !== roles.length) fail('event', 'principal roles must be a unique array');
+      roles.forEach(role => text(role, true, 'role')); safe(principal.get(3), 'expiry'); break;
+    }
+    case 25: errorRecord(event.get(10)); break;
+    case 26: integer(event.get(23), 0, 100000, 'packet ID'); break;
+    case 27: integer(event.get(23), 0, 100000, 'packet ID'); errorRecord(event.get(10)); break;
+    case 34: integer(event.get(23), 1, 100000, 'packet ID'); break;
+    case 35: integer(event.get(23), 0, 100000, 'last packet ID'); break;
     case 16: {
       const branches = event.get(6);
       if (!Array.isArray(branches) || !branches.length || branches.length > MAX_U32) fail('event', 'invalid start branches');
@@ -156,3 +186,32 @@ export function sourceQuery(requestId, source, { flow } = {}) {
   validateValue(event);
   return checkEvent(event, '0.4', 'client');
 }
+
+const controlEvent = (op, id, seq, entries = []) => {
+  const event = new Map([[1, op], [2, id], [3, seq], ...entries]); validateValue(event); return checkEvent(event, '0.6');
+};
+export const discover = id => controlEvent(Op.DISCOVER, id, 0);
+export async function discovered(id, descriptor) {
+  const parsed = descriptor instanceof Descriptor ? descriptor : new Descriptor(descriptor);
+  return controlEvent(Op.DISCOVERED, id, 0, [[19, parsed.value], [24, await parsed.fingerprint()]]);
+}
+export const auth = (id, token) => controlEvent(Op.AUTH, id, 1, [[20, token]]);
+export const authenticated = (id, principal) => controlEvent(Op.AUTHENTICATED, id, 1,
+  [[21, new Map([[1, principal.subject], [2, [...principal.roles]], [3, principal.expiresAt]])]]);
+export function update(requestId, contractHash, branches, { flow = 0, ackMode = 0, data } = {}) {
+  const selected = new Map([[1, 1], [2, contractHash], [3, branches]]);
+  const event = new Map([[1, Op.UPDATE], [2, requestId], [3, 0], [4, selected], [5, new Map([[1, flow]])], [22, ackMode]]);
+  if (data !== undefined) event.set(9, data);
+  validateValue(event); return checkEvent(event, '0.6', 'client');
+}
+export function updateBranch(api, method, args, fields = []) {
+  const result = new Map([[1, api], [2, method], [3, args], [4, fields]]);
+  validateValue(result); branchRecord(result, true); return result;
+}
+export const input = (id, seq, packetId, data) => controlEvent(Op.INPUT, id, seq, [[23, packetId], [9, data]]);
+export const inputEnd = (id, seq, lastPacketId) => controlEvent(Op.INPUT_END, id, seq, [[23, lastPacketId]]);
+export const ack = (id, seq, packetId) => controlEvent(Op.ACK, id, seq, [[23, packetId]]);
+export const nack = (id, seq, packetId, code, message, retryable) => {
+  const error = new Map([[1, code], [2, message]]); if (retryable !== undefined) error.set(3, retryable);
+  return controlEvent(Op.NACK, id, seq, [[23, packetId], [10, error]]);
+};

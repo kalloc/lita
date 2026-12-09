@@ -71,6 +71,10 @@ def main():
         conformance_path.unlink(missing_ok=True)
         run('conformance', [shared.python_executable(), str(ROOT / 'conformance/run.py'), '--languages', *languages, '--output', str(conformance_path)], ROOT, timeout=240)
         if conformance_path.exists(): report['conformance'] = json.loads(conformance_path.read_text(encoding='utf-8'))
+        v06_path = args.output / 'conformance-v06.json'
+        v06_path.unlink(missing_ok=True)
+        run('conformance-v06', [shared.python_executable(), str(ROOT / 'conformance/run_v06.py'), '--languages', *languages, '--output', str(v06_path)], ROOT, timeout=240)
+        if v06_path.exists(): report['conformanceV06'] = json.loads(v06_path.read_text(encoding='utf-8'))
     except Exception as error:
         report['passed'] = False
         report['stages'].append({'name': 'launcher', 'passed': False, 'error': str(error)})

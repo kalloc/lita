@@ -1,14 +1,39 @@
-# Lita MessagePack SDK 0.1: shared Go / JavaScript / Python contract
+# Lita MessagePack SDK 0.2: shared Go / JavaScript / Python contract
 
-This document defines the scope implemented by the libraries. All three implementations use standard MessagePack without WASM, records, or name dictionaries. The modules provide a codec, event validation, framing, numeric query construction, and operation lifecycle validation. Network I/O is left to the application: the same bytes work with WebSocket, an HTTP body, or a pipe. A query executor, DSL parser, model generator, and database adapters are outside this package.
+This document defines the scope implemented by the libraries. All three implementations use standard MessagePack without WASM, records, or hidden name dictionaries. SDK 0.2 adds descriptor binding, mandatory discovery, optional JWT authorization, role enforcement, duplex updates, and unions to the codec, framing, and lifecycle core. The full new wire contract is [PROTOCOL_0_6.md](../spec/PROTOCOL_0_6.md). Network I/O, database execution, textual DSL parsing, generated handlers, row ownership, and transaction policy remain application/binding responsibilities.
 
 ## Profiles
 
-- Profile `0.5` is explicitly selected by default: the numeric AST from `BINARY_QUERY.md`, format=1. Its envelope and responses use the numeric fields from `NUMERIC_WIRE.md`.
+- New session APIs use profile `0.6`: mandatory discovery, descriptor binding, optional JWT authorization, roles, duplex updates, and unions. Its prefix is `4c49544100060100`, subprotocol `lita.v0.6.msgpack`, and media type `application/vnd.lita.stream;version=0.6;codec=msgpack`.
+- Legacy standalone codecs and operation trackers retain profile `0.5` by default for source compatibility: the numeric AST from `BINARY_QUERY.md`, format=1. Its existing wire bytes and fixtures are preserved. Legacy operation-only trackers reject profile 0.6; use the session gate.
 - Profile `0.4` is available only through explicit configuration: `select={1:"lita/0.4",2:source}`. Select structures are not inferred.
 - Profile 0.5 introduces transport negotiation for the AST experiment: prefix hex `4c49544100050100`, WebSocket subprotocol `lita.v0.5.msgpack`, HTTP media type `application/vnd.lita.stream;version=0.5;codec=msgpack`.
 - For 0.4: prefix `4c49544100040100`, subprotocol `lita.v0.4.msgpack`, media type with `version=0.4`.
 - Other versions, codec IDs, and flags are rejected. A regular WebSocket payload is exactly one encoded event, without a LITA prefix or length.
+
+## Profile 0.6 session gate
+
+Every logical session begins with client discover2 and server discovered23. The exported numeric descriptor includes models, fields, methods, arguments, enums, unions, role grants, and authentication policy. Its contract hash is SHA-256 of deterministic SDK MessagePack encoding. The client recomputes it; the server checks its configured descriptor; subsequent queries and updates carry the same hash. The readable tagged export is [contracts/pizza-session.json](contracts/pizza-session.json); its JSON file bytes are not the hashed payload.
+
+Authorization can be optional, required, or disabled. Optional authorization starts with exactly the configured anonymous roles after discovery. Required authorization permits no anonymous roles and waits for auth3/authenticated24. An empty algorithm list disables auth messages. A supplied invalid token makes the session fail; there is no anonymous fallback. An authentication upgrade is allowed only once and before the first data operation.
+
+Compact JWS JWTs use `typ:"lita+jwt"`, configured `kid`, and the fully specified `Ed25519` or `HS256` algorithm. Keys are pinned to one algorithm: 32-byte Ed25519 public keys or HS256 secrets of at least 32 bytes. Verification checks the original signed input, canonical unpadded base64url, strict UTF-8/Unicode JSON without duplicate keys, required issuer/audience/subject/timestamps/roles, and known role names. NumericDates are nonnegative safe integers encoded with integer JSON lexemes; fractional/exponent forms are rejected. Token size is at most 16384 ASCII bytes, JSON depth at most 16, and clock leeway at most 60 seconds. No key is fetched from token-supplied URLs.
+
+Verified role names select server-configured grants. Entity 0 means any entity; modes `[0]` mean any supported mode, otherwise modes are read1 and/or update2. Reads require read permission on the method entity and every selected result model. Updates require update permission on the method entity and read permission on selected application results. Input DTO model names do not add unrelated entity grants. All declared arguments and input object fields are required; nullable types require explicit null. Unknown IDs, invalid field values, missing projection slots, and unknown/unselected union variants fail before dispatch.
+
+The server checks authenticated validity before new operations, input packets, and application output. Cancellation, input/output termination, acknowledgments, complete/reject, and a suppressed null root can finish already-started work after expiration. Application callbacks run only after successful acceptance. Protocol/security violations poison the logical session. Refresh requires a new logical session, not necessarily a new transport.
+
+Session states are new, discovering, discovered (waiting for required auth), authenticating, ready, and failed. Operations are tracked independently by requestId; the discovery control ID is reserved. At most 64 operations may be active and 4096 operation IDs may be used over a session's lifetime. IDs cannot be reused. Finish succeeds only in ready with no active operations.
+
+## Profile 0.6 updates and unions
+
+Update4 has one numeric AST branch, ackMode at key22, and optional initial input at key9. An ordinary input value has packet ID0 and an already-closed input side. A direct `stream<T,finite|open>` input instead uses input34 (`packetId` key23, data key9) and input_end35 (`lastPacketId` key23). Input packet IDs strictly increase, may have gaps, and are separate from consecutive envelope sequence numbers. Nested streams in input DTOs or arguments are rejected. Input and output close independently.
+
+The update reply union is `Data<T> | Ack | Nack`, discriminated by opcode. Result17/stream_item19 carry application data, ack26 carries a packet ID, and nack27 carries a packet ID plus error. Mode0 forbids acknowledgments; mode1 permits a subset; mode2 requires every ID through the declared final range, or unary packet0, to settle before normal completion. Code MISSING applies only to unreceived IDs within observed gaps or the final range; other nack codes refer to received packets. Duplicate/conflicting settlement fails. Data does not imply ack, and the SDK never acknowledges receipt automatically. Ack/nack consume no output credit.
+
+An empty update selection suppresses application data and requires a null root result. A void result requires this selection. Mode0 plus suppressed data returns only lifecycle controls. Complete waits for root/output outcomes, input closure, and required acknowledgments unless request cancellation permits unknown pending outcomes. Ack means the handler successfully applied a packet under its documented durability policy; durable deduplication and exactly-once effects are not supplied by the protocol.
+
+Application unions use `{1:variantId,2:value}` with stable positive variant IDs from discovery. The variant helper creates this numeric map without a new MessagePack extension. Union selections use variant IDs; projected fields inside a selected model variant use one-based output slots. Input packet IDs and final ranges are bounded by 100000; at most 100000 tracked input records are retained across active updates.
 
 ## Values and codec
 
@@ -20,7 +45,7 @@ Generic-value `encode/decode` are separate from `encode_event/decode_event`: a g
 - String: strict UTF-8; unpaired surrogates are forbidden on encode. BOM is preserved; there is no normalization.
 - Null, bool, bytes, and finite arrays. Unsupported objects, cycles, and undefined are forbidden.
 - Encoding sorts maps by numeric key and selects the shortest integer representation. This provides reproducible SDK vectors, not a new canonicalization/signature standard. The decoder accepts any order and valid non-shortest integer encodings.
-- Results are owned: encoded output and decoded bin leaves do not change after input mutation or another call. SDK 0.1 has no borrowed API.
+- Results are owned: encoded output and decoded bin leaves do not change after input mutation or another call. SDK 0.2 has no borrowed API.
 
 Extensions defined in [NUMERIC_WIRE.md](../spec/NUMERIC_WIRE.md), with unchanged bodies:
 
@@ -36,15 +61,15 @@ StreamRef ID >0, mode/order only 0/1; if the constructor permits omission, defau
 
 By default, one payload is <=1048576 bytes; depth <=64 (root depth0, each value/key inside a child container at depth+1); <=100000 nodes, including containers, scalars, and map keys. Headers/lengths/budgets are checked before allocation based on declared sizes. Exactly one value; trailing bytes are forbidden. Errors must be ordinary exceptions/errors, without panic/trap or an unhandled process crash.
 
-## Events
+## Shared event baseline and legacy profiles
 
-Envelope keys and allowed fields are exactly those in `NUMERIC_WIRE.md` §§4–6. Every envelope is a numeric map. Required fields are 1:op, 2:requestId, 3:seq. Validation rejects unknown keys except the allowed 255:meta. Meta is itself a numeric map. Nested control maps also have exact key sets.
+Profiles 0.4/0.5 use envelope keys and allowed fields from `NUMERIC_WIRE.md` §§4–6. Profile 0.6 extends those exact shapes with the discovery/auth/update events in [PROTOCOL_0_6.md](../spec/PROTOCOL_0_6.md). Every envelope is a numeric map. Required fields are 1:op, 2:requestId, 3:seq. Validation rejects unknown keys except allowed 255:meta. Meta is itself a numeric map. Nested control maps also have exact key sets.
 
 `requestId`: regex `^[A-Za-z0-9._:-]{1,64}$`. Seq/itemSeq/position/summary counts are generic nonnegative safe integers, not tagged/float, maximum 9007199254740991. Branch/stream IDs are positive u32. Query/start/reject have seq0. Other events may structurally have seq>=0; Operation checks the exact sequence.
 
 Directions: client = query1,credit32,cancel33; server = start16,result17,error18,stream_item19,stream_end20,complete21,reject22. The codec may optionally check direction; Operation always checks it.
 
-- query0.5 select exact keys1,2,3: format1; fingerprint bin32; nonempty array branches. Branch exact keys1,2,3,4: positive apiId/methodId, numeric args map, nonempty ordered selection. A selection item is a positive fieldId or map exact{1:fieldId,2:nonempty child selection}. Argument values may be generic Value, but without StreamRef; the application/future binding checks arguments/fields against the model. Repeated fieldId values in an ordered selection are allowed: output slots differ.
+- query0.5 select exact keys1,2,3: format1; fingerprint bin32; nonempty array branches. Branch exact keys1,2,3,4: positive apiId/methodId, numeric args map, nonempty ordered selection. A selection item is a positive fieldId or map exact{1:fieldId,2:nonempty child selection}. Argument values may be generic Value without StreamRef. The legacy API leaves model checks to the application; the 0.6 session performs descriptor binding. Repeated model field IDs in an ordered selection are allowed: output slots differ. Union variant selections must be unique.
 - query0.4 select exact keys1,2: notation `lita/0.4`, source nonempty string. Options absent/empty/{1:flow}; flow0 transport(default),1 credit.
 - start branches exactly [1,2,...,N], N>0; flow0/1.
 - error map exact mandatory1:nonempty string code,2:string message; optional3:bool retryable.
@@ -53,15 +78,15 @@ Directions: client = query1,credit32,cancel33; server = start16,result17,error18
 - credit items1..65535. cancel target0 request forbids streamId; target1 stream requires streamId.
 - StreamRef is permitted only under data of result/stream_item, recursively. Other event fields, including meta and query arguments, cannot declare references.
 
-The generic codec does not check the fingerprint against a published descriptor. Operation may receive `expectedContract` (32bytes), which it checks on query0.5. Without that setting, only the bin32 structure is checked; the application is responsible for selecting the correct contract before execution.
+The generic codec validates structure, not authorization. Legacy Operation may receive `expectedContract` (32bytes), which it checks on query0.5. The 0.6 session always verifies discovery and the operation fingerprint before binding and authorization.
 
 ## Framing
 
 Byte stream: prefix8, followed by repeated u32be payloadLength + encoded event. Length1..1048576. Incremental FrameDecoder.feed(chunk) returns all complete events immediately; it accepts arbitrary fragmentation, including one byte at a time and multiple frames per call. The incomplete-frame buffer is bounded by the maximum length. Payload memory is not allocated before the length is checked.
 
-FrameDecoder.finish() requires a complete prefix and no partial header/body. A prefix without events is valid at the framing level. Operation EOF semantics are checked separately. After finish or an error, the decoder is closed and further feed calls are rejected. Events from different operations are not mixed automatically; the application routes WebSocket events by requestId.
+FrameDecoder.finish() requires a complete prefix and no partial header/body. A prefix without events is valid at the framing level. Operation/session EOF semantics are checked separately. After finish or an error, the decoder is closed and further feed calls are rejected. Legacy applications route events to individual trackers; the 0.6 session routes operation IDs internally.
 
-## Operation: lifecycle without networking
+## Legacy Operation: lifecycle without networking
 
 One Operation/OperationTracker object tracks one operation and receives accept/apply(direction,event). It stores separate expected seq values for client/server, both starting at0. States are `new`, `pending` (query received), `active` (start), `complete`, `rejected`. An error makes the tracker unusable; subsequent accept/finish calls return an error. The caller invokes the tracker sequentially; concurrent access is not guaranteed.
 
@@ -79,6 +104,8 @@ One Operation/OperationTracker object tracks one operation and receives accept/a
 ## Helper API
 
 Each language documents idiomatic names. Minimum set: generic encode/decode; validate/encode/decode event; FrameEncoder/FrameDecoder or encodeFrames+incremental decoder; OperationTracker; extension types; helpers field(id,children?), branch(api,method,args,selection), query(requestId,contractHash,branches,flow?). Helpers construct numeric maps and apply the same validation.
+
+SDK 0.2 adds descriptor construction/validation/fingerprinting, JWT verification, a profile 0.6 session, tagged variants, and discover/discovered/auth/authenticated/update/input/input_end/ack/nack helpers. The JavaScript session and JWT APIs are asynchronous because they use WebCrypto; callers await acceptance before application dispatch.
 
 ## Shared test format (JSON, tests only)
 
@@ -119,3 +146,28 @@ Each implementation provides a CLI that reads NDJSON from stdin and writes exact
 The empty maps above illustrate only the command structure, not a valid event. Encode/encode_event/frame_encode return `{ok:true,hex}`. Decode/decode_event return `{ok:true,value}`. Frames returns `{ok:true,events:[Value,...]}`. Session returns `{ok:true,state}`. Session optionally accepts `expected_contract` (hex32bytes) and `descendants_of` (streamId): the response additionally includes `active_descendants:[id,...]`. An absent profile means0.5; an absent finish meanstrue. Direction is optional in the event codec and required in session steps. Generic encode/decode do not depend on profile.
 
 The shared launcher checks all producer/consumer pairs, exact test bytes and typed-value semantics, malformed messages, fragmentation, lifecycle, and cancellation. Each language also has its own test launcher; the unified run must not silently skip an unavailable language.
+
+### Profile 0.6 diagnostic commands
+
+The new commands are additional NDJSON operations. Keys below are diagnostic JSON, not MessagePack wire keys:
+
+```text
+descriptor:
+  value: TaggedMap
+  -> {ok:true, contract:hex32}
+
+jwt_verify:
+  token, issuer, audience, roles:[knownRoleNames], now:integerSeconds
+  keys:[{kid, alg:"HS256"|"Ed25519", key:lowercaseHex}]
+  leeway?:0..60
+  -> {ok:true, subject, roles, expires_at}
+
+protocol_session:
+  profile:"0.6", side?:"server"|"client" (default server)
+  descriptor:TaggedMap (required for server, optional expected descriptor for client)
+  keys:[{kid,alg,key:lowercaseHex}], now:integerSeconds, leeway?:0..60
+  steps:[{direction,event:TaggedValue,now?:integerSeconds}], finish?:boolean
+  -> {ok:true,state,active_operations,subject:null|string,roles:[strings]}
+```
+
+The session clock changes when a step supplies now; production APIs default to wall-clock time. Client tracking accepts the server principal assertion without signing secrets. Finish defaults to true. Errors return the usual nonempty error string without exposing JWTs or keys. [conformance/run_v06.py](conformance/run_v06.py) exercises these commands and all producer/consumer event pairs; the unified launcher includes it alongside the preserved legacy corpus.

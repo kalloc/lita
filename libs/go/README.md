@@ -1,6 +1,6 @@
 # Lita MessagePack for Go
 
-Local module `lita.local/sdk`, package `lita`. The implementation uses `github.com/vmihailenco/msgpack/v5 v5.4.1`; WASM and hidden record dictionaries are not used. The module has not yet been published to a registry. Shared wire contract: [SDK_CONTRACT.md](../SDK_CONTRACT.md).
+SDK **0.2.0**, local module `lita.local/sdk`, package `lita`. The implementation uses `github.com/vmihailenco/msgpack/v5 v5.4.1`; WASM and hidden record dictionaries are not used. The module has not yet been published to a registry. Shared contracts: [SDK_CONTRACT.md](../SDK_CONTRACT.md) and [profile 0.6](../../spec/PROTOCOL_0_6.md).
 
 ## Installation and execution
 
@@ -10,6 +10,7 @@ Go 1.22 or later is required. Verified with Go 1.27.5 on Linux amd64. From this 
 go mod download
 ./test.sh
 go run -buildvcs=false ./examples/stream
+go run -buildvcs=false ./examples/session
 ```
 
 If `go` in PATH refers to a different program, set `LITA_GO=/absolute/path/to/go` for the launcher. To use the package from another local module:
@@ -78,11 +79,54 @@ A `nil` interface represents null. `float32`, NaN/Inf, string-keyed maps, arbitr
 - `NewFrameDecoder(profile)`, `Feed(chunk)`, `Finish()`: incremental decoding with arbitrary fragmentation and delivery of complete events. Further Feed calls are rejected after an error or Finish.
 - `NewOperation(profile, expectedContract)`, `Apply(direction,event)`, `State()`, `ActiveDescendants(streamID)`, `Finish()`: query/start/results/streams/credit/cancel/complete/reject validation.
 
-For WebSocket, send `EncodeEvent` bytes as one message. For an HTTP body/pipe, use the prefix + length-prefixed frames. Transport, authorization, queue backpressure, and resolver execution remain the application's responsibility.
+For WebSocket, send `EncodeEvent` bytes as one message. For an HTTP body/pipe, use the prefix + length-prefixed frames. Transport I/O, queue backpressure, and resolver execution remain the application's responsibility. Profile 0.6 uses the session authorization gate below; legacy operation-only APIs retain their earlier behavior.
 
 Operation retains independent client/server seq values, root outcomes, and every declared stream ID. Ending a parent stream does not close its descendants. Cancel only records the command: `ActiveDescendants` returns the active subtree IDs so the application can cancel its tasks/contexts, including descendants of an already closed parent. The application then emits separate terminal events. Cancel allows items already in flight; complete checks the actual counters and termination of all streams. The library does not close the WebSocket.
 
-For `AST05` queries, `expectedContract=nil` checks only the fingerprint's structure. With a 32-byte setting, an `AST05` query must contain those same bytes. `Source04` does not carry a fingerprint. Descriptor matching, filters, an executor, and model code generation are not implemented in this package.
+For `AST05` queries, `expectedContract=nil` checks only the fingerprint's structure. With a 32-byte setting, an `AST05` query must contain those same bytes. `Source04` does not carry a fingerprint. These legacy operations do not bind IDs to a model. Profile 0.6 adds descriptor binding and permissions. Filters, an executor, and model code generation remain application work.
+
+## Profile 0.6 sessions
+
+`Session06` selects the new codec/framing profile. `NewProtocolSession` enforces mandatory discovery, optional JWT authorization, model types, role grants, and duplex update lifecycles. `NewOperation(Session06, ...)` rejects attempts to bypass this session gate. Existing 0.4/0.5 helpers and their wire bytes remain compatible.
+
+Load the numeric schema using `NewDescriptor(schema)`. This checks IDs, names, referenced types, method modes, role grants, and auth metadata. `descriptor.Wire()` returns an owned copy, and `descriptor.Contract()` returns the SHA-256 of its deterministic MessagePack encoding. Every query and update carries that fingerprint.
+
+```go
+session, err := lita.NewProtocolSession(lita.ProtocolSessionOptions{
+    Descriptor: descriptor,
+    Keys: []lita.JWTKey{
+        {Kid: "service-key", Algorithm: "Ed25519", Key: trustedPublicKey},
+    },
+})
+if err != nil { return err }
+
+if err := session.Accept(lita.ClientToServer, lita.Discover("control-1")); err != nil {
+    return err
+}
+discovery := lita.Discovered("control-1", descriptor)
+if err := session.Accept(lita.ServerToClient, discovery); err != nil { return err }
+// Encode discovery with Session06 and send it through the chosen transport.
+```
+
+The descriptor controls whether authentication is required. Optional auth makes the discovered session ready with exactly its anonymous roles. An empty role list grants no access. Empty advertised algorithms disable authorization and reject auth messages. If algorithms are advertised, the server must configure a corresponding trusted key for each. A client creates `NewProtocolSession(ProtocolSessionOptions{Side:"client"})` without signing secrets and checks the received discovery fingerprint.
+
+JWTs use compact JWS with protected `alg`, `kid`, and `typ:"lita+jwt"`. Supported algorithms are **Ed25519** and **HS256**, implemented with Go's standard crypto packages. Ed25519 takes a 32-byte public key; HS256 requires a secret of at least 32 bytes. `NewJWTVerifier`/`VerifyJWT` validate the signature, issuer, audience, required time claims, and known unique role names. Duplicate JSON keys, malformed Unicode, fractional/exponent NumericDates, unsigned tokens, untrusted key URLs, and algorithm/key mismatches fail. The server rechecks time validity before new operations, input packets, and application output. `Now` and `Leeway` support deterministic tests; production defaults to the wall clock and zero leeway.
+
+After accepting `Auth`, the server can obtain `session.PendingPrincipal()` and pass that verified identity to `Authenticated`. The response must match the verified token; accepting it installs `session.Principal()`. Both accessors return copies. Authentication can occur once and only before the first data operation. Invalid authentication fails the logical session. Refresh starts a new logical session; it does not itself close a transport.
+
+### Updates, acknowledgments, and unions
+
+`UpdateBranch` allows an empty result selection. `Update(id, hash, branch, ackMode, input...)` constructs the operation: omit the final input argument for a declared stream input; supply exactly one value for ordinary input, including explicit nil for a nullable input. Its packet ID is 0. Stream inputs use `Input` with increasing packet IDs 1..100000 and `InputEnd` with the final packet ID. Gaps are allowed; envelope sequence numbers remain consecutive.
+
+The server can interleave ordinary results, stream items, `Ack`, and `Nack`. `AckNone` forbids confirmations, `AckOptional` permits them, and `AckRequired` requires settlement of every packet through the declared final ID before normal completion. `MISSING` nacks identify unreceived IDs in an observed gap. Other nacks identify received packets that were not applied. The SDK never acknowledges on receipt: the application emits an ack after its documented write policy succeeds. Data output does not imply an ack.
+
+Input and output end independently. Empty output selections require a null root result, permit no application data, and can still carry acknowledgments. `complete` waits for input closure, all root and stream outcomes, and required acknowledgments; request cancellation permits unknown remaining packet outcomes. Cancellation and terminal housekeeping may finish already-started work after token expiry.
+
+Protocol reply variants use event opcodes as their discriminator. Application unions use `Variant(id, value)` to construct `{1:variantId,2:value}`. Union variant IDs stay fixed; fields inside a selected model variant use one-based projection slots. Unknown or unselected variants fail.
+
+`session.Accept` must succeed **before** dispatching data to a handler. Permission checks include the method entity and every selected result model; input DTO type names do not add unrelated entity grants. Object ownership, business validation, transactions, and idempotency remain handler responsibilities. Session failures are terminal. `Finish()` requires discovery/authentication to be complete and no unfinished operations. The session bounds active operations to 64, lifetime operation IDs to 4096, and retained input packet records to 100000 across active updates.
+
+The runnable [session example](examples/session/main.go) demonstrates discovery with authorization disabled, streamed input/output, a missing packet nack, explicit application acknowledgments, and independent completion.
 
 ## Tests and interop CLI
 
@@ -95,3 +139,5 @@ printf '%s\n' '{"op":"encode","value":["int","42"]}' | /tmp/lita-go-vectors
 The CLI reads NDJSON from stdin and replies with one JSON line per command, without additional stdout messages. The diagnostic value format and all commands are defined in the shared SDK contract. An error in one command does not terminate the process. This JSON is not the application wire protocol.
 
 Unit tests check exact encodings and numeric/extension boundaries, truncated messages, duplicate keys using different integer encodings, invalid UTF-8/float32/extensions, limits, owned buffers, every framing split, EOF, closed decoders/trackers, credit, cancel races, and live descendants of a terminated stream. The shared cross-language launcher is in the parent directory and checks producers/consumers from all three languages.
+
+Profile 0.6 tests additionally cover HS256 and Ed25519, strict JWT parsing and redacted errors, discovery gates, nested permission checks, DTO type validation, named unions, packet gaps and acknowledgment policies, both half-close orders, expiration and clock rollback, active-operation bounds, and the shared packet budget. Run the cross-language profile 0.6 corpus with `python3 ../conformance/run_v06.py --languages go` from this directory.

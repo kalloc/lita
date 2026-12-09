@@ -1,5 +1,6 @@
-// Lita notation draft 0.4, 2026-12-09.
-// Proposed language: no parser or executor is implemented yet.
+// Lita notation draft 0.6, 2026-12-10.
+// Numeric discovery, binding, roles and update sessions are implemented in SDK 0.2.
+// The textual parser and generated application executor are not implemented yet.
 // Model field numbers are optional: start at 1, then previous + 1.
 // An explicit number must be greater than the previous resolved number.
 // Resolved field IDs belong to this model version; enum codes stay explicit.
@@ -115,6 +116,31 @@ model Conversation {
     new_messages: stream<Message, open>;
 }
 
+model OrderStatusChange {
+    id: string;
+    status: OrderStatus;
+}
+
+model StockAdjustment {
+    ingredient_id: string;
+    delta: decimal;
+}
+
+model MessageInput {
+    conversation_id: string;
+    text: string;
+}
+
+model Receipt {
+    id: string;
+    accepted: bool;
+}
+
+union OrderLookup {
+    1 order: Order;
+    2 payment: Payment;
+}
+
 api Pizza {
     read order(id: string) -> Order?;
 
@@ -131,7 +157,53 @@ api Pizza {
     // These two reads do not promise a gap-free handoff between them.
     read order_history(order_id: string) -> stream<OrderEvent, finite>;
     read order_changes(order_id: string) -> stream<OrderEvent, open>;
+
+    read lookup(id: string) -> OrderLookup;
+
+    // input is the dedicated input value/channel, separate from ordinary args.
+    // Ack/Nack are protocol reply variants; data does not implicitly acknowledge.
+    update set_order_status(input: OrderStatusChange) -> OrderEvent | Ack | Nack;
+    update adjust_stock(kitchen_id: string, input: stream<StockAdjustment, open>)
+        -> stream<StockBalance, open> | Ack | Nack;
+    update send_messages(input: stream<MessageInput, open>)
+        -> stream<Message, open> | Ack | Nack;
+    update record_receipts(order_id: string, input: stream<Receipt, finite>)
+        -> void | Ack | Nack;
 }
+
+role guest {
+    allow PizzaVariant: read;
+}
+
+role reader {
+    allow *: read;
+}
+
+role customer {
+    allow Money, Profile, User, Customer, OrderItem, OrderEvent, Order,
+          Payment, PizzaVariant, Message, ConversationParticipant, Conversation: read;
+    allow Message: update;
+}
+
+role operator {
+    allow *: read;
+    allow Order, StockBalance: update;
+}
+
+role ingest {
+    allow Order: update;
+}
+
+role admin {
+    allow *: *;
+}
+
+// Export settings in libs/contracts/pizza-session.json:
+// - Discovery is required for every logical session.
+// - JWT authorization is optional; anonymous sessions receive role guest.
+// - JWT issuer https://pizza.example, audience lita:pizza, type lita+jwt.
+// - Accepted signature algorithms: Ed25519 and HS256 with configured trusted keys.
+// - An update chooses ackMode none / optional / required in its request.
 
 // Lifecycle contract of this demonstration API:
 // - Live fields and order_changes start when their server source attaches.

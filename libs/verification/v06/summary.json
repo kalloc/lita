@@ -1,0 +1,193 @@
+{
+  "format": "lita-sdk-tests/1",
+  "startedAt": "2026-12-09T22:51:47.417405+00:00",
+  "languages": [
+    "go",
+    "js",
+    "python"
+  ],
+  "passed": true,
+  "stages": [
+    {
+      "name": "unit-go",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-go.log"
+    },
+    {
+      "name": "unit-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-js.log"
+    },
+    {
+      "name": "types-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "types-js.log"
+    },
+    {
+      "name": "browser-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "browser-js.log"
+    },
+    {
+      "name": "unit-python",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-python.log"
+    },
+    {
+      "name": "conformance",
+      "passed": true,
+      "exitCode": 0,
+      "log": "conformance.log"
+    },
+    {
+      "name": "conformance-v06",
+      "passed": true,
+      "exitCode": 0,
+      "log": "conformance-v06.log"
+    }
+  ],
+  "browser": {
+    "passed": true,
+    "assertions": 292,
+    "specialTypes": true,
+    "duplicateKeys": true,
+    "ownedBuffers": true,
+    "framing": true,
+    "lifecycle": true,
+    "legacyAssertions": 73,
+    "v06": {
+      "passed": true,
+      "assertions": 219,
+      "discovery": true,
+      "authorization": true,
+      "nativeWebCrypto": true,
+      "duplex": true,
+      "unions": true
+    },
+    "runtime": "browser",
+    "browserVersion": "158.0.8127.0",
+    "binarySource": "npm:@sparticuz/chromium",
+    "platform": "linux",
+    "arch": "x64",
+    "recordedAt": "2026-12-09T22:51:51.204Z"
+  },
+  "conformance": {
+    "format": "lita-sdk-conformance-result/1",
+    "startedAt": "2026-12-09T22:51:51.619258+00:00",
+    "languages": [
+      "go",
+      "js",
+      "python"
+    ],
+    "passed": true,
+    "checks": 2316,
+    "failures": [],
+    "producerConsumer": {
+      "go->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "go->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "go->python": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->python": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->python": {
+        "checks": 84,
+        "passed": 84
+      }
+    },
+    "corpus": {
+      "sha256": "d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db",
+      "values": 84,
+      "invalid_wire": 149,
+      "commands": 203
+    },
+    "finishedAt": "2026-12-09T22:51:52.580247+00:00"
+  },
+  "conformanceV06": {
+    "format": "lita-conformance-result/0.6",
+    "startedAt": "2026-12-09T22:51:52.665954+00:00",
+    "languages": [
+      "go",
+      "js",
+      "python"
+    ],
+    "passed": true,
+    "checks": 1170,
+    "failures": [],
+    "producerConsumer": {
+      "go->go": {
+        "checks": 41,
+        "passed": 41
+      },
+      "js->go": {
+        "checks": 41,
+        "passed": 41
+      },
+      "python->go": {
+        "checks": 41,
+        "passed": 41
+      },
+      "go->js": {
+        "checks": 41,
+        "passed": 41
+      },
+      "js->js": {
+        "checks": 41,
+        "passed": 41
+      },
+      "python->js": {
+        "checks": 41,
+        "passed": 41
+      },
+      "go->python": {
+        "checks": 41,
+        "passed": 41
+      },
+      "js->python": {
+        "checks": 41,
+        "passed": 41
+      },
+      "python->python": {
+        "checks": 41,
+        "passed": 41
+      }
+    },
+    "corpus": {
+      "sha256": "a5e397dbffdb8aea838d88dc2b4fb1b53f0893af4e52f7bf67269d2025236f64",
+      "events": 41,
+      "commands": 219
+    },
+    "finishedAt": "2026-12-09T22:51:54.388514+00:00"
+  },
+  "finishedAt": "2026-12-09T22:51:54.420776+00:00"
+}

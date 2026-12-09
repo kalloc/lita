@@ -1,4 +1,41 @@
-# Lita SDK 0.1.0: verification results
+# Lita SDK: verification results
+
+## SDK 0.2.0 and session profile 0.6
+
+Verified on **2026-12-10 (Europe/Moscow)**. All seven stages passed: Go unit tests,
+Node unit tests, TypeScript declarations, real Chromium, Python unit tests, the
+legacy cross-language corpus, and the new session-profile corpus.
+
+| Scope | Result |
+| --- | --- |
+| Legacy profiles 0.4/0.5 | 2316 shared checks, zero failures |
+| Discovery/auth/updates/unions profile 0.6 | 1170 shared checks, zero failures |
+| Real Chromium 158.0.8127.0 | 292 assertions: 73 legacy and 219 new profile assertions |
+| Binary event compatibility | 41 new events across every Go/JS/Python producer-consumer pair |
+| New reference exchanges | Five complete exchanges validated by both server and client sessions |
+
+The 0.6 corpus covers mandatory discovery, optional/required/disabled JWT auth,
+anonymous roles, HS256 and Ed25519 signatures, malformed tokens, algorithm/key
+binding, time checks including clock rollback, nested access permissions, typed
+arguments and DTOs, unary/duplex updates, every ack policy, missing packets,
+independent half-close, cancellation with unsettled input, and named unions.
+Language tests additionally check input ownership, asynchronous JS sequencing,
+and the active-operation, operation-ID, and global input-record limits.
+
+Receipts: [summary.json](verification/v06/summary.json),
+[browser.json](verification/v06/browser.json), and
+[source-sha256.json](verification/v06/source-sha256.json).
+The source manifest records the implementation and fixtures used for this run.
+The current [shared generator](conformance/generate_v06.py) reproduces the
+[descriptor](contracts/pizza-session.json) and [corpus](conformance/v06_cases.json).
+
+The five [session examples](../examples/session/README.md) include committed
+binary captures and annotated hex. Their generator checks every byte span and
+both session perspectives. The original profile 0.5 example captures and their
+manifests remain byte-for-byte unchanged. No database or production network
+transport is exercised by these protocol-core tests.
+
+## Historical SDK 0.1.0 snapshot
 
 **English-only update verified on 2026-12-09T19:39:44.841353+00:00. All six stages of the shared launcher completed successfully.** Documentation, examples and package metadata are in English. Unicode fixture values and protocol behavior are unchanged.
 

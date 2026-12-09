@@ -18,7 +18,7 @@ _REQUEST_ID = re.compile(r"[A-Za-z0-9._:-]{1,64}\Z", re.ASCII)
 
 
 def check_profile(profile):
-    if profile not in ("0.4", "0.5"):
+    if profile not in ("0.4", "0.5", "0.6"):
         raise LitaError("unsupported Lita profile")
     return profile
 
@@ -53,8 +53,8 @@ def _error(value):
         raise LitaError("error.retryable must be bool")
 
 
-def _selection(value):
-    if type(value) is not list or not value:
+def _selection(value, allow_empty=False):
+    if type(value) is not list or (not value and not allow_empty):
         raise LitaError("selection must be nonempty array")
     for item in value:
         if type(item) is int:
@@ -65,7 +65,7 @@ def _selection(value):
             _selection(item[2])
 
 
-def _query_select(value, profile):
+def _query_select(value, profile, allow_empty=False):
     if profile == "0.4":
         _record(value, {1, 2}, name="source select")
         if value[1] != "lita/0.4" or type(value[2]) is not str or not value[2]:
@@ -84,7 +84,7 @@ def _query_select(value, profile):
         _uint(item[2], 0xFFFFFFFF, 1, "method ID")
         if type(item[3]) is not dict:
             raise LitaError("arguments must be numeric map")
-        _selection(item[4])
+        _selection(item[4], allow_empty)
 
 
 def stream_references(value):
@@ -102,6 +102,9 @@ def stream_references(value):
 def validate_event(event, profile=DEFAULT_PROFILE, direction=None):
     """Check one complete event. Lifecycle and application schema are separate."""
     check_profile(profile)
+    if profile == "0.6":
+        from .events_v06 import validate_event_v06
+        return validate_event_v06(event, direction)
     validate_value(event)
     if type(event) is not dict or not {1, 2, 3} <= event.keys():
         raise LitaError("event must be a numeric map with op/requestId/seq")
@@ -215,7 +218,7 @@ def field(field_id, children=None):
 def branch(api_id, method_id, arguments, selection):
     value = {1: api_id, 2: method_id, 3: arguments, 4: selection}
     validate_value(value)
-    _query_select({1: 1, 2: bytes(32), 3: [value]}, "0.5")
+    _query_select({1: 1, 2: bytes(32), 3: [value]}, "0.5", allow_empty=True)
     if any(stream_references(arguments)):
         raise LitaError("query arguments cannot contain StreamRef")
     return value

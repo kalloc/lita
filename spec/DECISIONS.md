@@ -1,8 +1,21 @@
 # Decisions, questions, and the next stage
 
-**Started:** 2026-12-04. **Updated:** 2026-12-09. **Status:** design decision log; protocol SDKs 0.1.0 are implemented for wire 0.5 and explicitly selected source profile 0.4.
+**Started:** 2026-12-04. **Updated:** 2026-12-10. **Status:** design decision log; SDKs 0.2.0 implement profile 0.6 sessions and retain legacy numeric AST 0.5 and explicitly selected source 0.4.
 
-> The exact executable SDK contract is [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md): MessagePack, wire **0.5** with a numeric AST by default, and wire **0.4** with textual source when explicitly selected. It defines the prefix, WebSocket subprotocol, media type, validation, and limits. The AST structure is described in [BINARY_QUERY.md](BINARY_QUERY.md); numeric envelopes and output slots are in [NUMERIC_WIRE.md](NUMERIC_WIRE.md) and [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md). The same numeric wire document consolidates the base types and lifecycle; [TRANSPORTS.md](TRANSPORTS.md) and [JSON_STREAM.md](JSON_STREAM.md) contain the preceding transport and named JSON profiles. The current status below takes precedence over historical sections.
+> [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented discovery, authorization, binding, update, and union session contract. [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) documents the SDK boundary, including the retained **0.5** codec default and explicitly selected **0.4** source profile. New session APIs use **0.6**. The AST structure is described in [BINARY_QUERY.md](BINARY_QUERY.md); numeric envelopes and output slots are in [NUMERIC_WIRE.md](NUMERIC_WIRE.md) and [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md). [TRANSPORTS.md](TRANSPORTS.md) describes proposed bindings, and [JSON_STREAM.md](JSON_STREAM.md) retains the historical named JSON profile. Current decisions take precedence over historical sections.
+
+## Current addition: discovery, optional authorization, and updates
+
+| ID | Decision | Rationale and status |
+| --- | --- | --- |
+| D-25 | Mandatory discovery in every 0.6 logical session | Implemented numeric descriptor and deterministic fingerprint expose models, APIs, unions, enums, role grants, and auth settings before operations. Legacy 0.4/0.5 do not gain an implicit handshake. |
+| D-26 | Optional JWT authorization with explicit anonymous roles | The user clarified that authorization is optional. Required sessions wait for auth; optional sessions use configured anonymous roles. Invalid supplied credentials fail the session. Trusted keys and strict claims validation select known server roles; no token-defined grants or anonymous fallback. |
+| D-27 | Entity and mode permissions, default deny | Roles grant `read`/`update`; entity and mode wildcards are explicit. Selected nested output models also require read access. Object ownership and business constraints remain handler checks. |
+| D-28 | Unary or streaming input, independent output | Updates have exactly one branch and a reserved input channel separate from ordinary arguments. Input closure, output closure, and final completion are tracked independently. The SDK validates values and lifecycle before application dispatch. |
+| D-29 | `Data<T> | Ack | Nack` protocol replies | Existing/new event opcodes discriminate replies. Acknowledgment modes are none/optional/required; data does not implicitly acknowledge. ACK means applied under handler policy. Empty projections support acknowledgment-only or application-silent responses. |
+| D-30 | Named application unions with stable variant IDs | Numeric `{1: variantId, 2: value}` values and variant-ID selections are implemented. Model fields inside a variant still use projection slots. No extra MessagePack extension or repeated type-name keys are needed. |
+
+The shared [0.6 corpus](../libs/conformance/v06_cases.json) covers these rules and their failure cases. Generated application executors, source parsing, filter execution, and network adapters remain outside SDK 0.2.
 
 ## Current decision: standard MessagePack and three SDKs
 
@@ -10,12 +23,12 @@
 | --- | --- | --- |
 | D-21 | Standard MessagePack without WASM for the current libraries | The user selected MessagePack after the measurements. Libraries with numeric map keys and explicit type extensions are implemented. |
 | D-22 | Libraries for Go, JavaScript/TypeScript, and Python | The languages were specified by the user. All three SDKs are implemented; JavaScript works in Node and browsers. Code, dependencies, and launchers are in [libs/](../libs/README.md). |
-| D-23 | Wire 0.5 with a numeric AST is the default SDK profile; source 0.4 is enabled explicitly | The `select` structures are incompatible and are not inferred from contents. Exact version-to-transport bindings are defined in [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md). |
+| D-23 | The legacy codec API retains numeric AST 0.5 by default; source 0.4 is enabled explicitly | The `select` structures are incompatible and are not inferred from contents. New session APIs use 0.6 under D-25; exact version-to-transport bindings are defined in the corresponding contracts. |
 | D-24 | Shared protocol core: codec, helpers, framing, and lifecycle | Implemented features include value and event validation, `StreamRef`/`I64`/`U64`/`BigInt`/`Decimal`, nested numeric selections, incremental frames, result and stream tracking, credit, cancel, and complete/reject. |
 
-The full shared corpus performs **2316 checks**, including exchange between every implementation pair. Cases and launcher: [libs/conformance/](../libs/conformance/cases.json) and [libs/run_tests.py](../libs/run_tests.py). This verifies the protocol core; earlier codec-only benchmark figures are not measurements of full SDK performance.
+The legacy shared corpus performs **2316 checks**, including exchange between every implementation pair; 0.6 has an additional corpus. Cases and launcher: [libs/conformance/](../libs/conformance/cases.json) and [libs/run_tests.py](../libs/run_tests.py). This verifies the protocol core; earlier codec-only benchmark figures are not measurements of full SDK performance.
 
-The SDK checks numeric AST structure and, when `expectedContract` is configured, fingerprint equality. Binding IDs to the model, the notation parser, query and filter execution, the server adapter generator, and network sockets are not yet implemented. Cancellation records intent; the application interrupts its computations and sends terminal events. The library does not close the connection itself.
+The legacy operation API checks numeric AST structure and optional `expectedContract` equality. The 0.6 session also binds IDs, inputs, and projections to the discovered descriptor and enforces roles. The notation parser, query and filter execution, server adapter generator, and network sockets are not implemented. Cancellation records intent; the application interrupts its computations and sends terminal events. The library does not close the connection itself.
 
 ## Historical update: numeric keys, draft-0.4
 
@@ -41,7 +54,7 @@ Exact cancellation examples occupy 19, 56, and 41 bytes for cancel, stream_end, 
 
 The measurement harness is written in JavaScript for Node.js and the browser. Its initial environment does not constrain the later choice of Go, JavaScript, and Python for the SDKs. Historical harness sources and measured results are preserved separately from the new libraries.
 
-The next engineering stage after the protocol core is AST-to-model binding and a minimal executor with controlled resolvers. The integration criterion is that nine ready entities are available before the tenth, and a nested stream holds complete until its own termination. Event validation and this completion condition are already part of the SDK lifecycle tracker.
+AST-to-model binding is implemented in profile 0.6. The next engineering stage is a minimal application executor with controlled resolvers. The integration criterion is that nine ready entities are available before the tenth, and a nested stream holds complete until its own termination. Event validation and this completion condition are already part of the SDK lifecycle tracker; updates additionally account for input closure and required acknowledgments.
 
 ## What the original task specifies
 
@@ -87,7 +100,7 @@ The current recommendation is that the server application author registers adapt
 
 ### Q-03. Which implementation language and integration method?
 
-The user selected **Go, JavaScript, and Python**; libraries for all three environments are implemented. The JavaScript SDK also contains TypeScript declarations and works in the browser. It is an embeddable protocol core for encoding, numeric query construction, framing, and event validation for one operation.
+The user selected **Go, JavaScript, and Python**; libraries for all three environments are implemented. The JavaScript SDK also contains TypeScript declarations and works in the browser. The embeddable protocol core handles encoding, numeric queries, framing, descriptor binding, JWT verification, and multiplexed 0.6 session validation. Legacy one-operation APIs remain available.
 
 A complete execution server, gateway, and network clients are outside this release. The application connects the SDK to its own HTTP, WebSocket, RPC, or pipe; network I/O and resolver execution remain a separate layer. Library code is in `libs/`; the historical measurement harness is in `benchmarks/`.
 
@@ -129,9 +142,9 @@ Update 0.3 moved explicit Stream<T> and streaming collections/fields into the fi
 
 ## What is deliberately left unresolved
 
-The notation parser, model binder, query and filter executor, server codegen, and HTTP/WebSocket/RPC network connections are not implemented. The generic SDK and stream-control protocol commands already exist; they do not replace those layers.
+The notation parser, query and filter executor, server codegen, and HTTP/WebSocket/RPC network connections are not implemented. The numeric model binder, authorization checks, and read/update session state already exist; they do not replace application handlers or transport I/O.
 
-Result caching, federation, mutations, distributed snapshots, and automatic resumption after disconnect also remain unresolved. The current SDKs implement MessagePack wire 0.5 and explicitly selected source 0.4; a full named-JSON transport needs separate bindings.
+Result caching, federation, application transaction policies, distributed snapshots, and automatic resumption after disconnect remain unresolved. The current SDKs implement MessagePack sessions 0.6 with update lifecycle, legacy AST 0.5, and explicitly selected source 0.4; a full named-JSON transport needs separate bindings.
 
 ## Source
 

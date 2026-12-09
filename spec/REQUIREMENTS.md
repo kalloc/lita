@@ -1,11 +1,12 @@
 # Lita — requirements
 
-Status: **DRAFT**, updated 2026-12-09. The working name and MVP decisions are not approved.
-This document describes desired behavior. Protocol-core SDKs are implemented; the Lita executor, filter adapters, and generator are not. Implementation evidence and the remaining acceptance work are separated in section 10.
+Status: **requirements and design history**, updated 2026-12-10. SDK 0.2 implements the protocol core, descriptor binding, authorization, and update sessions for profile 0.6. The textual parser, Lita executor, filter adapters, generator, and network bindings are not implemented. Sections 1–8 preserve the original draft; current requirements appear in section 12. Implementation evidence and the remaining executor acceptance work are separated in section 10.
 
 > Sections 1–8 record the original draft-0.1. The stream requirements in section 9 and the common [numeric wire contract](NUMERIC_WIRE.md) take precedence: a binary schemaless codec, browser and server support, and the `Stream<T>` type. `result` resolves a root; `complete` also accounts for all declared streams. Whole-operation cancellation has status `cancelled`; a full `reject` before `start` is terminal without `complete`.
 
 > **Addition 2026-12-09:** the requirement for no key names and [NUMERIC_WIRE.md](NUMERIC_WIRE.md), binary draft-0.4, replace the previous string-key binary representation. Section 11 takes precedence where rules differ. Named JSON remains a separate profile.
+
+> **Addition 2026-12-10:** [PROTOCOL_0_6.md](PROTOCOL_0_6.md) and section 12 take precedence for mandatory discovery, optional authorization, role permissions, updates, and unions. Earlier read-only MVP proposals and one-operation channel assumptions do not restrict 0.6 sessions. Legacy profiles 0.4/0.5 retain their existing contract.
 
 ## 1. Confirmed core
 
@@ -17,7 +18,7 @@ This document describes desired behavior. Protocol-core SDKs are implemented; th
 
 The remaining requirements below are proposed **DRAFT** clarifications.
 The word “must” defines verifiable behavior of the proposed version; it does not assert agreement with the user.
-The name, implementation language, transport, and specific filter languages remain open.
+At that original draft stage, the name, implementation language, transport, and specific filter languages remained open. The later selected SDK languages are Go, JavaScript/TypeScript, and Python; the core is transport-independent.
 
 ## 2. Terms and proposed MVP scope
 
@@ -281,4 +282,21 @@ Model numbers and output-slot numbers are different identities. Existing nested 
 
 ### R-30. Explicit representation version
 
-Source-query binary is negotiated as wire 0.4; the default numeric AST profile is wire 0.5. Both use the same numeric response envelope and are not presented as compatible with the superseded string-key binary 0.3. Named JSON remains a separate representation; translating selected data into it requires a plan. New payload sizes are checked against actual bytes, and speed superiority is not inferred from earlier measurements of another profile.
+Source-query binary is negotiated as wire 0.4; the legacy codec default is numeric AST profile 0.5. New session APIs use wire 0.6 explicitly, with mandatory discovery. These numeric profiles are not presented as compatible with the superseded string-key binary 0.3. Named JSON remains a separate representation; translating selected data into it requires a plan. New payload sizes are checked against actual bytes, and speed superiority is not inferred from earlier measurements of another profile.
+
+## 12. Discovery, authorization, and updates, 2026-12-10
+
+These requirements are implemented by the 0.6 protocol-session APIs in all three SDKs. [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines exact field assignments, validation rules, state transitions, and resource limits; [NOTATION.md](NOTATION.md) describes the corresponding source proposal.
+
+| ID | Requirement |
+| --- | --- |
+| R-31 | Every logical session performs `discover` / `discovered` before data operations. Discovery returns a numeric model/API/role/auth descriptor and its deterministic fingerprint; subsequent ASTs must match it. Names appear only as descriptor values, never application-data map keys. |
+| R-32 | JWT authorization is optional. The descriptor declares whether authentication is required and which anonymous roles apply otherwise. A supplied invalid token fails the session without anonymous fallback. Trusted configured keys verify the signature, issuer, audience, subject, times, and known role names; discovery contains no keys. |
+| R-33 | Roles grant `read` and/or `update` on explicit entities, with separate entity and mode wildcards. Absent grants deny access. Reads check the method entity and selected result models; updates check the method entity plus read permission for selected output. Input DTO types do not confer entity access. |
+| R-34 | An update has one method branch, ordinary arguments, and a separate required input value or top-level input stream. All declared arguments/input fields and selected output slots are required, including explicit null for nullable values. The SDK binds IDs and types before an application handler receives input. |
+| R-35 | Input and output close independently. `input_end` does not stop output, and output termination does not close input. Normal completion waits for input closure, all root/stream outcomes, and any required acknowledgments; request cancellation may leave unknown packet outcomes. |
+| R-36 | Replies form `Data<T> | Ack | Nack`, discriminated by event opcodes. Modes `none`, `optional`, and `required` control per-packet acknowledgment. ACK means applied under handler policy, not merely received; NACK means not applied and may report a missing packet. Data is not an implicit ACK, and retries do not promise exactly-once effects. |
+| R-37 | Empty update projections suppress application output while retaining lifecycle events; `void` requires this projection. An update may emit data, only acknowledgments, or no application reply. ACK/NACK consume no output-stream credit; input backpressure belongs to the transport binding. |
+| R-38 | Named application unions use `{1: variantId, 2: value}` with stable positive variant IDs. Selections preserve variant IDs; projected fields inside a model variant retain local output slots. Unknown or unselected variants fail validation. |
+
+The shared [0.6 conformance corpus](../libs/conformance/v06_cases.json) and [launcher](../libs/conformance/run_v06.py) exercise discovery, JWT validation, permissions, descriptor binding, duplex lifecycle, acknowledgment gaps, and unions across languages. These checks do not claim a running network server, textual compiler, application mutation executor, or transaction manager. Ownership, business rules, durability, and idempotency remain application responsibilities.

@@ -1,8 +1,10 @@
 # Lita MessagePack for JavaScript and TypeScript
 
-Package `@lita/protocol`, version 0.1.0: numeric MessagePack, explicit special types, event validation, byte-stream framing, and lifecycle validation for independent results/subscriptions. The implementation works in Node and browsers; the core code imports no Node APIs and uses no WASM. Encoding and decoding themselves are handled by `msgpackr 2.1.4`.
+Package `@lita/protocol`, version 0.2.0: numeric MessagePack, discovery, optional JWT authorization, role permissions, duplex updates, typed unions, byte-stream framing, and lifecycle validation. The implementation works in Node and browsers; the core code imports no Node APIs and uses no WASM. Encoding and decoding use `msgpackr 2.1.4`; signature verification and descriptor hashing use native WebCrypto.
 
-The default profile is **0.5** with a numeric query AST. Source profile 0.4 is enabled explicitly. Shared contract for all three languages: [SDK_CONTRACT.md](../SDK_CONTRACT.md). The library does not include a query executor, DSL parser, server code generator, or network client: the application passes the resulting bytes to its chosen transport.
+Use **`ProtocolSession` with profile 0.6** for new integrations. Discovery is mandatory. Authorization is optional and determined by the descriptor's policy; anonymous access receives only its configured roles. Standalone `Codec` and legacy `Operation` retain profile **0.5** by default for source compatibility, and source profile 0.4 remains explicit. `Operation({profile:'0.6'})` is rejected because the new profile requires the session gate.
+
+Shared contracts: [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md) and [SDK_CONTRACT.md](../SDK_CONTRACT.md). Application handlers perform reads and writes only after validation succeeds. The library does not include a database executor, DSL parser, server code generator, or network client; the same session events can travel over WebSocket, HTTP adapters, or pipes.
 
 ## Installation and execution
 
@@ -26,7 +28,107 @@ On Linux, the launcher defaults to the pinned `@sparticuz/chromium`. On every pl
 
 The package is local, with `private:true`; it has not been published to npm. In Node, `./src/index.mjs` can be imported directly. When installed as a local dependency using `file:`, use `import ... from '@lita/protocol'`. The `exports` field contains paths to the TypeScript declarations and ESM implementation. A standard bundler builds the browser version using the `browser` condition of the `msgpackr` dependency; the core SDK needs no Node polyfills.
 
-## Query and an individual WebSocket message
+## Discovery and optional authorization
+
+```js
+import {
+  Descriptor, ProtocolSession, discover, discovered, auth, authenticated,
+} from '@lita/protocol';
+
+// numericDescriptor is the exported Map<number, Value> model/API/role contract.
+const descriptor = new Descriptor(numericDescriptor);
+const server = new ProtocolSession({
+  side: 'server',
+  descriptor,
+  // Trusted keys are server configuration, never supplied by a token.
+  keys: configuredKeys,
+});
+
+await server.accept('client', discover('control'));
+const information = await discovered('control', descriptor);
+await server.accept('server', information);
+// Send server.codec.encodeEvent(information, 'server') through the binding.
+
+// When auth is required, or an anonymous client chooses to authenticate:
+await server.accept('client', auth('control', compactJWT));
+const confirmation = authenticated('control', server.principal);
+await server.accept('server', confirmation);
+// Send the confirmation. The session is now ready with verified role names.
+```
+
+For a client, construct `new ProtocolSession({side:'client'})`. Feed both its sent events and received server events to `accept` in observed order. The client verifies the discovered descriptor's SHA-256 fingerprint and tracks the server's principal assertion without needing a signing secret. Profile 0.6 uses prefix `4c49544100060100`, WebSocket subprotocol `lita.v0.6.msgpack`, and HTTP media type `application/vnd.lita.stream;version=0.6;codec=msgpack`.
+
+The descriptor has exact numeric records for models, fields, methods, unions, enums, roles, and authentication policy. `new Descriptor(value)` validates all referenced types and owns its input. `descriptor.value` returns an owned copy; `await descriptor.fingerprint()` hashes the deterministic numeric MessagePack encoding. Discovery and every query/update carry that hash.
+
+With `auth.required=false`, successful discovery enters `ready` using only `auth.anonymousRoles`. Empty anonymous roles grant no access. With `auth.required=true`, the session waits for authentication. An empty algorithm list disables authentication entirely. Optional authentication can upgrade an anonymous session only before its first data operation; a supplied invalid token fails the session without anonymous fallback.
+
+Trusted keys have `{kid, alg, key: Uint8Array}`. Supported algorithms are `Ed25519` with a 32-byte public key, and `HS256` with a secret of at least 32 bytes. Each key is pinned to one algorithm. `JwtVerifier` and `verifyJWT(token, options)` are also available independently; both require issuer, audience, known role names, and trusted keys. The protected header is exactly `{alg,kid,typ:"lita+jwt"}`; the body requires `iss`, `aud`, `sub`, `iat`, `exp`, and `roles`, with optional `nbf`. Claims are validated after signature verification, using the original signed bytes. Duplicate JSON members, invalid Unicode, fractional/exponent NumericDates, unsupported headers/algorithms, and noncanonical base64url are rejected. No token-provided key URL is fetched.
+
+The verifier uses the current wall clock unless a test clock is supplied. Optional leeway is 0 through 60 seconds. Expiration is checked again before each new operation, input packet, and application output. Cancellation and terminal housekeeping may finish already-started work after expiration. Refresh requires a new logical session.
+
+Role grants identify an entity and method modes: `1=read`, `2=update`. Entity `0` means any entity; modes `[0]` mean any supported mode. Verified role grants are combined. Reads require permission on the method entity and every selected model; updates require update permission on the method entity plus read permission on selected results. Input DTO fields and arguments use model field IDs, while selected output objects use projection slots. Nullable fields/arguments still require explicit values, including explicit null. Object ownership and business constraints remain handler checks.
+
+`accept` is asynchronous, serializes concurrent calls, and takes an owned snapshot before waiting for crypto or earlier events. Await successful acceptance before dispatching an application callback or sending a validated output. Any protocol/security violation poisons that logical session. `await session.finish()` succeeds only in `ready` with no active operations.
+
+## Duplex updates and reply unions
+
+```js
+import { Decimal, field, updateBranch, update, input, inputEnd } from '@lita/protocol';
+
+const request = update('stock-upload', server.contract, [
+  updateBranch(1, 11, new Map([[1, 'kitchen-1']]), [
+    field(2), field(3), field(6),
+  ]),
+], { ackMode: 2, flow: 1 });
+await server.accept('client', request);
+
+// After the server's start event, accept input independently of output.
+const packet = input('stock-upload', 1, 1, new Map([
+  [1, 'mozzarella'], [2, new Decimal(-2, 250n)],
+]));
+// await server.accept('client', packet);
+// await handler.apply(packet); // Application transaction/durability policy.
+// Only after successful application: ack('stock-upload', nextServerSeq, 1).
+
+const halfClose = inputEnd('stock-upload', 2, 1);
+// The output stream can continue after halfClose.
+```
+
+An ordinary input type uses `update(..., {data: value})`, with implicit packet ID 0 and an already-closed input side. A stream input omits initial data and uses `input`/`inputEnd`. Packet IDs are positive and strictly increasing, may contain gaps, and are separate from consecutive envelope sequence numbers. Nested streams in input DTOs and arguments are forbidden; only a direct outer update input stream is supported.
+
+The reply union is `Data<T> | Ack | Nack`, distinguished by event opcode. `result`/`stream_item` carry data; `ack(id,seq,packetId)` and `nack(id,seq,packetId,code,message,retryable?)` carry settlement. These can be interleaved. Input and output close independently, and output credit does not apply to ack/nack. The SDK never acknowledges receipt automatically.
+
+| ackMode | Behavior |
+| --- | --- |
+| 0, none | Neither ack nor nack is allowed; packet outcomes remain unconfirmed |
+| 1, optional | Any subset may receive one ack or nack |
+| 2, required | Every ID through `lastPacketId`, or unary ID 0, must settle before normal completion |
+
+Ack means the handler applied the packet under its documented policy. Nack means it did not apply it. `MISSING` is reserved for an unreceived ID within an observed gap or the final range; other nack codes refer to received packets. Duplicate or conflicting settlement is rejected. Data does not imply acknowledgment. Retries use new packet IDs; durable deduplication requires an application idempotency key.
+
+`updateBranch(..., [])` suppresses application output: the root result must be null and only ack/nack replies may accompany lifecycle controls. A `void` method requires this empty selection. With ackMode 0, no application data or acknowledgment is returned, while `start`, `result(null)`, and `complete` still describe lifecycle. Complete waits for input closure, all root/stream outcomes, and required acknowledgments; explicit request cancellation allows unresolved packet outcomes to remain unknown.
+
+Sessions bound retained state to 64 active operations, 4096 lifetime operation IDs, and 100000 tracked input packets across active updates. Packet IDs and final ranges are at most 100000. Completed operation IDs cannot be reused.
+
+## Application union values
+
+`variant(variantId, value)` constructs the numeric record `{1:variantId,2:value}` using an ID declared in discovery. It does not introduce another MessagePack extension. Union selections use variant IDs; fields inside a selected model variant use ordinary output slots:
+
+```js
+import { branch, field, query, variant } from '@lita/protocol';
+
+const lookup = query('lookup', server.contract, [
+  branch(1, 9, new Map([[1, 'order-105']]), [
+    field(1, [field(1)]),             // OrderLookup.order -> Order.id
+    field(2, [field(1), field(2)]),   // OrderLookup.payment -> Payment.id/status
+  ]),
+]);
+const orderResult = variant(1, new Map([[1, 'order-105']]));
+```
+
+Unknown and unselected variants fail validation. Discovery fixes variant IDs; textual `A | B` notation does not change the binary discriminator.
+
+## Legacy 0.5 query and an individual WebSocket message
 
 ```js
 import { Codec, Operation, branch, field, query } from '@lita/protocol';
@@ -139,9 +241,9 @@ In credit mode, a new stream has zero permits; `credit` adds 1–65535 with tota
 
 ## Tests and launcher
 
-- `npm test`: Node test runner; positive/negative values, malformed input, all message truncations, precision, ownership, credit, cancellation races, profiles, framing, and lifecycle.
+- `npm test`: Node test runner; codec/lifecycle checks, the complete shared 0.6 corpus, native JWT verification, async input ownership, poisoned sessions, and session resource limits.
 - `npm run test:types`: TypeScript 5.7.3 checks public imports and valid/invalid calls with `tsc --noEmit`.
-- `npm run test:browser`: esbuild + Playwright run the same smoke test in real Chromium. `LITA_CHROMIUM_EXECUTABLE` selects an installed browser; Linux defaults to `@sparticuz/chromium`, while macOS/Windows use Chromium installed by Playwright. The result and selected binary source are written to `test-results/browser.json`.
+- `npm run test:browser`: esbuild + Playwright run legacy smoke checks and the complete 0.6 corpus in real Chromium, including native Ed25519/HS256 verification, discovery, role enforcement, duplex streams, and unions. `LITA_CHROMIUM_EXECUTABLE` selects an installed browser; Linux defaults to `@sparticuz/chromium`, while macOS/Windows use Playwright's installed Chromium. Results are written to `test-results/browser.json`.
 - `node bin/interop.mjs`: NDJSON stdin/stdout for the shared cross-language launcher. Tagged JSON is used only here, not on the application wire.
 
 The `examples/pizza.mjs` script demonstrates independent root results, an open chat stream, and cancellation after three items through a local exchange of binary messages. It is a protocol demonstration with controlled delays, without a real database resolver or network.

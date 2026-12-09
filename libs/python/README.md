@@ -1,8 +1,8 @@
 # Lita MessagePack for Python
 
-Transport-neutral SDK 0.1 for Python 3.10+: numeric MessagePack, special types, event validation, incremental framing, and the lifecycle of a streaming operation. Profile `0.5` with a numeric AST is explicitly selected by default; source profile `0.4` is available through a separate setting.
+Transport-neutral SDK 0.2 for Python 3.10+: numeric MessagePack, mandatory discovery, optional JWT authorization, typed model binding, duplex updates, and stream lifecycle validation. `ProtocolSession` implements profile `0.6`. Legacy codec and `Operation` APIs retain their `0.5` default; source profile `0.4` remains explicit.
 
-The package uses standard [`msgpack`](https://msgpack-python.readthedocs.io/en/latest/api.html), pinned to `msgpack==1.2.4`. There is no WASM or hidden name table. All application maps use positive numeric keys. Full cross-language contract: [SDK_CONTRACT.md](../SDK_CONTRACT.md).
+The package uses standard [`msgpack`](https://msgpack-python.readthedocs.io/en/latest/api.html), pinned to `msgpack==1.2.4`, and `cryptography>=46.0.5,<47` for Ed25519 verification. HS256 uses Python's `hmac` and `hashlib`. All application maps use positive numeric keys. Full cross-language contracts: [SDK_CONTRACT.md](../SDK_CONTRACT.md) and [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md).
 
 ## Installation
 
@@ -17,14 +17,73 @@ python3 -m venv .venv
 
 For development, `python -m pip install -e .` can be used instead of a regular installation. The package is prepared for local installation; it has not been published to PyPI.
 
-Without installing the package itself, if the dependency is already available:
+Without installing the package itself, if its dependencies are already available:
 
 ```bash
 PYTHONPATH=src python3 -m lita.interop
 python3 run_tests.py
 ```
 
-`requirements-dev.txt` pins the runtime dependency; tests use the standard `unittest` module.
+`requirements-dev.txt` lists the runtime dependencies; tests use the standard `unittest` module.
+
+## Profile 0.6 sessions
+
+Create a server `ProtocolSession` with its trusted numeric `Descriptor`; a client can start without one and load the server's discovery response. Discovery must complete before every logical session's first operation. Pass `profile="0.6"` explicitly to event codecs and framing. Calling the legacy `Operation` with 0.6 is rejected so application code uses the discovery/authorization gate.
+
+```python
+from lita import Descriptor, ProtocolSession, discover, discovered
+
+# server_metadata is the numeric descriptor defined by PROTOCOL_0_6.md.
+# For an auth-enabled descriptor, trusted_keys must cover its algorithms.
+model = Descriptor(server_metadata)
+server = ProtocolSession(model, keys=trusted_keys)
+client = ProtocolSession(side="client")
+
+request = discover("control")
+client.accept("client", request)
+server.accept("client", request)
+response = discovered("control", model)
+server.accept("server", response)
+client.accept("server", response)
+
+# model.contract is SHA-256 of deterministic MessagePack descriptor bytes.
+# Use that fingerprint in subsequent query()/update() calls.
+```
+
+Authorization is optional. With `auth.required=false`, discovery grants exactly the descriptor's anonymous roles; an empty role list grants no data access. If `algorithms=[]`, authentication is disabled. A required-auth session waits for an auth exchange. An optional session may authenticate once, before its first data operation.
+
+`TrustedKey(kid, alg, key)` accepts `HS256` with at least 32 secret bytes or `Ed25519` with a 32-byte public key. Configure trusted keys on the server; clients do not need signing secrets. The verifier checks the original compact-JWS signature, exact protected header, issuer, audience, required time claims, and known roles. Token JSON has duplicate-key, depth, UTF-8, and canonical base64url checks. Tokens and keys are omitted from errors.
+
+```python
+from lita import auth, authenticated
+
+request = auth("control", access_token)
+server.accept("client", request)  # Verifies the token before returning.
+response = authenticated("control", server.pending_principal)
+server.accept("server", response)
+```
+
+`JWTVerifier(issuer, audience, keys, roles, leeway=0, clock=None)` also supports standalone verification. `verify(token)` returns immutable `Principal(subject, roles, expires_at)`. A session checks expiration again before operations, input packets, and application output. `clock` can be injected for deterministic tests; production defaults to wall-clock seconds. Leeway is bounded to 0..60 seconds.
+
+Each accepted query is bound to the discovered methods, arguments, result selection, and grants. Unknown fields, ungranted nested entities, missing arguments or projected slots, and type mismatches are rejected. Input objects use model field IDs; result objects use one-based projection slots. Application handlers enforce row ownership and business constraints after `accept()` succeeds.
+
+## Duplex updates and acknowledgments
+
+`update(request_id, contract_hash, selected_branch, ack_mode=0, data=..., flow=0)` creates the initial update event. Use `branch(api, method, args, selection)`; an empty selection suppresses application output. A unary input passes `data=` and has packet ID 0. A stream input omits `data`; after server `start`, send `input_packet(request_id, seq, packet_id, data)` and then `input_end(request_id, seq, last_packet_id)`.
+
+Input packet IDs increase and may have gaps. Envelope `seq` numbers remain consecutive. Input completion leaves the output stream active; output completion leaves the input side active. `complete` requires both sides to finish, plus any required acknowledgments.
+
+| ack_mode | Behavior |
+| --- | --- |
+| 0 | Neither ack nor nack; packet application outcomes are unconfirmed |
+| 1 | Optional ack/nack; unacknowledged packets have unknown outcomes |
+| 2 | One ack or nack for every packet through the declared final ID |
+
+The server calls `ack(request_id, seq, packet_id)` after successful application or `nack(request_id, seq, packet_id, error)` when a packet was not applied. `MISSING` refers to an unreceived ID in an observed gap or the final range. Other nack codes refer to received packets. These controls consume no output credit and do not close streams. Data does not implicitly acknowledge a packet; duplicate or contradictory acknowledgments are rejected.
+
+Protocol replies form `Data | Ack | Nack`, discriminated by event opcode. Named application unions use `variant(variant_id, value)` and descriptor-defined variant selections. They retain numeric variant IDs; projected fields inside a model variant use ordinary result slots.
+
+A session allows 64 simultaneous operations, 4096 lifetime operation IDs, and 100000 tracked input packets. Completed state is discarded while bounded ID tombstones prevent reuse. `finish()` requires a ready session with no unfinished operations. Every failure poisons the logical session; dispatch no further application work through it. The SDK performs no network I/O or database writes.
 
 ## Query and standard MessagePack
 
@@ -138,7 +197,7 @@ For the whole operation, target=0 and field11 is absent. Cancel request is allow
 
 A small structural preflight runs before the native MessagePack decoder: container lengths and budgets, numeric keys/duplicates, float width, and extensions. `msgpack.unpackb` creates the values themselves; maps also use `object_pairs_hook`. This strict SDK performs additional checks compared with the previously measured raw codec; earlier benchmark numbers are not measurements of this library.
 
-There is no DSL parser, model code generator, filter/query executor, transport authentication, or server resolver here. The library preserves protocol semantics and leaves network I/O to the application.
+There is no DSL parser, model code generator, filter/query executor, TLS binding, or server resolver here. The library validates JWT authorization and protocol semantics and leaves network I/O and application execution to the binding.
 
 ## Tests and shared launcher
 

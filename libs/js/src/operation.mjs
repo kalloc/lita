@@ -3,6 +3,7 @@ import { MAX_SAFE, LIMITS, integer, fail } from './types.mjs';
 
 export class Operation {
   constructor({ profile = '0.5', expectedContract } = {}) {
+    if (profile === '0.6') fail('profile', 'profile 0.6 requires ProtocolSession discovery and authorization');
     this.codec = new Codec({ profile });
     if (expectedContract !== undefined && (!(expectedContract instanceof Uint8Array) || expectedContract.length !== 32)) fail('event', 'expectedContract must be bin32');
     this.expectedContract = expectedContract === undefined ? undefined : Uint8Array.from(expectedContract);

@@ -1,4 +1,4 @@
-"""Lita 0.1 MessagePack protocol SDK (profile 0.5 by default)."""
+"""Lita 0.2 protocol SDK: sessions use 0.6; legacy codecs default to 0.5."""
 from .types import BigInt, Decimal, I64, U64, StreamRef, LitaError
 from .codec import MAX_FRAME_SIZE, MAX_DEPTH, MAX_VALUES, encode_value, decode_value, validate_value
 from .events import (
@@ -7,10 +7,14 @@ from .events import (
 )
 from .framing import FrameDecoder, encode_frame, encode_frames, iter_frames
 from .session import Operation, OperationTracker
+from .auth import JWTVerifier, Principal, TrustedKey
+from .schema import Descriptor
+from .protocol import ProtocolSession
+from .events_v06 import discover, discovered, auth, authenticated, auth_error, update, input_packet, input_end, ack, nack, variant
 
 encode = encode_value
 decode = decode_value
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "BigInt", "Decimal", "I64", "U64", "StreamRef", "LitaError",
@@ -19,4 +23,7 @@ __all__ = [
     "prefix", "subprotocol", "content_type", "validate_event", "encode_event", "decode_event",
     "field", "branch", "query", "source_query", "FrameDecoder", "encode_frame", "encode_frames",
     "iter_frames", "Operation", "OperationTracker",
+    "Descriptor", "ProtocolSession", "TrustedKey", "Principal", "JWTVerifier",
+    "discover", "discovered", "auth", "authenticated", "auth_error", "update",
+    "input_packet", "input_end", "ack", "nack", "variant",
 ]

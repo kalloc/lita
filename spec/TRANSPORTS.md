@@ -1,10 +1,10 @@
 # Lita: Universal Protocol and Transport Bindings
 
-**Date:** 2026-12-09. **Version:** transport-bindings-draft-0.3 with an AST 0.5 binding. **Status:** the MessagePack codec, byte framing, and lifecycle validation are implemented in SDK 0.1; network adapters and the executor remain designs.
+**Date:** 2026-12-10. **Version:** transport-bindings-draft-0.6, retaining legacy 0.4/0.5 and named JSON 0.3 examples. **Status:** SDK 0.2 implements MessagePack, framing, and protocol-session validation; network adapters and the executor remain designs.
 
 Lita can run over HTTP, WebSocket, a pipe, or another channel. RPC calls and HTTP routes use a shared server contract. Delivery, encoding, and execution are specified separately.
 
-[SDK 0.1 for Go, JavaScript, and Python](../libs/README.md) provides event encoding, strict validation, incremental frame parsing, and state for an individual operation. [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) defines its implemented boundary. HTTP/WebSocket sockets, `Accept` parsing, routing multiple `requestId` values, authentication, queues with backpressure, and starting or cancelling computations are application responsibilities. The routes and network negotiation rules below do not mean that the SDK starts a ready-made server or client. SDK 0.1 supports ordinary MessagePack; CBOR and named JSON remain separate design representations and are not part of this SDK.
+[SDK 0.2 for Go, JavaScript, and Python](../libs/README.md) provides event encoding, strict validation, incremental frame parsing, and 0.6 session state with discovery, JWT verification, roles, model binding, and multiple operation IDs. [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) and [PROTOCOL_0_6.md](PROTOCOL_0_6.md) define its implemented boundary. HTTP/WebSocket sockets, `Accept` parsing, associating a transport with a session, trusted key provisioning, bounded queues, and starting or cancelling computations remain application responsibilities. The routes below do not mean that the SDK starts a ready-made server or client. The SDK supports ordinary MessagePack; CBOR and named JSON remain separate design representations.
 
 ## 1. Layers and Document Precedence
 
@@ -15,42 +15,51 @@ Lita can run over HTTP, WebSocket, a pipe, or another channel. RPC calls and HTT
 | Transport binding | Opening a channel, selecting a representation, delivery, backpressure, and available control commands |
 | Server adapter | Binding public operations to application code and executing a validated projection |
 
-[NUMERIC_WIRE.md](NUMERIC_WIRE.md) defines common types, lifecycle, and the numeric envelopes and responses shared by binary source 0.4 and AST 0.5. Source profile 0.4 carries [notation 0.4](NOTATION.md) text, while the SDK's default [AST profile 0.5](BINARY_QUERY.md) carries a numeric query tree. Exact implemented rules for both profiles are defined in [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md). [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md) defines how results relate to selections. The named JSON representation retains profile `lita-0.3` under [JSON_STREAM.md](JSON_STREAM.md). Server-side generation is described in [SERVER_ADAPTER.md](SERVER_ADAPTER.md).
+[NUMERIC_WIRE.md](NUMERIC_WIRE.md) defines common types and the base numeric envelope/lifecycle. Source profile 0.4 carries notation `lita/0.4` text; [AST profile 0.5](BINARY_QUERY.md) carries a numeric query tree and remains the legacy codec default. New session APIs use [profile 0.6](PROTOCOL_0_6.md), which takes precedence for discovery, authorization, updates, and unions. [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md) defines result layouts. The historical named JSON representation retains profile `lita-0.3` under [JSON_STREAM.md](JSON_STREAM.md); it does not define a 0.6 JSON binding. Server-side generation is described in [SERVER_ADAPTER.md](SERVER_ADAPTER.md).
 
-This document defines transport negotiation independently from event encoding. HTTP input Content-Type and output Accept select their representations separately; request and response codecs need not match. The `415` rule belongs to HTTP, not the core. Accepted HTTP input forms are listed below. The LITA prefix structure and `u32be` length framing remain in use for byte channels; the prefix declares the selected version, 0.5 or 0.4. The WebSocket binding in section 7 uses WebSocket message boundaries with events of the selected profile.
+This document defines transport negotiation independently from event encoding. The proposed HTTP binding selects input Content-Type and output Accept separately, among compatible implemented representations; this does not permit silently changing protocol versions. The `415` rule belongs to HTTP, not the core. Legacy HTTP input forms are listed below. The LITA prefix structure and `u32be` length framing remain in use for byte channels; the prefix declares the selected version, 0.6, 0.5, or 0.4. The WebSocket binding in section 7 uses WebSocket message boundaries with events of that profile.
+
+### Profile 0.6 Session Boundary
+
+The binding establishes an ordered, reliable, bidirectional logical session and selects MessagePack 0.6 before events begin. `discover` / `discovered` is mandatory on its dedicated control request ID. The server returns its numeric descriptor and fingerprint. Optional authorization uses exactly the advertised anonymous roles until an allowed pre-operation JWT exchange succeeds; required authorization blocks data operations until then. JWT role names refer to trusted server grants, with explicit entity/mode wildcards and default denial. Transport identity and confidentiality, such as TLS for a network binding, remain separate from JWT checks.
+
+After the session is ready, query/update operations can interleave by request ID. Updates have an independent input lane (`input`, `input_end`) and output lane (`result`, `stream_item`, `stream_end`). Ending either lane does not end the other. `Data<T> | Ack | Nack` replies are distinguished by opcode; ACK/NACK carry packet IDs, do not consume output credit, and are not implied by data. Normal completion waits for input closure, all root/stream outcomes, and required acknowledgments. Empty update projections permit acknowledgments without application data, or lifecycle events only. Named application unions retain stable variant IDs across any transport.
+
+The SDK validates this exchange but supplies no HTTP session endpoint, WebSocket server, or pipe process. A network binding must associate both directions with the same session and bound input/output queues. A standalone bare query cannot bypass discovery. Authentication failure or a protocol/security violation ends the logical session; refresh requires a new logical session whose establishment is coordinated by the binding, not necessarily a new physical connection. The legacy one-request HTTP examples below do not define that association for 0.6.
 
 ## 2. Channel and Representation Selection
 
-The base profile contains one operation per logical channel. One physical channel may serve several logical channels when their separation is explicitly defined. Section 7 defines this separation by requestId for WebSocket; it is not automatically enabled for other channels.
+The legacy 0.4/0.5 base binding contains one operation per logical channel, with explicit multiplexing by requestId for WebSocket. Profile 0.6 instead has a session control exchange and multiple operation IDs on an ordered logical session; its SDK tracks those IDs independently of the transport.
 
 A binding provides an ordered sequence of bytes or complete events and reports channel errors or closure. If the underlying transport can lose or reorder messages, its binding must restore ordering or fail explicitly. Lita does not require a network.
 
-Each direction's representation is selected **before transmitting its events**, through channel configuration or the mechanism of the particular binding. Input and output may use different representations. HTTP uses Content-Type and Accept; a pipe need not have HTTP headers. No new hello event is introduced; format guessing and content-based automatic fallback are forbidden.
+Each direction's representation is selected **before transmitting its events**, through channel configuration or the mechanism of the particular binding. HTTP uses Content-Type and Accept; a pipe need not have HTTP headers. Legacy 0.4/0.5 introduce no hello exchange. Profile 0.6 requires discovery after representation selection; discovery does not guess or negotiate a different codec. Format guessing and content-based automatic fallback are forbidden.
 
-A binary byte direction uses an eight-byte LITA prefix with the selected version and frames with a `u32be` length. SDK 0.1 defaults to MessagePack with AST profile 0.5; source profile 0.4 is enabled explicitly:
+A binary byte direction uses an eight-byte LITA prefix with the selected version and frames with a `u32be` length. New session APIs use 0.6; the legacy codec API retains its 0.5 default, and source profile 0.4 is enabled explicitly:
 
 | Profile | Byte-direction prefix | `query.select` shape |
 |---|---|---|
-| MessagePack 0.5, default | `4c 49 54 41 00 05 01 00` | Numeric AST and a 32-byte contract fingerprint |
+| MessagePack 0.6, session profile | `4c 49 54 41 00 06 01 00` | Numeric AST and a mandatory discovered contract fingerprint |
+| MessagePack 0.5, legacy codec default | `4c 49 54 41 00 05 01 00` | Numeric AST and a 32-byte contract fingerprint |
 | MessagePack 0.4, separate setting | `4c 49 54 41 00 04 01 00` | Notation `lita/0.4` and a source string |
 
 The SDK checks that the prefix matches the configured profile; versions do not switch automatically. A JSON byte stream uses framing from JSON_STREAM.md. Byte-channel read boundaries are not event boundaries: one read may contain part of an event or multiple events. The SDK's incremental decoder immediately returns completed frames, retaining only a bounded unfinished frame. A binding with its own message boundaries may explicitly specify different framing, as WebSocket does below.
 
-All representations preserve `requestId`, `seq`, `streamId`, `itemSeq`, and the lifecycle. Binary 0.4 and 0.5 address branches by numbers 1..N in query order; named JSON 0.3 uses root aliases. These are two forms of the same branches, linked by the query plan. Likewise, numeric result-field slots map to the names and aliases of selected fields. The first response is start or reject. A StreamRef is declared before its stream's events. complete is allowed after every root outcome and completion of every declared stream. After start, the response ending without complete means incomplete; a fully received reject is a standalone terminal refusal.
+All representations preserve `requestId`, `seq`, `streamId`, `itemSeq`, and their profile's lifecycle. Binary 0.4/0.5/0.6 address branches by numbers 1..N in query order; named JSON 0.3 uses root aliases. These identify the same selected branches through the query plan, and numeric result-field slots map to selected names/aliases. A data operation's first response is start or reject; 0.6 discovery precedes data operations. A StreamRef is declared before its stream's events. complete waits for every root and declared stream; updates also wait for input closure and required acknowledgments unless cancelled. After start, ending without complete means incomplete; a fully received reject is a standalone terminal refusal.
 
-Converting binary 0.4 or 0.5 to named JSON requires a plan for result branches and fields. NUMERIC_WIRE.md supplies the protocol key and enum tables. An arbitrary numeric map without a known name mapping cannot automatically become a named object: this binding does not promise universal transcoding. No name dictionary is added to the wire. This does not change reading, filters, ordering, or operation completion.
+Converting binary result data to named JSON requires a plan for branches and fields. NUMERIC_WIRE.md supplies the base protocol key and enum tables; the historical JSON 0.3 profile does not cover 0.6 session events. An arbitrary numeric map without a known mapping cannot automatically become a named object. No name dictionary is attached to application data; discovery names are descriptor values. This document does not promise universal transcoding.
 
 ### Pipe
 
 An example process binding uses stdin for client events, stdout for responses, and stderr for diagnostics. Command-line options or configuration set both directions' formats. Logs must not be mixed with stdout events.
 
-Closing stdin after a complete query means that no further input commands will arrive; it does not by itself cancel an ongoing response. stdout EOF is assessed using the completion rules above. Losing the response consumer triggers best-effort cancellation of the work.
+For a legacy unary query, closing stdin after the complete query means that no further input commands will arrive; it does not by itself cancel an ongoing response. In 0.6, streamed input requires explicit `input_end`; EOF cannot replace it or required acknowledgments. Paired pipes can carry both session directions. stdout EOF is assessed using the completion rules above. Losing the response consumer triggers best-effort cancellation of the work.
 
 Queues and buffers are bounded; the binding describes producer suspension and cancellation capabilities. cancel and credit commands are available only when the corresponding control direction and agreed mode are supported. A pipe does not by itself enable credit. Equivalent requirements apply to other channels.
 
 ## 3. One Operation over HTTP: Source Form
 
-This section preserves the proposed binding for textual notation 0.4. The examples below use named JSON or binary source profile 0.4. Argument and DSL parsing, query normalization, and execution belong to the application adapter; SDK 0.1 does not implement these steps.
+This section preserves the proposed binding for textual notation 0.4. The examples below use named JSON or binary source profile 0.4. Argument and DSL parsing, query normalization, and execution belong to the application adapter; the SDK does not implement these steps or an HTTP server.
 
 A published route is bound to a specific read operation, such as `/api/v1/order` to `Pizza.order`. Obtaining arguments and a selection is separate from selecting the response representation.
 
@@ -88,6 +97,8 @@ Method-name routing and resource-oriented HTTP routes may have different publica
 
 ## 4. Full RPC Query
 
+This section preserves the legacy 0.4/0.5 one-operation HTTP proposal. A 0.6 HTTP integration must first define the session association and bidirectional event delivery described above; a single query body does not replace discovery.
+
 The proposed `POST /lita/query` accepts a complete query with one or more independent branches. The application adapter's capabilities determine the input forms:
 
 - Lita AST 0.5 binary body: a version 0.5 prefix and exactly one query frame with numeric keys.
@@ -113,26 +124,27 @@ The following example retains **source form 0.4**: query.select contains `notati
 
 In binary 0.4, the same select corresponds to a map with numeric keys: `1` for notation and `2` for source; select itself is under protocol key `4` in the query event. The select and envelope key names are not transmitted. The source string remains DSL text: its value may contain operation names, field names, and aliases. Removing string map keys does not make the query source a numeric AST. Source is parsed as a document of the selected notation, then validated normally. HTTP routes from section 3 construct an equivalent plan directly.
 
-The SDK does not automatically convert source text to an AST: that requires a parser and a known model contract in the application. Versions of path `/api/v1`, notation `lita/0.4`, binary profile `0.4` or `0.5`, and named JSON profile `lita-0.3` are independent. Changing one number does not automatically change the others.
+The SDK does not automatically convert source text to an AST: that requires a parser and a known model contract in the application. Versions of path `/api/v1`, textual notation, binary profiles `0.4`/`0.5`/`0.6`, and named JSON profile `lita-0.3` are independent. Changing one number does not automatically change the others.
 
 ## 5. Accept and Content-Type
 
-The request Content-Type specifies its body representation; Accept specifies acceptable response representations [2, 3]. A JSON request may receive a binary response, and a binary request may receive a JSON stream.
+The request Content-Type specifies its body representation; Accept specifies acceptable response representations [2, 3]. Where an application implements compatible bindings, a JSON request may receive a binary response and vice versa. The current SDK only implements MessagePack, and named JSON 0.3 is not a fallback for session profile 0.6.
 
 This project's proposed types are:
 
 | Representation | Response Content-Type |
 |---|---|
-| MessagePack AST 0.5; default SDK profile | `application/vnd.lita.stream;version=0.5;codec=msgpack` |
+| MessagePack sessions 0.6 | `application/vnd.lita.stream;version=0.6;codec=msgpack` |
+| MessagePack AST 0.5; legacy codec default | `application/vnd.lita.stream;version=0.5;codec=msgpack` |
 | MessagePack source 0.4; explicitly selected profile | `application/vnd.lita.stream;version=0.4;codec=msgpack` |
-| CBOR 0.4; design profile, not implemented in SDK 0.1 | `application/vnd.lita.stream;version=0.4;codec=cbor` |
-| JSON update stream; design profile, not implemented in SDK 0.1 | `application/x-ndjson;profile=lita-0.3` |
+| CBOR 0.4; design profile, not implemented in the SDK | `application/vnd.lita.stream;version=0.4;codec=cbor` |
+| JSON event stream; historical design profile, not implemented in the SDK | `application/x-ndjson;profile=lita-0.3` |
 
 The binary media type is a provisional, unregistered project assignment. The body includes Lita framing, so it is not declared to be an ordinary MessagePack document. For an incoming binary body, Content-Type parameters must match the prefix; a contradictory declaration is rejected.
 
-The older binary profile `version=0.3` with string keys is allowed only as an explicitly supported legacy option outside SDK 0.1. It is not equivalent to binary 0.4 or 0.5 and is not enabled automatically. A receiver neither guesses the profile from the first key's type nor switches after a decoding error. Retaining JSON profile `lita-0.3` does not retain the old binary representation as the default.
+The older binary profile `version=0.3` with string keys is allowed only as an explicitly supported legacy option outside the SDK. It is not equivalent to numeric binary 0.4/0.5/0.6 and is not enabled automatically. A receiver neither guesses the profile from the first key's type nor switches after a decoding error. Retaining JSON profile `lita-0.3` does not retain the old binary representation as the default.
 
-Selection considers q weights, media-range specificity, and `q=0` exclusions under HTTP [3]. For an adapter supporting AST 0.5, the preferred representation when Accept is absent is MessagePack 0.5; an adapter supporting only source profile 0.4 sets that profile explicitly. Equal nonzero preferences among available variants are resolved using server priority. The presence of `*/*` does not override a higher weight for a specific acceptable representation. A bare `Accept: application/x-ndjson` accepts the declared Lita profile; an explicitly incompatible profile does not match. The server does not select a representation forbidden by a more specific rule merely because a wildcard is present. The application's HTTP adapter parses headers and chooses the format; the SDK accepts an already selected profile and does not convert between source and AST during response negotiation.
+Selection considers q weights, media-range specificity, and `q=0` exclusions under HTTP [3]. A 0.6 session endpoint selects MessagePack 0.6 and cannot downgrade away its discovery/auth rules. A legacy AST 0.5 adapter may default to MessagePack 0.5 when Accept is absent; a source 0.4 adapter selects that profile explicitly. Equal nonzero preferences among compatible variants use server priority. The presence of `*/*` does not override a higher weight for a specific representation. A bare `Accept: application/x-ndjson` accepts a declared Lita JSON profile only where that binding exists; an incompatible profile does not match. A more specific exclusion remains effective despite a wildcard. The application's HTTP adapter parses headers; the SDK accepts an already selected profile and does not translate protocol versions during negotiation.
 
 The response reports the actual Content-Type with version/codec or profile and `Vary: Accept` [4]. The representation is fixed before the body begins and does not change after start. An ordinary JSON response document is outside the streaming profile: `application/json` does not mean NDJSON. Current personalized streams use `Cache-Control: no-store`; GET does not introduce automatic result caching.
 
@@ -144,7 +156,7 @@ Before start, validation of the route, arguments, notation, access, and budgets 
 
 After start, the HTTP status no longer describes the operation's outcome. Root errors are carried by error, stream errors by stream_end, and the overall result by complete. An interrupted connection retains the incomplete rule and does not create a false successful completion.
 
-The base HTTP binding uses `flow = "transport"`: bounded buffering, response backpressure, and cancellation when the channel ends. Individual stream-control commands require an agreed return channel; its HTTP endpoint is not defined here. These HTTP constraints do not limit the capabilities of other bindings.
+The legacy base HTTP binding uses `flow = "transport"`: bounded buffering, response backpressure, and cancellation when the channel ends. Individual stream-control commands require an agreed return channel; its HTTP endpoint is not defined here. Profile 0.6 also requires a way to deliver discovery/auth, input packets, and input closure within the same logical session. An invalid token or security/protocol violation fails that session; a binding may encode `auth_error` for the peer after server-side validation fails, but must stop application dispatch. These HTTP constraints do not limit other bindings.
 
 ## 7. WebSocket
 
@@ -152,14 +164,15 @@ The proposed endpoint is `wss://<host>/lita`. Connection establishment selects o
 
 | Subprotocol | Both connection directions |
 |---|---|
-| `lita.v0.5.msgpack` | One AST profile 0.5 event in a binary message; preferred SDK option |
+| `lita.v0.6.msgpack` | One session profile 0.6 event in a binary message; mandatory discovery, optional auth, read/update operations |
+| `lita.v0.5.msgpack` | One AST profile 0.5 event in a binary message; legacy codec default |
 | `lita.v0.4.msgpack` | One source profile 0.4 event with numeric keys; explicitly selected option |
-| `lita.v0.4.cbor` | Design profile CBOR 0.4; not implemented in SDK 0.1 |
-| `lita.v0.3.json` | One named JSON event object in a text message; not implemented in SDK 0.1 |
+| `lita.v0.4.cbor` | Design profile CBOR 0.4; not implemented in the SDK |
+| `lita.v0.3.json` | One named JSON 0.3 event object in a text message; not implemented in the SDK |
 
 The client offers supported options and the server selects one. Without an agreed subprotocol, the connection is not used for Lita. The choice holds for the entire connection; this binding uses the selected encoding in both directions. Accept from the ordinary HTTP API does not select the WebSocket message format.
 
-Subprotocols `lita.v0.3.msgpack` and `lita.v0.3.cbor` may be supported separately for the older binary profile with string keys outside SDK 0.1. They must be offered and selected explicitly; they are not fallbacks for `lita.v0.4.*` or `lita.v0.5.msgpack`. Profiles are not mixed within one connection. The SDK provides the codec for the selected MessagePack profile; the application implements the WebSocket handshake and message sending.
+Subprotocols `lita.v0.3.msgpack` and `lita.v0.3.cbor` may be supported separately for the older binary profile with string keys outside the SDK. They must be offered and selected explicitly; they are not fallbacks for later profiles. Profiles are not mixed within one connection. The SDK provides the codec and 0.6 session validation; the application implements the WebSocket handshake and message sending.
 
 ### One Message per Event
 
@@ -167,25 +180,25 @@ The payload of one application WebSocket message contains exactly one Lita event
 
 The JSON variant uses the values and tags from JSON_STREAM.md, but the WebSocket message defines the boundary: no LF delimiter is required. Ordinary formatting spaces and newlines around members of one JSON object are allowed. Concatenating several objects or placing an array of events in one message is forbidden.
 
-In the binary variants `lita.v0.5.msgpack` and `lita.v0.4.msgpack`, the payload directly contains one numeric-key event under NUMERIC_WIRE.md; the selected profile determines the shape of `query.select`. Value types and extensions follow the common rules in NUMERIC_WIRE.md; all binary maps have numeric keys. The LITA prefix and outer u32be length are not repeated: the subprotocol and WebSocket message already identify the version, codec, and boundary. This is separate transport framing, not a change to the selected profile's event bytes. Neither a second value nor trailing bytes are allowed after the decoded object.
+In `lita.v0.6.msgpack`, `lita.v0.5.msgpack`, and `lita.v0.4.msgpack`, the payload directly contains one numeric-key event under the selected profile. Value types and extensions follow the common rules in NUMERIC_WIRE.md; 0.6 adds its session event shapes under PROTOCOL_0_6.md. All binary maps have numeric keys. The LITA prefix and outer u32be length are not repeated: the subprotocol and WebSocket message already identify the version, codec, and boundary. This changes transport framing, not event bytes. Neither a second value nor trailing bytes are allowed after the decoded object.
 
 The payload limit for one message is 1 MiB for a binary event and 8 MiB of UTF-8 for JSON, after fragment reassembly and removal of agreed transport transformations. Logical value budgets remain in force; an implementation bounds message accumulation before full reassembly.
 
 ### Operations on a Connection
 
-The client sends query with a new requestId and seq=0, and the server replies with start or reject for that requestId. In `lita.v0.5.msgpack`, `query.select` has the numeric AST form; in `lita.v0.4.msgpack` and named JSON, it has the source form from section 4. Messages from several operations may interleave on one connection; the application routes them by requestId to separate SDK operation states.
+In 0.6, the connection first completes discovery and any required authentication. Once ready, the client sends query or update with a new requestId and seq=0; the server replies with start or reject for that operation. The session SDK routes interleaved operations by requestId and checks their lifecycle. For legacy `lita.v0.5.msgpack`, a query carries the numeric AST directly without discovery; source 0.4 and named JSON use the form from section 4. The legacy operation API requires application routing to separate trackers.
 
-seq is counted separately in each direction of each operation. streamId is scoped to the operation; itemSeq is counted separately for each stream within it. requestId is not reused until the connection closes, including IDs of completed and rejected operations; exhausting the bounded identifier budget requires a new connection. The server limits the number of simultaneously active operations and total queues.
+seq is counted separately in each direction of each operation. streamId is scoped to the operation; itemSeq is counted separately for each stream. In 0.6, request IDs are unique for the logical session, including completed/rejected operations and its exclusive control ID; refreshing or exhausting the session budget requires a newly established logical session. The legacy binding scopes this lifetime to the connection. The 0.6 SDK limits active operations and lifetime IDs; the application also bounds queues.
 
 complete ends only its operation, preserving the connection for other queries. Closing the connection before an operation's terminal outcome produces incomplete and best-effort cancellation of its work; normal WebSocket closure does not replace complete.
 
 SDK lifecycle validation tracks outcomes, credit, and cancellation, but neither closes WebSocket nor interrupts resolver tasks. The application delivers commands, cancels computations, and emits the corresponding terminal events.
 
-The reverse direction allows cancel and, when flow=credit is explicitly agreed, credit. The example uses flow=transport; WebSocket availability does not by itself enable credit. Send and computation queues are bounded; a connection does not promise unlimited buffering for a slow client.
+The client direction allows cancel and, when flow=credit is explicitly agreed, credit. In 0.6 it also carries update input/input_end. Input uses transport backpressure; credit controls only server output streams, and ACK/NACK need no output credit. The legacy JSON example uses flow=transport; WebSocket availability does not by itself enable credit. Send and computation queues are bounded; a connection does not promise unlimited buffering for a slow client.
 
 An invalid query with a validated context is refused through reject. Corrupted JSON/codec data, an incorrect WebSocket message type, or an ambiguous requestId violates the binding and terminates the connection; unfinished operations do not receive a false success.
 
-A complete example with different root delays and a nested stream is in [WEBSOCKET_EXAMPLE.md](WEBSOCKET_EXAMPLE.md).
+A historical named JSON 0.3 example with different root delays and a nested stream is in [WEBSOCKET_EXAMPLE.md](WEBSOCKET_EXAMPLE.md). The numeric 0.6 examples and corpus use the new session handshake and update events; the old JSON example is not a 0.6 session.
 
 ## HTTP and WebSocket Sources
 

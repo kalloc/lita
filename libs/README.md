@@ -1,6 +1,6 @@
 # Lita MessagePack: Go, JavaScript/TypeScript, and Python libraries
 
-Three compatible protocol-core libraries, version **0.1.0**, are implemented. They use standard MessagePack for encoding. WASM, record dictionaries, and string keys on the wire are not used.
+Three compatible protocol-core libraries, version **0.2.0**, are implemented. They use standard MessagePack with numeric map keys. The new session profile **0.6** includes mandatory discovery, optional JWT authorization, role grants, duplex updates, and named unions; legacy profiles 0.4/0.5 remain available.
 
 | Library | Package / module | Codec | Environment |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ If the compiler has a different name or is not in PATH, set `LITA_GO=/absolute/p
 
 If `LITA_PYTHON` is set, bootstrap installs the Python package and its dependencies in that environment, and the tests use the same interpreter. Without this setting, a local `.venv` is created and used.
 
-The full launcher runs Go unit tests, Node unit tests, TypeScript declaration checks, real browser tests, Python unit tests, and the shared cross-language corpus in sequence. A missing runtime or a failed step produces a nonzero exit code. Languages are not skipped automatically. The output is `test-results/summary.json`, with the shared corpus report in `test-results/conformance.json` and a log for each step alongside them. Running again with the same output directory updates these files; use `--output` for a separate run.
+The full launcher runs Go unit tests, Node unit tests, TypeScript declaration checks, real browser tests, Python unit tests, and both shared cross-language corpora in sequence. A missing runtime or a failed step produces a nonzero exit code. Languages are not skipped automatically. Output includes `test-results/summary.json`, the preserved legacy corpus report `test-results/conformance.json`, the new session report `test-results/conformance-v06.json`, and each stage's log. Running again with the same output directory updates these files; use `--output` for a separate run.
 
 ## Individual launcher commands
 
@@ -68,11 +68,25 @@ On Windows, use `.venv/Scripts/python.exe`; the shared Python launcher selects t
 - Numeric selection helpers: field, nested selection, branch, and query. Function names follow each language's conventions.
 - Byte framing: prefix + length + event, with an incremental decoder that accepts arbitrary fragmentation and returns complete frames immediately.
 - A tracker for one operation: independent directional seq values, root outcomes, stream declarations and termination, itemSeq, credit, cancel, complete/reject, summary validation, and EOF.
+- A profile 0.6 session gate: mandatory discovery, verified descriptor fingerprint, optional/required/disabled JWT authorization, anonymous roles, multiple operation IDs, and bounded retained state.
+- Server-configured role grants, wildcard entities/modes, query/argument/input binding, selected output validation, and stable tagged application unions.
+- Ed25519 and HS256 JWT verification with pinned keys, strict JSON/base64url, claim checks, and expiration checks before application data is accepted or delivered.
+- Unary and streaming updates with independent input/output completion, packet IDs, none/optional/required acknowledgment policies, and `Data<T> | Ack | Nack` replies.
 - Owned results: subsequent calls or changes to the input buffer do not corrupt previously returned bytes/values.
 
-Detailed rules: [SDK_CONTRACT.md](SDK_CONTRACT.md). The default is explicitly selected **wire0.5** with a numeric query AST; the older **wire0.4** with DSL text is available through a separate setting. This release defines the prefix/subprotocol/media type for AST0.5 for the first time. Versions are not inferred from message contents.
+Detailed rules: [SDK_CONTRACT.md](SDK_CONTRACT.md) and [PROTOCOL_0_6.md](../spec/PROTOCOL_0_6.md). New session APIs use **wire0.6**. Standalone codecs and legacy operation trackers keep **wire0.5** as their default for source compatibility; source **wire0.4** remains explicitly selected. Versions are not inferred from message contents, and legacy operation-only trackers reject profile 0.6.
 
-For WebSocket, one event is sent per binary message without an additional prefix/length. HTTP bodies and pipes use byte framing. Network I/O, routing multiple requestId values, authentication, queue backpressure, and starting computations remain the application's responsibility.
+For WebSocket, one event is sent per binary message without an additional prefix/length. HTTP bodies and pipes use byte framing. The session SDK routes logical operations by requestId and enforces discovery, authentication policy, permissions, and lifecycle. Network I/O, associating a transport with a logical session, queue backpressure, application transactions, row ownership, and starting computations remain the binding/handler's responsibility.
+
+## Discovery, authorization, and updates
+
+The [pizza session descriptor](contracts/pizza-session.json) contains the exported numeric contract for profile 0.6. Its `descriptor` member uses tagged diagnostic JSON; decode it with the SDK's diagnostic helper before creating a descriptor/session. Its `contract` member is the SHA-256 of the descriptor's deterministic MessagePack encoding. The JSON file itself is not the hashed payload.
+
+Every logical session starts with `discover` and `discovered`. The client recomputes the fingerprint; the server checks discovery against its configured descriptor. Data operations carry the same fingerprint. An optional-auth descriptor can immediately permit its configured anonymous roles; required auth waits for a verified JWT; an empty algorithm list disables authentication. Tokens carry role names, and server-configured grants determine access to entities and read/update modes. Wildcards are explicit. Empty roles grant no access, and an invalid supplied token never falls back to anonymous access.
+
+An update may carry one ordinary input value or accept a stream of input packets. The reply is `Data<T> | Ack | Nack`: data and settlement can arrive independently. Acknowledgment modes are none, optional, and required. Required mode settles every packet ID through the declared final range, including missing packets reported by nack. Input completion does not close output; output completion does not close input. An empty result selection suppresses application data, and ackMode 0 suppresses acknowledgments. Lifecycle control events still complete the operation.
+
+The SDK validates method/field/argument IDs, declared types, required input values, selected output slots, union variants, role grants, packet sequencing, and settlement. Application handlers decide whether a packet was durably applied and only then emit ack. See the [session examples](../examples/session/README.md) for executable exchanges and the language README files for idiomatic APIs.
 
 ## Numeric query
 
@@ -97,7 +111,7 @@ Branch:
 
 Wire keys are numbers. A nested selection has its own model context. Result data fields use output slots assigned in selection order; these numbers are separate from model fieldId values.
 
-The pizza-service descriptor example is stored in [contracts/pizza-query.json](contracts/pizza-query.json). The SHA-256 of its exact bytes is `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd`. The SDK checks the AST structure; the application checks that each ID matches the model/argument. With `expectedContract`, the fingerprint is also checked for equality. These libraries do not compile the textual DSL.
+The preserved 0.5 descriptor example is [contracts/pizza-query.json](contracts/pizza-query.json); its exact-file SHA-256 is `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd`. The legacy operation API validates AST structure and optionally checks `expectedContract`. Profile 0.6 instead uses the numeric [session descriptor](contracts/pizza-session.json) and enforces model/argument binding and permissions in its session gate. Neither path compiles textual DSL.
 
 ## Streams and cancellation
 
@@ -124,14 +138,16 @@ These are local exchanges of protocol events with controlled producers. The exam
 - 149 malformed wire cases: truncation, trailing bytes, duplicate keys using different integer encodings, invalid UTF-8, float32/NaN/Inf, unknown extensions, and depth/value-count/length violations.
 - 203 event/framing/lifecycle commands: both profiles, invalid direction and fields, byte-by-byte fragmentation, an early second root, a live child after parent end, cancellation of a closed parent, items after cancel, credit, a cancel/complete race, summary, and incomplete EOF.
 
-The shared launcher first obtains bytes from each of the three SDKs, then each SDK reads every producer's output. This provides **756 exchange checks** (84 × 3 × 3), including self roundtrips. Together with reference decode, encode, negative cases, and commands, a full run of the current corpus performs **2316 checks**. Language unit tests and 73 browser assertions also run.
+The preserved legacy launcher obtains bytes from each SDK, then each SDK reads every producer's output. Its corpus retains **756 exchange checks** (84 × 3 × 3), including self roundtrips, and **2316 total checks** with reference decoding, malformed inputs, and commands. These counts describe the legacy corpus only.
+
+[conformance/v06_cases.json](conformance/v06_cases.json) separately covers discovery descriptors, exact 0.6 events, signature verification, authentication policy, permission/type enforcement, duplex updates, packet settlement, expiry, and unions. Run `python3 conformance/run_v06.py` for all three languages or pass `--languages go js python` to select implementations. The unified launcher includes this stage automatically. Real Chromium runs the legacy smoke checks and the complete 0.6 command corpus through WebCrypto; current totals are recorded in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 CLI tagged JSON is only a diagnostic representation for tests. The application wire format remains MessagePack. The corpus can be regenerated with `conformance/generate_cases.py`; it uses reference `msgpack1.2.4` and verified binary fixtures from `conformance/reference`. All original test cases are stored in the archive; the generator is not needed for a normal run.
 
 ## Current release limits
 
-Payloads are limited to 1 MiB, depth to 64, and the number of values/keys to 100000; at most 4096 streams may be active. Additional checks and limits are in place, so previous codec-only benchmark numbers cannot be applied to this SDK. Full SDK performance has not yet been measured.
+Payloads are limited to 1 MiB, depth to 64, and the number of values/keys to 100000; at most 4096 streams may be active per operation. Sessions additionally allow 64 active operations, 4096 lifetime operation IDs, and 100000 tracked input packets across active updates. Additional checks and limits are in place, so previous codec-only benchmark numbers cannot be applied to this SDK. Full session SDK performance has not been measured.
 
 This package implements the protocol core. The notation parser, server adapter generator, filter/query execution, and pizza-service database are not yet included. A complete named-JSON transport profile requires separate bindings; the current libraries provide the MessagePack option selected by the user.
 
-In JS, `msgpackr.addExtension` registers Lita extensions in the dependency instance; shared-registry constraints are described in the JS README. Every implementation fully validates the shared wire rules; negotiating the application schema and access permissions belongs to the application.
+In JS, `msgpackr.addExtension` registers Lita extensions in the dependency instance; shared-registry constraints are described in the JS README. The session implementation validates discovery, schema binding, and configured access permissions. Transport authentication/confidentiality, row-level policy, business validation, transaction isolation, and durable deduplication remain application responsibilities.

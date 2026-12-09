@@ -149,7 +149,7 @@ class EventTests(unittest.TestCase):
             lita.encode_event(source)
         with self.assertRaises(lita.LitaError):
             lita.encode_event(value, "0.4")
-        for profile in ["0.3", "0.6", None, 5]:
+        for profile in ["0.3", "0.7", None, 5]:
             with self.assertRaises(lita.LitaError):
                 lita.prefix(profile)
         self.assertEqual(lita.prefix().hex(), "4c49544100050100")

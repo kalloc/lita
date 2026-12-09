@@ -1,14 +1,37 @@
 {
   "name": "@lita/protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Transport-neutral numeric MessagePack protocol for Lita",
   "type": "module",
-  "exports": { ".": { "types": "./index.d.ts", "default": "./src/index.mjs" } },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
   "types": "./index.d.ts",
-  "files": ["src/", "index.d.ts", "README.md"],
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/*.test.mjs", "test:browser": "node test/browser-run.mjs", "test:types": "tsc --noEmit -p test/tsconfig.json", "interop": "node bin/interop.mjs" },
-  "dependencies": { "msgpackr": "2.1.4" },
-  "devDependencies": { "@sparticuz/chromium": "158.0.1", "esbuild": "0.28.2", "playwright": "1.65.2", "typescript": "5.7.3" }
+  "files": [
+    "src/",
+    "index.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser-run.mjs",
+    "test:types": "tsc --noEmit -p test/tsconfig.json",
+    "interop": "node bin/interop.mjs"
+  },
+  "dependencies": {
+    "msgpackr": "2.1.4"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.2",
+    "typescript": "5.7.3"
+  }
 }

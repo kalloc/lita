@@ -1,10 +1,29 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline';
-import { Codec, FrameDecoder, encodeFrames, Operation, fromTagged, toTagged, fromHex, toHex } from '../src/index.mjs';
+import { Codec, Descriptor, JwtVerifier, ProtocolSession, FrameDecoder, encodeFrames, Operation, fromTagged, toTagged, fromHex, toHex } from '../src/index.mjs';
 
-function execute(command) {
+async function execute(command) {
   const options = { profile: command.profile ?? '0.5' }, codec = new Codec(options);
   switch (command.op) {
+    case 'descriptor': {
+      const descriptor = new Descriptor(fromTagged(command.value));
+      return { ok: true, contract: toHex(await descriptor.fingerprint()) };
+    }
+    case 'jwt_verify': {
+      const verifier = new JwtVerifier({ issuer: command.issuer, audience: command.audience, roles: command.roles,
+        leeway: command.leeway ?? 0, keys: command.keys.map(key => ({ ...key, key: fromHex(key.key) })) });
+      const principal = await verifier.verify(command.token, command.now);
+      return { ok: true, subject: principal.subject, roles: [...principal.roles], expires_at: principal.expiresAt };
+    }
+    case 'protocol_session': {
+      let now = command.now ?? Math.floor(Date.now() / 1000);
+      const session = new ProtocolSession({ profile: command.profile ?? '0.6', side: command.side ?? 'server',
+        descriptor: command.descriptor === undefined ? undefined : fromTagged(command.descriptor),
+        keys: (command.keys ?? []).map(key => ({ ...key, key: fromHex(key.key) })), now: () => now, leeway: command.leeway ?? 0 });
+      for (const step of command.steps) { if (step.now !== undefined) now = step.now; await session.accept(step.direction, fromTagged(step.event)); }
+      if (command.finish ?? true) await session.finish();
+      return { ok: true, state: session.state, active_operations: session.activeOperations, subject: session.subject, roles: session.roles };
+    }
     case 'encode': return { ok: true, hex: toHex(codec.encode(fromTagged(command.value))) };
     case 'decode': return { ok: true, value: toTagged(codec.decode(fromHex(command.hex))) };
     case 'encode_event': return { ok: true, hex: toHex(codec.encodeEvent(fromTagged(command.value), command.direction)) };
@@ -29,7 +48,7 @@ function execute(command) {
 }
 for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
   let response;
-  try { response = execute(JSON.parse(line)); }
+  try { response = await execute(JSON.parse(line)); }
   catch (error) { response = { ok: false, error: String(error.message || error) }; }
   process.stdout.write(JSON.stringify(response) + '\n');
 }

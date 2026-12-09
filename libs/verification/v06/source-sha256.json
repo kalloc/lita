@@ -1,0 +1,250 @@
+{
+  "format": "lita-source-manifest/0.6",
+  "scope": "SDK implementation, tests, package metadata, shared fixtures and pizza model; documentation excluded",
+  "files": {
+    "libs/conformance/generate_v06.py": {
+      "bytes": 29274,
+      "sha256": "a4f20d801851e270add1c516b372bdc23a23fa4872df2789604671dd22a019ea"
+    },
+    "libs/conformance/run_v06.py": {
+      "bytes": 5914,
+      "sha256": "a2d2519133bba9c45b7b8937117b7f82cfa7087bb8459dc1875bf51288a6f471"
+    },
+    "libs/conformance/v06_cases.json": {
+      "bytes": 2118776,
+      "sha256": "a5e397dbffdb8aea838d88dc2b4fb1b53f0893af4e52f7bf67269d2025236f64"
+    },
+    "libs/contracts/pizza-session.json": {
+      "bytes": 10763,
+      "sha256": "3fd3f9473e987d868d5887160892c1e55df5eceb57681e6dc8b78192fb63065f"
+    },
+    "libs/go/cmd/lita-vectors/main.go": {
+      "bytes": 18081,
+      "sha256": "0ca0dd0a7ecd85d1dbb3b0757732f1798c56f8ce1619f1c81e7e7ae45ff6f89e"
+    },
+    "libs/go/codec.go": {
+      "bytes": 11737,
+      "sha256": "0e4e8062b7116374cd8671224417cd46421a6adc1afbbf1b88b31b8dc44acaeb"
+    },
+    "libs/go/codec_test.go": {
+      "bytes": 4621,
+      "sha256": "8f8e86053de1ecfef72a9355568a880e4dee1729dcdb10b677ee9c78b0cc2ee8"
+    },
+    "libs/go/descriptor.go": {
+      "bytes": 25684,
+      "sha256": "bf5e6480c318ece2d6f9368dd5e426cc54914919f40d28aa8a915a01dcf52d1d"
+    },
+    "libs/go/event.go": {
+      "bytes": 12848,
+      "sha256": "71201339f84ab16a38e2f84a3acb0928edc138688eb3dc9ebcce0eebaba85ce4"
+    },
+    "libs/go/events06.go": {
+      "bytes": 8159,
+      "sha256": "e498c977068b170ceed931a7868e8e1f3ba2a0cd4dbc873d2c13bfd7e2ca5263"
+    },
+    "libs/go/examples/session/main.go": {
+      "bytes": 3219,
+      "sha256": "c3adfd80940d090742f2cf9d75a9b09ec586cd458b49edb17bd04dc522e584a5"
+    },
+    "libs/go/examples/stream/main.go": {
+      "bytes": 1875,
+      "sha256": "9eab7d2d282c321433c5c2ddf0f237db78d14178d9c0360a487759016fc2e039"
+    },
+    "libs/go/framing.go": {
+      "bytes": 3849,
+      "sha256": "7fb34512c6944097a3b027c3daf55da658bd431c1e74205e05d1f739f28c3d2f"
+    },
+    "libs/go/go.mod": {
+      "bytes": 145,
+      "sha256": "b879ad912ff80f8d503534b6fa7695b4fa42e6b013d3cbe8192a7ea3946926f8"
+    },
+    "libs/go/go.sum": {
+      "bytes": 1102,
+      "sha256": "7817cc91631f2e3893c48d5f06d3ebdb826fb0605cff147873d273f23e981dee"
+    },
+    "libs/go/jwt.go": {
+      "bytes": 10876,
+      "sha256": "bc5c1d8764885d5cb54d685e7ae4301eb372570b94ca79f6e3c9e0d28a216096"
+    },
+    "libs/go/operation.go": {
+      "bytes": 8190,
+      "sha256": "1286441c2478f6cc8a12ff5ec950e5620e1ff4fc39d469f2c60513e3f00050b7"
+    },
+    "libs/go/operation_test.go": {
+      "bytes": 7074,
+      "sha256": "86ae1e9017b50102ec76540145e14a521d663fc9f441cf8299825a101557d229"
+    },
+    "libs/go/protocol06_test.go": {
+      "bytes": 19129,
+      "sha256": "a9cbdba45dda91aee5c0b26573894d97172c8b2f97affb9affcd28e5bf154a6a"
+    },
+    "libs/go/protocol_session.go": {
+      "bytes": 16329,
+      "sha256": "fb9fe41ec4782e422539c41a7333136a76afcb08c4827c28ea8f6df807bcadca"
+    },
+    "libs/js/bin/interop.mjs": {
+      "bytes": 3555,
+      "sha256": "dc32c5b4849ef1d49be1edbbaba1bb3fad25134f163896b3b8aaf21b2230b2cd"
+    },
+    "libs/js/examples/pizza.mjs": {
+      "bytes": 1936,
+      "sha256": "176e981ad2c527a4ac6b5c4b86f8df2e131b536e877853f962184ee75b368ef3"
+    },
+    "libs/js/index.d.ts": {
+      "bytes": 7513,
+      "sha256": "8961f4e303d9fe17227bc5ff748a0253a50e53923847b9de11e9d55e8ce761e7"
+    },
+    "libs/js/package-lock.json": {
+      "bytes": 22144,
+      "sha256": "dc9657cd133b51bab7ca32dc47607a5b7886ee34cf8e52d3a153a9d163462475"
+    },
+    "libs/js/package.json": {
+      "bytes": 801,
+      "sha256": "d4590d36a2ff6963bccd8d8df14d7374910e9dc5f48fa965e520fd19b5e6143e"
+    },
+    "libs/js/src/auth.mjs": {
+      "bytes": 7327,
+      "sha256": "712d1cd4e19e4679bf56aa687a43ac29af33f44af4687c0894ff3b3317046a3d"
+    },
+    "libs/js/src/codec.mjs": {
+      "bytes": 15073,
+      "sha256": "ec5f96469e25cb5a6db471046b1223ac9343e5c1b09fc2866e0c7983a3ec04f6"
+    },
+    "libs/js/src/descriptor.mjs": {
+      "bytes": 16276,
+      "sha256": "dee9686ddf0bc182f5f24446b94be3b1818fe33fad3d2a2fbf936e0b1e19fb3c"
+    },
+    "libs/js/src/diagnostic.mjs": {
+      "bytes": 4337,
+      "sha256": "5d85f6bc6c606cc86bee7ea5cebd11797f73aaf0fe360a32a6cca4ba16645688"
+    },
+    "libs/js/src/framing.mjs": {
+      "bytes": 3509,
+      "sha256": "145db7ee8cd94a6272376dad74d0ce931a451ed87b037c1f7e5536294458ee14"
+    },
+    "libs/js/src/index.mjs": {
+      "bytes": 1138,
+      "sha256": "4082cff98ff1fe3fb1a4ffe02e0a6ab2bf78b422e26731cbd9c9c2b3cf4ac009"
+    },
+    "libs/js/src/operation.mjs": {
+      "bytes": 6994,
+      "sha256": "af08fd9424d3d708f455ba45290c7292e10815b992797718bdad092fbc466a16"
+    },
+    "libs/js/src/protocol-session.mjs": {
+      "bytes": 15347,
+      "sha256": "e946a39138c2b5402ab086f4d1324d9dbbcab943dbe17b896f89f17b7fce4673"
+    },
+    "libs/js/src/protocol.mjs": {
+      "bytes": 13881,
+      "sha256": "159d6cf8712dd4ebebc2a42f34db24fe569b846346aaca281db90ef1ac7b45b0"
+    },
+    "libs/js/src/types.mjs": {
+      "bytes": 3025,
+      "sha256": "e9d9b5add822b407d8c1a2d758bb8cff27a0b005b9db05e8f80c5f675c729aab"
+    },
+    "libs/js/test/browser-entry.mjs": {
+      "bytes": 361,
+      "sha256": "1911480077f8efb50969e69e5874b827b5a3f5e71ef485ed1ff3beb8d74f3dd6"
+    },
+    "libs/js/test/browser-run.mjs": {
+      "bytes": 2724,
+      "sha256": "394339100ae7a18e83496f6d3013abe7e5ea2b6e3249a2ed1125c0ae4332c05b"
+    },
+    "libs/js/test/core.test.mjs": {
+      "bytes": 4740,
+      "sha256": "38c39315ce653e3252283ff9c806dfe121363d7b3a20f3637dcf01f5b1e08a92"
+    },
+    "libs/js/test/session.test.mjs": {
+      "bytes": 5800,
+      "sha256": "cc0858b80a6f5ca0f74ea4982201f4a0f05394f5b6b733a159b52cc90b234c76"
+    },
+    "libs/js/test/smoke.mjs": {
+      "bytes": 5988,
+      "sha256": "04380eac02d045901b0bfb2f5b0c0733657512aed30b02bf6ed4d5002b8d440f"
+    },
+    "libs/js/test/types.ts": {
+      "bytes": 2658,
+      "sha256": "2822cd28dfe88d80f472f46c4ce21305b149ea391b67df33d712f5910f56f706"
+    },
+    "libs/js/test/v06-smoke.mjs": {
+      "bytes": 2728,
+      "sha256": "15bc9195ca9bebca975d5e824c78f83d602e46ff9888f6139b78b9552b9fdee5"
+    },
+    "libs/python/examples/chat.py": {
+      "bytes": 2069,
+      "sha256": "0c725104e59994fefca45b45c2b5bd56cd30a6e195b80ec34ed22591ccb5b275"
+    },
+    "libs/python/pyproject.toml": {
+      "bytes": 484,
+      "sha256": "3b44784281c6e2ce3b6e14b4b5c05160c860c799d995273f0b6d3c8ae4a00d0f"
+    },
+    "libs/python/requirements-dev.txt": {
+      "bytes": 40,
+      "sha256": "e4a203c5626b1d5162aa161c236b5b0a25b00893c9062660518c7bac8a7ded02"
+    },
+    "libs/python/run_tests.py": {
+      "bytes": 446,
+      "sha256": "db34f245d8f85b8b4e27f249d2e17f32c4ab50f5217b711df5b539b10beba01c"
+    },
+    "libs/python/src/lita/__init__.py": {
+      "bytes": 1537,
+      "sha256": "571a03d8e942d17288848799416862c52982fa35030c1bc22ee4a415ccb079ae"
+    },
+    "libs/python/src/lita/auth.py": {
+      "bytes": 6992,
+      "sha256": "be04bb10b5b9e796863712c8c036e5d97ef92aeb32287136afbbd8e274953b12"
+    },
+    "libs/python/src/lita/codec.py": {
+      "bytes": 11715,
+      "sha256": "601eff41c2459596519cefe023a39ac50e53f2a9f5feedb9133b8087c07a7c06"
+    },
+    "libs/python/src/lita/events.py": {
+      "bytes": 9603,
+      "sha256": "da52a677b4e6acd6b480e4d7362ba6c703b3c881ecfd9328829007be9d1b2d03"
+    },
+    "libs/python/src/lita/events_v06.py": {
+      "bytes": 4867,
+      "sha256": "7ec436fb355998870162846163894d1e88be93f92238172da15092a30d548140"
+    },
+    "libs/python/src/lita/framing.py": {
+      "bytes": 3292,
+      "sha256": "3a8403fb15fdf343cb24ad407c67b3d019a47a55c47c8e9a0f6dd8b690bba663"
+    },
+    "libs/python/src/lita/interop.py": {
+      "bytes": 8469,
+      "sha256": "1d6526e8753a92c48d8ba524aa2d872974ba2684746febfcfde54482ae674c1e"
+    },
+    "libs/python/src/lita/protocol.py": {
+      "bytes": 11930,
+      "sha256": "5b27585f6db4cf8663df12c2e3ee52203288f6cb946f7bcea8c635bd251fc41e"
+    },
+    "libs/python/src/lita/schema.py": {
+      "bytes": 15272,
+      "sha256": "7649e1c62b23f4bf3e46de636325f054bc3095d1ba26fb4e8b0b446ec79ef240"
+    },
+    "libs/python/src/lita/session.py": {
+      "bytes": 8199,
+      "sha256": "c4eabb0731c2c689215d154a7b2fe0ad3825f33403ab4d0570151e4cca355924"
+    },
+    "libs/python/src/lita/types.py": {
+      "bytes": 1523,
+      "sha256": "718c207f35e2dfd2ff173f5c59044564b7cf07ef6810477177a7cc9558bb0c53"
+    },
+    "libs/python/tests/test_lita.py": {
+      "bytes": 19528,
+      "sha256": "936a24fa5f2a9453debdb5eacd8e57c9682cebdc68ff09e135108aac6c6ed9ae"
+    },
+    "libs/python/tests/test_protocol_v06.py": {
+      "bytes": 13795,
+      "sha256": "c95da080b0b5c56d9ea6e85268306a2cd23754addec6a1afcb49e368c93e7c05"
+    },
+    "libs/run_tests.py": {
+      "bytes": 5316,
+      "sha256": "977ceb2cda353b0902c50267f6fd727aefd82e168515616d41fb0cfce5cc4524"
+    },
+    "pizza-model.lita": {
+      "bytes": 5636,
+      "sha256": "04cfcba7bc484adc890796b083d5e5ce00cb3a72c8ec24228c9c5a45d5569c84"
+    }
+  }
+}

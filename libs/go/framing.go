@@ -9,11 +9,14 @@ import (
 type Profile uint8
 
 const (
-	Source04 Profile = 4
-	AST05    Profile = 5
+	Source04  Profile = 4
+	AST05     Profile = 5
+	Session06 Profile = 6
 )
 
-func validProfile(profile Profile) bool { return profile == Source04 || profile == AST05 }
+func validProfile(profile Profile) bool {
+	return profile == Source04 || profile == AST05 || profile == Session06
+}
 func Prefix(profile Profile) ([]byte, error) {
 	if !validProfile(profile) {
 		return nil, errors.New("lita: unsupported profile")
@@ -26,6 +29,9 @@ func WebSocketProtocol(profile Profile) (string, error) {
 	}
 	if profile == AST05 {
 		return "lita.v0.5.msgpack", nil
+	}
+	if profile == Session06 {
+		return "lita.v0.6.msgpack", nil
 	}
 	return "", errors.New("lita: unsupported profile")
 }

@@ -1,5 +1,13 @@
 # Exchange examples
 
+## Session profile 0.6
+
+[session/](session/README.md) contains executable discovery, optional JWT authorization,
+role permissions, unary/streamed updates, ack/nack, silent replies, and named union
+examples. Each exchange includes binary captures, a manifest, and adjacent hex
+annotations. The generator and replay script validate both client and server
+sessions through the implemented SDK.
+
 ## Implemented binary profile 0.5
 
 [binary/](binary/README.md) contains complete MessagePack requests and responses for the pizza service:

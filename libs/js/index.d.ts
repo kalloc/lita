@@ -1,4 +1,4 @@
-export type Profile = '0.4' | '0.5';
+export type Profile = '0.4' | '0.5' | '0.6';
 export type Direction = 'client' | 'server';
 export type Value = null | boolean | number | bigint | string | Uint8Array | Value[] | Map<number, Value> | StreamRef | I64 | U64 | BigInteger | Decimal | Float64;
 export type Event = Map<number, Value>;
@@ -14,7 +14,7 @@ export class U64 { readonly value: bigint; constructor(value: number | bigint); 
 export class BigInteger { readonly value: bigint; constructor(value: number | bigint); }
 export class Decimal { readonly exponent: number; readonly coefficient: bigint; constructor(exponent: number, coefficient: number | bigint); }
 export class Float64 { readonly value: number; constructor(value: number); }
-export const Op: Readonly<{ QUERY: 1; START: 16; RESULT: 17; ERROR: 18; STREAM_ITEM: 19; STREAM_END: 20; COMPLETE: 21; REJECT: 22; CREDIT: 32; CANCEL: 33 }>;
+export const Op: Readonly<{ QUERY: 1; DISCOVER: 2; AUTH: 3; UPDATE: 4; START: 16; RESULT: 17; ERROR: 18; STREAM_ITEM: 19; STREAM_END: 20; COMPLETE: 21; REJECT: 22; DISCOVERED: 23; AUTHENTICATED: 24; AUTH_ERROR: 25; ACK: 26; NACK: 27; CREDIT: 32; CANCEL: 33; INPUT: 34; INPUT_END: 35 }>;
 export function profileInfo(profile?: Profile): Readonly<{ profile: Profile; prefix: Uint8Array; subprotocol: string; mediaType: string }>;
 export class Codec {
   readonly profile: Profile;
@@ -41,7 +41,7 @@ export function encodeFrames(events: Iterable<Event>, options?: FrameOptions): U
 export type OperationState = 'new' | 'pending' | 'active' | 'complete' | 'rejected' | 'failed';
 export class Operation {
   readonly state: OperationState;
-  constructor(options?: { profile?: Profile; expectedContract?: Uint8Array });
+  constructor(options?: { profile?: '0.4' | '0.5'; expectedContract?: Uint8Array });
   accept(direction: Direction, event: Event): OperationState;
   activeDescendants(streamId: number): number[];
   summary(): Map<number, Value>;
@@ -53,3 +53,57 @@ export function fromTagged(value: TaggedValue): Value;
 export function toTagged(value: Value): TaggedValue;
 export function fromHex(value: string): Uint8Array;
 export function toHex(value: Uint8Array): string;
+
+export type JWTAlgorithm = 'HS256' | 'Ed25519';
+export interface TrustedKey { readonly kid: string; readonly alg: JWTAlgorithm; readonly key: Uint8Array; }
+export interface Principal { readonly subject: string; readonly roles: readonly string[]; readonly expiresAt: number; readonly issuedAt?: number; readonly notBefore?: number; }
+export interface JWTOptions { issuer: string; audience: string; keys: readonly TrustedKey[]; roles: readonly string[]; leeway?: number; }
+export class JwtVerifier {
+  readonly leeway: number;
+  readonly algorithms: JWTAlgorithm[];
+  constructor(options: JWTOptions);
+  verify(token: string, now?: number): Promise<Principal>;
+  validAt(principal: Principal, now: number): void;
+}
+export function verifyJWT(token: string, options: JWTOptions & { now?: number }): Promise<Principal>;
+export class Descriptor {
+  readonly value: Map<number, Value>;
+  readonly roleNames: string[];
+  readonly auth: Readonly<{ required: boolean; issuer: string; audience: string; algorithms: readonly JWTAlgorithm[]; anonymousRoles: readonly string[]; tokenType: 'lita+jwt' }>;
+  constructor(value: Map<number, Value>);
+  fingerprint(): Promise<Uint8Array>;
+  requireRoles(roles: readonly string[]): void;
+  authorize(roles: readonly string[], entity: number, mode: 1 | 2): void;
+}
+export function variant(id: number, value: Value): Map<number, Value>;
+export function discover(id: string): Event;
+export function discovered(id: string, descriptor: Descriptor | Map<number, Value>): Promise<Event>;
+export function auth(id: string, token: string): Event;
+export function authenticated(id: string, principal: Principal): Event;
+export function updateBranch(api: number, method: number, args: Map<number, Value>, selection?: Selection): Map<number, Value>;
+export function update(requestId: string, contractHash: Uint8Array, branches: Map<number, Value>[], options?: { flow?: 0 | 1; ackMode?: 0 | 1 | 2; data?: Value }): Event;
+export function input(id: string, seq: number, packetId: number, data: Value): Event;
+export function inputEnd(id: string, seq: number, lastPacketId: number): Event;
+export function ack(id: string, seq: number, packetId: number): Event;
+export function nack(id: string, seq: number, packetId: number, code: string, message: string, retryable?: boolean): Event;
+export type ProtocolState = 'new' | 'discovering' | 'discovered' | 'authenticating' | 'ready' | 'failed';
+export type ProtocolSessionOptions = {
+  profile?: '0.6'; keys?: readonly TrustedKey[]; now?: () => number; leeway?: number;
+} & ({ side?: 'server'; descriptor: Descriptor | Map<number, Value> } | { side: 'client'; descriptor?: Descriptor | Map<number, Value> });
+export class ProtocolSession {
+  readonly state: ProtocolState;
+  readonly side: Direction;
+  readonly codec: Codec;
+  readonly descriptor: Descriptor | undefined;
+  readonly contract: Uint8Array | undefined;
+  /** After server auth acceptance, exposes the verified pending principal for constructing authenticated. */
+  readonly principal: Principal | null;
+  readonly subject: string | null;
+  readonly roles: string[];
+  readonly activeOperations: number;
+  constructor(options: ProtocolSessionOptions);
+  accept(direction: Direction, event: Event): Promise<ProtocolState>;
+  summary(requestId: string): Map<number, Value>;
+  activeDescendants(requestId: string, streamId: number): number[];
+  finish(): Promise<'ready'>;
+}

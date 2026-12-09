@@ -19,6 +19,8 @@ class Operation:
 
     def __init__(self, profile=DEFAULT_PROFILE, expected_contract=None):
         self.profile = check_profile(profile)
+        if self.profile == "0.6":
+            raise LitaError("profile 0.6 requires ProtocolSession discovery and authorization")
         if expected_contract is not None:
             if not isinstance(expected_contract, (bytes, bytearray, memoryview)) or len(bytes(expected_contract)) != 32:
                 raise LitaError("expected_contract must contain 32 bytes")

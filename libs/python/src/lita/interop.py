@@ -9,6 +9,7 @@ from . import (
     BigInt, Decimal, I64, U64, StreamRef, LitaError,
     encode_value, decode_value, encode_event, decode_event, encode_frames,
     FrameDecoder, Operation,
+    Descriptor, JWTVerifier, ProtocolSession, TrustedKey,
 )
 
 _DECIMAL = re.compile(r"(?:0|-?[1-9][0-9]*)\Z", re.ASCII)
@@ -133,6 +134,30 @@ def dispatch(command):
     op = command.get("op")
     profile = command.get("profile", "0.5")
     direction = command.get("direction")
+    if op in ("protocol_session", "jwt_verify", "descriptor"):
+        if op == "descriptor":
+            descriptor = Descriptor(from_tag(command["value"]))
+            return {"ok": True, "contract": descriptor.contract.hex()}
+        keys = [TrustedKey(item["kid"], item["alg"], _hex(item["key"])) for item in command.get("keys", [])]
+        if op == "jwt_verify":
+            verifier = JWTVerifier(command["issuer"], command["audience"], keys,
+                                   command["roles"], leeway=command.get("leeway", 0))
+            principal = verifier.verify(command["token"], command["now"])
+            return {"ok": True, "subject": principal.subject, "roles": list(principal.roles), "expires_at": principal.expires_at}
+        if command.get("profile", "0.6") != "0.6":
+            raise LitaError("protocol_session requires profile 0.6")
+        now = [command["now"]]
+        session = ProtocolSession(from_tag(command["descriptor"]) if "descriptor" in command else None,
+                                  keys=keys, side=command.get("side", "server"), clock=lambda: now[0],
+                                  leeway=command.get("leeway", 0))
+        for step in command["steps"]:
+            if "now" in step:
+                now[0] = step["now"]
+            session.accept(step["direction"], from_tag(step["event"]))
+        if command.get("finish", True):
+            session.finish()
+        return {"ok": True, "state": session.state, "active_operations": session.active_operations,
+                "subject": session.subject, "roles": list(session.roles)}
     if op == "encode":
         return {"ok": True, "hex": encode_value(from_tag(command["value"])).hex()}
     if op == "decode":
