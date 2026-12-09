@@ -1,0 +1,33 @@
+# Dependencies and local build caches
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.test-build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/libs/python/build/
+
+# Local environment and editor files
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.sample
+.vscode/
+.idea/
+
+# Duplicate delivery archives
+/lita*.zip
+/*.bundle
+
+# Preliminary SDK runs; keep the published final verification
+/libs/full-initial.log
+/libs/conformance-initial.log
+/libs/test-results/*
+!/libs/test-results/final/
+
+# Recorded benchmark data, historical source snapshots, runnable browser
+# builds, WASM artifacts, and verified SDK packages are tracked deliberately.
