@@ -281,7 +281,7 @@ The following are payloads of individual WebSocket messages. Key order was chose
 | stream_end | 109 bytes | 56 bytes |
 | complete | 160 bytes | 41 bytes |
 
-The comparison preserves requestId, counters, error text, and every outcome; in addition to keys, protocol enums are encoded numerically here. These are payload sizes without transport headers, not performance measurements. The earlier [benchmark](../BENCHMARKS.md) did not measure the new profile.
+The comparison preserves requestId, counters, error text, and every outcome; in addition to keys, protocol enums are encoded numerically here. These are payload sizes without transport headers, not performance measurements. The earlier [benchmark](../benchmarks/reports/BENCHMARKS.md) did not measure the new profile.
 
 ## 9. Compatibility and Limits
 

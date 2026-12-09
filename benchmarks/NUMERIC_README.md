@@ -1,6 +1,6 @@
 # Numeric MessagePack and named JSON: reproduction
 
-The harness compares the [Lita binary profile 0.4](../spec/NUMERIC_WIRE.md) and [named JSON lita-0.3](../spec/JSON_STREAM.md). Results of the completed historical run are published in [NUMERIC_BENCHMARKS.md](../NUMERIC_BENCHMARKS.md). The earlier harness and its results are not replaced.
+The harness compares the [Lita binary profile 0.4](../spec/NUMERIC_WIRE.md) and [named JSON lita-0.3](../spec/JSON_STREAM.md). Results of the completed historical run are published in [NUMERIC_BENCHMARKS.md](reports/NUMERIC_BENCHMARKS.md). The earlier harness and its results are not replaced.
 
 > Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 

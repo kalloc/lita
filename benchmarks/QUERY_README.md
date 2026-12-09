@@ -4,7 +4,7 @@
 
 This compares native JSON text and MessagePack with numeric IDs throughout the query. There is no DSL string inside the new binary AST. Four primary CPU operations show the codec and the complete adapter path using the same named AST; the additional `decodeExecutionIR` returns the same numeric tree but performs different checks on the JSON and binary paths.
 
-Saved run result: [QUERY_BENCHMARKS.md](../QUERY_BENCHMARKS.md). All raw samples, settings, hashes, and exact examples: [QUERY_BENCHMARK_RESULTS.json](../QUERY_BENCHMARK_RESULTS.json).
+Saved run result: [QUERY_BENCHMARKS.md](reports/QUERY_BENCHMARKS.md). All raw samples, settings, hashes, and exact examples: [QUERY_BENCHMARK_RESULTS.json](reports/QUERY_BENCHMARK_RESULTS.json).
 
 ## Installation and full run
 
@@ -69,4 +69,4 @@ The adapter is handwritten. There is no API execution, resolver/database, filter
 python3 query-report.py
 ```
 
-The script reads only saved `query-results`, checks that the run ID is consistent and measured-file SHA256 values match, then writes `../QUERY_BENCHMARKS.md`, `../QUERY_BENCHMARK_RESULTS.json`, and this README. Raw results and measured source files are not changed.
+The script reads only saved `query-results`, checks that the run ID is consistent and measured-file SHA256 values match, then writes `reports/QUERY_BENCHMARKS.md`, `reports/QUERY_BENCHMARK_RESULTS.json`, and this README. Raw results and measured source files are not changed.

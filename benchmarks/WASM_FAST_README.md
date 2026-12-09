@@ -37,7 +37,7 @@ The published Node confirmation run used a longer warm-up and nine rounds; the f
 node wasm-fast-run.mjs --node-only --output=wasm-fast-node-confirmation-local --rounds=9 --target-ms=150 --warmup-ms=500
 ```
 
-Final tables and the reason for the confirmation run: [WASM_FAST_BENCHMARKS.md](../WASM_FAST_BENCHMARKS.md). `python3 wasm-fast-report.py` assembles that report and the aggregate JSON from saved `wasm-fast-results` and `wasm-fast-node-confirmation`, without new measurements.
+Final tables and the reason for the confirmation run: [WASM_FAST_BENCHMARKS.md](reports/WASM_FAST_BENCHMARKS.md). `python3 wasm-fast-report.py` assembles that report and the aggregate JSON from saved `wasm-fast-results` and `wasm-fast-node-confirmation`, without new measurements.
 
 Choose a new output directory for each run. If it already contains a result, the program stops; explicit `--overwrite` permits replacement. To view the page separately, build with `node wasm-fast-build.mjs` and serve `wasm-fast-dist` over HTTP. The primary runner starts its own local HTTP server and closes it after Chromium.
 

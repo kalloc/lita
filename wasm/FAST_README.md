@@ -2,7 +2,7 @@
 
 `codec-fast.mjs` is a JS wrapper for **the same** `dist/lita-codec.wasm` as `codec.mjs`. The MessagePack format, tape ABI, and core code are unchanged. `query-adapter-fast.mjs` adds reading of tape directly into the final named query AST. The previous wrapper and historical benchmark sources are retained for reproducible comparison.
 
-Measurement results are in [WASM_FAST_BENCHMARKS.md](../WASM_FAST_BENCHMARKS.md); run commands and measured-operation boundaries are in [WASM_FAST_README.md](../benchmarks/WASM_FAST_README.md). This document specifies the API contract; use the report to assess speedups for a particular operation.
+Measurement results are in [WASM_FAST_BENCHMARKS.md](../benchmarks/reports/WASM_FAST_BENCHMARKS.md); run commands and measured-operation boundaries are in [WASM_FAST_README.md](../benchmarks/WASM_FAST_README.md). This document specifies the API contract; use the report to assess speedups for a particular operation.
 
 ## What changed
 

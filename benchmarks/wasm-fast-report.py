@@ -7,7 +7,7 @@ from pathlib import Path
 from measured_sources import read_measured_bytes
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+REPORTS = HERE / 'reports'
 PRIMARY = HERE / 'wasm-fast-results'
 CONFIRMATION = HERE / 'wasm-fast-node-confirmation'
 
@@ -103,7 +103,8 @@ aggregate = {
     'sourceManifests': manifests,
     'frozenBaselineSourcesVerified': len(old_manifest['sha256']),
 }
-(ROOT / 'WASM_FAST_BENCHMARK_RESULTS.json').write_text(json.dumps(aggregate, ensure_ascii=False, indent=2) + '\n')
+REPORTS.mkdir(parents=True, exist_ok=True)
+(REPORTS / 'WASM_FAST_BENCHMARK_RESULTS.json').write_text(json.dumps(aggregate, ensure_ascii=False, indent=2) + '\n')
 
 report = f'''# Lita: optimizing the JavaScript / WASM boundary
 
@@ -113,20 +114,20 @@ The direct writer accelerated construction of the large query relative to the pr
 
 The binary core and wire format **did not change**. Average `small_order` size is 90.84375 bytes and `full_screen` is 192.6875 bytes. The optimization targets in-memory data processing, not the number of transmitted bytes.
 
-> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
+> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](../measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 
 ## What was implemented
 
 New files are separate from the sources of the first run:
 
-- [codec-fast.mjs](wasm/codec-fast.mjs): a single traversal of the numeric tree writes tape directly into WASM memory. `TextEncoder.encodeInto` writes UTF-8 into the same arena; temporary JS tape arrays, separate UTF-8 buffers, and subsequent joining/copying of these structures are eliminated. The exact MessagePack output size is calculated during this traversal.
-- [query-adapter-fast.mjs](wasm/query-adapter-fast.mjs): materializes the final named AST directly from resident tape. There is no intermediate numeric `Map`; semantic validation is combined with result construction. ID tables are built once from the descriptor.
+- [codec-fast.mjs](../../wasm/codec-fast.mjs): a single traversal of the numeric tree writes tape directly into WASM memory. `TextEncoder.encodeInto` writes UTF-8 into the same arena; temporary JS tape arrays, separate UTF-8 buffers, and subsequent joining/copying of these structures are eliminated. The exact MessagePack output size is calculated during this traversal.
+- [query-adapter-fast.mjs](../../wasm/query-adapter-fast.mjs): materializes the final named AST directly from resident tape. There is no intermediate numeric `Map`; semantic validation is combined with result construction. ID tables are built once from the descriptor.
 - `encodeMap` returns an owned, stable `Uint8Array`; the final copy remains inside its timing. `encodeMapView` separately returns a temporary view without that copy.
 - `withParsedTape` gives borrowed views to a synchronous consumer; the final named result does not reference them. Re-entry into the same codec is prohibited.
 
 The old `decodeMap` already read tape directly from WASM memory; it did not copy the full tape out of WASM. Its speedup therefore comes from simpler wrapper and state management, not from eliminating such a copy. Input wire bytes are still copied into linear memory. Each primary query calls the core `encode` or `parse` function once, as before. The isolated cost of a single JS/WASM transition was not measured here.
 
-For `decodeNamed`, the gain includes eliminating the intermediate `Map` tree, fingerprint copy, repeated traversal, and some duplicate checks. The entire gain cannot be attributed to `memcpy`. The full API contract and limitations are documented in [FAST_README.md](wasm/FAST_README.md).
+For `decodeNamed`, the gain includes eliminating the intermediate `Map` tree, fingerprint copy, repeated traversal, and some duplicate checks. The entire gain cannot be attributed to `memcpy`. The full API contract and limitations are documented in [FAST_README.md](../../wasm/FAST_README.md).
 
 ## Comparison boundaries
 
@@ -192,13 +193,13 @@ The cause of the initial variability was not isolated. Longer warm-up and rounds
 - Primary: 7 rounds, 60 ms target, 80 ms warm-up per operation. Node confirmation: 9 rounds, 150 ms target, 500 ms warm-up.
 - Operation order changes between rounds; `performance.now`, a checksum, and a retained result prevent elimination of all work. Round iterations are calibrated in advance. Actual duration may differ from the target.
 
-`startedAt`/`finishedAt` cover the entire run including preparation and serve to identify it. **Tables contain only elapsed time inside `sample()`.** That function contains no compile, instantiate, or adapter construction. The [sampler source](benchmarks/wasm-fast-browser.mjs) and [suite factory](benchmarks/wasm-fast-core.mjs) expose this boundary for inspection.
+`startedAt`/`finishedAt` cover the entire run including preparation and serve to identify it. **Tables contain only elapsed time inside `sample()`.** That function contains no compile, instantiate, or adapter construction. The [sampler source](../wasm-fast-browser.mjs) and [suite factory](../wasm-fast-core.mjs) expose this boundary for inspection.
 
 ## Correctness
 
 Each primary runtime and the Node confirmation retain post-measurement results: {node['correctness']['semanticChecks']} semantic checks, {node['correctness']['numericTrees']} numeric-tree checks, {node['correctness']['retainedOutputs']} retained encode outputs, {node['correctness']['ownershipChecks']} ownership checks, {node['correctness']['identicalWires']} exact-wire checks, and {node['correctness']['borrowedChecks']} borrowed checks. All three producers/consumers are checked against the common corpus. Another 36 cross-runtime combinations check IR and named AST in both Node/Chromium directions.
 
-Separate wrapper checks: **{unit_codec['assertions']} assertions**, {unit_codec['fixturesChecked']} query fixtures, and {unit_codec['truncatedPrefixes']} rejected truncated prefixes. Checks cover Unicode/BOM, invalid surrogates, every supported length header, memory and depth bounds, cycles, recovery after errors, aliases, and buffer lifetimes. Direct query adapter: **{unit_adapter['assertions']} assertions**, all eight methods, {unit_adapter['mutationCases']} invalid semantic variants, and {unit_adapter['duplicateCases']} duplicate/UTF-8 cases in overwritten values. [Wrapper result](benchmarks/wasm-fast-results/unit-codec.json), [adapter result](benchmarks/wasm-fast-results/unit-adapter.json).
+Separate wrapper checks: **{unit_codec['assertions']} assertions**, {unit_codec['fixturesChecked']} query fixtures, and {unit_codec['truncatedPrefixes']} rejected truncated prefixes. Checks cover Unicode/BOM, invalid surrogates, every supported length header, memory and depth bounds, cycles, recovery after errors, aliases, and buffer lifetimes. Direct query adapter: **{unit_adapter['assertions']} assertions**, all eight methods, {unit_adapter['mutationCases']} invalid semantic variants, and {unit_adapter['duplicateCases']} duplicate/UTF-8 cases in overwritten values. [Wrapper result](../wasm-fast-results/unit-codec.json), [adapter result](../wasm-fast-results/unit-adapter.json).
 
 A separate correctness-only Node/Chromium preflight ran before timing. Its [historical records](https://github.com/kalloc/lita/tree/bd2c5565b03dc8a869d92ed0778db9892e8cc4c1/benchmarks/wasm-fast-checks-final) remain available in the initial project revision; temporary preflight directories are now excluded from Git. They are not published timing runs or manifests for current translated sources. SHA-256 hashes of all 18 measured files matched before/after both timing runs. All 16 sources of the earlier WASM benchmark retained their original hashes at that time. The browser bundle contains the same WASM module; the runner checked its hash. Original measured sources remain available in the immutable snapshot linked above.
 
@@ -220,7 +221,7 @@ The contract and semantic checks of the named path agree within the supported pr
 
 ## Reproduction and files
 
-Dependency installation and details: [WASM_FAST_README.md](benchmarks/WASM_FAST_README.md). After installation, from `lita/benchmarks`:
+Dependency installation and details: [WASM_FAST_README.md](../WASM_FAST_README.md). After installation, from `lita/benchmarks`:
 
 ```bash
 node wasm-fast-run.mjs --self-check --output=wasm-fast-checks-local
@@ -234,9 +235,9 @@ This report is assembled from previously saved historical results, without new m
 python3 wasm-fast-report.py
 ```
 
-Complete aggregate: [WASM_FAST_BENCHMARK_RESULTS.json](WASM_FAST_BENCHMARK_RESULTS.json). Raw rounds: [primary Node](benchmarks/wasm-fast-results/node.json), [primary Chromium](benchmarks/wasm-fast-results/browser.json), and [Node confirmation](benchmarks/wasm-fast-node-confirmation/node.json). The earlier [JSON text versus binary comparison](QUERY_BENCHMARKS.md) uses a different API boundary and is retained separately.
+Complete aggregate: [WASM_FAST_BENCHMARK_RESULTS.json](WASM_FAST_BENCHMARK_RESULTS.json). Raw rounds: [primary Node](../wasm-fast-results/node.json), [primary Chromium](../wasm-fast-results/browser.json), and [Node confirmation](../wasm-fast-node-confirmation/node.json). The earlier [JSON text versus binary comparison](QUERY_BENCHMARKS.md) uses a different API boundary and is retained separately.
 
 Primary references: [TextEncoder.encodeInto](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder/encodeInto), [JavaScript access to WebAssembly memory](https://webassembly.org/getting-started/js-api/#memory). The numbers in this report come from local measurements, not from these references.
 '''
-(ROOT / 'WASM_FAST_BENCHMARKS.md').write_text(report)
-print(json.dumps({'report': str(ROOT / 'WASM_FAST_BENCHMARKS.md'), 'results': str(ROOT / 'WASM_FAST_BENCHMARK_RESULTS.json'), 'primaryRunId': node['runId'], 'confirmationRunId': confirmation['runId']}, ensure_ascii=False))
+(REPORTS / 'WASM_FAST_BENCHMARKS.md').write_text(report)
+print(json.dumps({'report': str(REPORTS / 'WASM_FAST_BENCHMARKS.md'), 'results': str(REPORTS / 'WASM_FAST_BENCHMARK_RESULTS.json'), 'primaryRunId': node['runId'], 'confirmationRunId': confirmation['runId']}, ensure_ascii=False))

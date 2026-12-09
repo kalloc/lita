@@ -261,7 +261,7 @@ Checks cover server↔browser roundtrip, large integers without precision loss, 
 
 ## 10. Completed measurements and outstanding criteria
 
-[BENCHMARKS.md](../BENCHMARKS.md) records a comparison of four encoding options in Node.js and Chromium. Shared value-set checks passed; transferring special generic types exposed BigInt limitations in MessagePack without extensions. The HTTP delivery check showed receipt of nine frames before the tenth was released.
+[BENCHMARKS.md](../benchmarks/reports/BENCHMARKS.md) records a comparison of four encoding options in Node.js and Chromium. Shared value-set checks passed; transferring special generic types exposed BigInt limitations in MessagePack without extensions. The HTTP delivery check showed receipt of nine frames before the tenth was released.
 
 The [SDK verification report](../libs/TEST_RESULTS.md) separately records cross-language types, strict decoding, frame fragmentation, nested stream lifecycle, cancellation, limits, and browser checks. These establish protocol-core behavior. AC-08 and the executor portions of BS-03 and BS-06 still require controlled resolvers, actual source interruption, and bounded network queues. Formal executor acceptance is not inferred from codec timings or lifecycle simulation.
 

@@ -16,15 +16,15 @@ python3 bootstrap.py
 ./run-tests
 ```
 
-The [named JSON profile](spec/JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
+The [named JSON profile](spec/JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](benchmarks/reports/BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
 
-A new [numeric MessagePack versus JSON benchmark](NUMERIC_BENCHMARKS.md) was run in Node.js and Chromium: for structured data, raw payload is 50–61.5% smaller, while full encoding of large orders with the current Map adapter costs more than JSON. The tables separately show prepared representations, the full path with name restoration, JSON UTF-8, and JSON text; the measurement excludes query execution and networking.
+A new [numeric MessagePack versus JSON benchmark](benchmarks/reports/NUMERIC_BENCHMARKS.md) was run in Node.js and Chromium: for structured data, raw payload is 50–61.5% smaller, while full encoding of large orders with the current Map adapter costs more than JSON. The tables separately show prepared representations, the full path with name restoration, JSON UTF-8, and JSON text; the measurement excludes query execution and networking.
 
-A separate [comparison of JSON text and a fully binary query](QUERY_BENCHMARKS.md) removes DSL text from binary: methods, arguments, and nested selections use numeric IDs. The average order-and-chat query occupies 192.69 bytes with a full 32-byte contract fingerprint; the previous JSON with DSL occupies 567.69 bytes. A matched pair of named JSON AST and binary AST occupies 850.69 and 192.69 bytes. [Experimental AST profile 0.5](spec/BINARY_QUERY.md) is separate from source profile 0.4; its adapter and measurements are already implemented, while the executor and DSL parser are not.
+A separate [comparison of JSON text and a fully binary query](benchmarks/reports/QUERY_BENCHMARKS.md) removes DSL text from binary: methods, arguments, and nested selections use numeric IDs. The average order-and-chat query occupies 192.69 bytes with a full 32-byte contract fingerprint; the previous JSON with DSL occupies 567.69 bytes. A matched pair of named JSON AST and binary AST occupies 850.69 and 192.69 bytes. [Experimental AST profile 0.5](spec/BINARY_QUERY.md) is separate from source profile 0.4; its adapter and measurements are already implemented, while the executor and DSL parser are not.
 
-A [WASM parser/builder was implemented and measured](WASM_BENCHMARKS.md) for the same numeric MessagePack. The [core](wasm/README.md) occupies 2867 bytes, has no imports, and runs in Node and Chromium. The initial JS wrapper adds 12 284 bytes of source; fixed linear memory is 8 MiB. In the first run, the full path through JS Map was slower than msgpackr: for order and chat in Chromium, encode took 14.44 versus 2.69 µs, and decode to Map took 4.02 versus 1.62 µs. Parsing data already placed in memory is a separate diagnostic path: 0.69 µs per query in a batch of 64.
+A [WASM parser/builder was implemented and measured](benchmarks/reports/WASM_BENCHMARKS.md) for the same numeric MessagePack. The [core](wasm/README.md) occupies 2867 bytes, has no imports, and runs in Node and Chromium. The initial JS wrapper adds 12 284 bytes of source; fixed linear memory is 8 MiB. In the first run, the full path through JS Map was slower than msgpackr: for order and chat in Chromium, encode took 14.44 versus 2.69 µs, and decode to Map took 4.02 versus 1.62 µs. Parsing data already placed in memory is a separate diagnostic path: 0.69 µs per query in a batch of 64.
 
-A [JS/WASM optimization was then implemented and measured](WASM_FAST_BENCHMARKS.md): writing tape/UTF-8 directly to module memory and creating the final named AST without an intermediate Map. With an unchanged core, a large query in Chromium encodes in 6.05 µs versus 14.54 µs for the old wrapper in the same run; named decode takes 3.24 versus 5.87 µs. A control Node run also showed an approximately 2.4-fold encode speedup. msgpackr still encodes these queries faster; final named decode in Node has a lower median with the new version, while Chromium results are close. Compilation and instantiation are excluded from all measurements. The [new API](wasm/FAST_README.md) explicitly separates stable owned results and temporary borrowed views; the adapter generator and executor are not yet implemented.
+A [JS/WASM optimization was then implemented and measured](benchmarks/reports/WASM_FAST_BENCHMARKS.md): writing tape/UTF-8 directly to module memory and creating the final named AST without an intermediate Map. With an unchanged core, a large query in Chromium encodes in 6.05 µs versus 14.54 µs for the old wrapper in the same run; named decode takes 3.24 versus 5.87 µs. A control Node run also showed an approximately 2.4-fold encode speedup. msgpackr still encodes these queries faster; final named decode in Node has a lower median with the new version, while Chromium results are close. Compilation and instantiation are excluded from all measurements. The [new API](wasm/FAST_README.md) explicitly separates stable owned results and temporary borrowed views; the adapter generator and executor are not yet implemented.
 
 ## Original task
 
@@ -62,7 +62,7 @@ A root selection has a unique alias and resolves independently of sibling select
 
 A stream can be a root value, an object field, or a field of an item in another stream. `result` resolves the root value; the global `complete` also waits for every declared stream to end. [spec/NUMERIC_WIRE.md](spec/NUMERIC_WIRE.md) defines stream ownership, ordering, credit, cancellation, and completion; [spec/SERVER_ADAPTER.md](spec/SERVER_ADAPTER.md) describes how execution connects to them.
 
-The SDK uses MessagePack in ordinary map mode: `msgpackr` in JS, `vmihailenco/msgpack/v5` in Go, and `msgpack` in Python. CBOR remains a documented project option; SDK 0.1 does not implement it. Measurements did not show a universal speedup over JSON. Detailed timings, sizes, settings, and limits of the earlier comparison are in [BENCHMARKS.md](BENCHMARKS.md).
+The SDK uses MessagePack in ordinary map mode: `msgpackr` in JS, `vmihailenco/msgpack/v5` in Go, and `msgpack` in Python. CBOR remains a documented project option; SDK 0.1 does not implement it. Measurements did not show a universal speedup over JSON. Detailed timings, sizes, settings, and limits of the earlier comparison are in [benchmarks/reports/BENCHMARKS.md](benchmarks/reports/BENCHMARKS.md).
 
 For filters, a registry of server-side adapters is proposed: the query specifies the dialect, version, expression, and parameters. No particular textual language has been chosen yet. One server may support several dialects.
 
@@ -77,16 +77,16 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [libs/README.md](libs/README.md) | Completed Go / JS / Python SDKs, installation, and shared test launcher |
 | [libs/SDK_CONTRACT.md](libs/SDK_CONTRACT.md) | Implemented SDK 0.1 wire contract: AST 0.5, source 0.4, types, framing, lifecycle |
 | [libs/TEST_RESULTS.md](libs/TEST_RESULTS.md) | Final run, cross-language matrix, and verified packages |
-| [WASM_FAST_BENCHMARKS.md](WASM_FAST_BENCHMARKS.md) | Measured direct writer and materializer, old/new WASM and msgpackr, initialization outside the timer |
+| [benchmarks/reports/WASM_FAST_BENCHMARKS.md](benchmarks/reports/WASM_FAST_BENCHMARKS.md) | Measured direct writer and materializer, old/new WASM and msgpackr, initialization outside the timer |
 | [wasm/FAST_README.md](wasm/FAST_README.md) | New API, direct memory access, owned/borrowed results, and limits |
 | [benchmarks/WASM_FAST_README.md](benchmarks/WASM_FAST_README.md) | Reproducing the new comparison and control run |
-| [WASM_BENCHMARKS.md](WASM_BENCHMARKS.md) | Completed WASM and msgpackr comparison with identical data and buffer ownership |
+| [benchmarks/reports/WASM_BENCHMARKS.md](benchmarks/reports/WASM_BENCHMARKS.md) | Completed WASM and msgpackr comparison with identical data and buffer ownership |
 | [wasm/README.md](wasm/README.md) | Small WASM core, JS API, tape, batch, types, and limits |
 | [benchmarks/WASM_README.md](benchmarks/WASM_README.md) | Reproducing WASM measurements in Node and Chromium |
-| [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md) | JSON text versus a fully numeric binary AST: sizes and CPU in Node.js and Chromium |
+| [benchmarks/reports/QUERY_BENCHMARKS.md](benchmarks/reports/QUERY_BENCHMARKS.md) | JSON text versus a fully numeric binary AST: sizes and CPU in Node.js and Chromium |
 | [spec/BINARY_QUERY.md](spec/BINARY_QUERY.md) | Implemented numeric AST profile 0.5, contract, exact JSON/hex examples, and support limits |
 | [benchmarks/QUERY_README.md](benchmarks/QUERY_README.md) | Repeating the fully binary query benchmark |
-| [NUMERIC_BENCHMARKS.md](NUMERIC_BENCHMARKS.md) | Completed numeric MessagePack and JSON comparison, sizes and CPU |
+| [benchmarks/reports/NUMERIC_BENCHMARKS.md](benchmarks/reports/NUMERIC_BENCHMARKS.md) | Completed numeric MessagePack and JSON comparison, sizes and CPU |
 | [benchmarks/NUMERIC_README.md](benchmarks/NUMERIC_README.md) | Commands to repeat the new benchmark and measurement limits |
 | [spec/NUMERIC_WIRE.md](spec/NUMERIC_WIRE.md) | Shared wire types and lifecycle, source 0.4 / AST 0.5 envelopes, numeric keys, and exact hex examples |
 | [spec/NUMERIC_PROJECTIONS.md](spec/NUMERIC_PROJECTIONS.md) | Model field IDs, output slots, aliases, and nested results |
@@ -95,7 +95,7 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [spec/TRANSPORTS.md](spec/TRANSPORTS.md) | HTTP/RPC, pipe, WebSocket, and representation selection |
 | [spec/JSON_STREAM.md](spec/JSON_STREAM.md) | Named JSON stream, exact types, and tags |
 | [spec/REQUIREMENTS.md](spec/REQUIREMENTS.md) | Requirements with identifiers, first-stage scope, and acceptance criteria |
-| [BENCHMARKS.md](BENCHMARKS.md) | Completed JSON/MessagePack/CBOR comparison in Node.js and Chromium |
+| [benchmarks/reports/BENCHMARKS.md](benchmarks/reports/BENCHMARKS.md) | Completed JSON/MessagePack/CBOR comparison in Node.js and Chromium |
 | [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
 | [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |

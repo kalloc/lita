@@ -13,7 +13,8 @@ from matplotlib.ticker import PercentFormatter
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "numeric-results"
-PROJECT = ROOT.parent
+REPORTS = ROOT / "reports"
+REPORTS.mkdir(exist_ok=True)
 load = lambda name: json.loads((RESULTS / name).read_text())
 node, browser, sizes = load("node.json"), load("browser.json"), load("sizes.json")
 cross, manifest = load("cross-runtime.json"), load("source-sha256.json")
@@ -108,8 +109,8 @@ fig.text(.02, .90, "Size: dataset mean · Decoding: median of 7 batches, restori
 fig.text(.61, .085, "* The chat-message difference is close to the observed variation.", color="#53606f", fontsize=9)
 fig.text(.02, .025, "2026-12-09 · Linux x64 / AMD EPYC 9V74 · Chromium 158 · Synthetic data · Network and WebSocket transport not measured", color="#53606f", fontsize=9)
 fig.subplots_adjust(left=.195, right=.97, top=.82, bottom=.22, wspace=.28)
-fig.savefig(PROJECT / "numeric-benchmark.png", dpi=170, facecolor="white")
-fig.savefig(PROJECT / "numeric-benchmark.svg", facecolor="white")
+fig.savefig(REPORTS / "numeric-benchmark.png", dpi=170, facecolor="white")
+fig.savefig(REPORTS / "numeric-benchmark.svg", facecolor="white")
 plt.close(fig)
 
 environment = node["environment"]
@@ -136,7 +137,7 @@ report = f"""# Lita: completed numeric MessagePack and JSON benchmark
 
 **Date:** 2026-12-09. **Status:** completed experiment for binary wire 0.4 and named JSON lita-0.3. Values are calculated from saved results; hypothetical optimizations are not included in the tables.
 
-**Source provenance after the English-only update:** published source hashes identify the original files preserved in [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Current presentation text and Unicode-literal spelling may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
+**Source provenance after the English-only update:** published source hashes identify the original files preserved in [measured-source-snapshot.zip](../measured-source-snapshot.zip). Current presentation text and Unicode-literal spelling may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
 
 ## 1. Results
 
@@ -154,7 +155,7 @@ The practical decision is to keep numeric binary as a compact representation, wh
 
 ## 2. What was compared
 
-The same named event object is passed to two adapters. [Binary 0.4](spec/NUMERIC_WIRE.md) converts envelope fields and [projections](spec/NUMERIC_PROJECTIONS.md) to numeric Maps and uses msgpackr without records/shared structures. [JSON lita-0.3](spec/JSON_STREAM.md) keeps names and uses native JSON.stringify/JSON.parse. I64/U64 use exact extensions / JSON tags; StreamRef is also preserved as a distinct type. JSON encoding avoids an extra deep copy of ordinary branches: special wrappers implement toJSON. JSON decoding restores tags in place.
+The same named event object is passed to two adapters. [Binary 0.4](../../spec/NUMERIC_WIRE.md) converts envelope fields and [projections](../../spec/NUMERIC_PROJECTIONS.md) to numeric Maps and uses msgpackr without records/shared structures. [JSON lita-0.3](../../spec/JSON_STREAM.md) keeps names and uses native JSON.stringify/JSON.parse. I64/U64 use exact extensions / JSON tags; StreamRef is also preserved as a distinct type. JSON encoding avoids an extra deep copy of ordinary branches: special wrappers implement toJSON. JSON decoding restores tags in place.
 
 The comparison includes a representation change: numeric keys, numeric protocol enums, and different representations of typed values. The entire size reduction cannot be attributed solely to removing key names. The name requestId is a key only in JSON, while the identifier's string value is preserved in both representations. The DSL source is identical.
 
@@ -232,11 +233,11 @@ Results apply to Node.js and the specified Chromium on Linux x64. They do not pr
 
 In **each** runtime: {node['correctness']['semanticChecks']} semantic checks before/after timing, {node['correctness']['numericTreesChecked']} numeric-key tree checks, and a selfTest with {node['correctness']['selfTest']['checks']} checks, including I64/U64 boundaries, a duplicate alias, and a golden 19-byte cancellation message. Between Node and the browser, **{cross['checks']}/{cross['checks']}** directed checks passed for the first variant of each dataset and codec. All results share the same runId.
 
-[Instructions and commands](benchmarks/NUMERIC_README.md). Sources: [adapters and datasets](benchmarks/numeric-core.mjs), [shared timing harness](benchmarks/numeric-browser.mjs), [runner](benchmarks/numeric-run.mjs), [build](benchmarks/numeric-build.mjs), [report generator](benchmarks/numeric-report.py).
+[Instructions and commands](../NUMERIC_README.md). Sources: [adapters and datasets](../numeric-core.mjs), [shared timing harness](../numeric-browser.mjs), [runner](../numeric-run.mjs), [build](../numeric-build.mjs), [report generator](../numeric-report.py).
 
-Complete data: [Node](benchmarks/numeric-results/node.json), [Chromium](benchmarks/numeric-results/browser.json), [sizes](benchmarks/numeric-results/sizes.json), [cross-runtime](benchmarks/numeric-results/cross-runtime.json), [environment](benchmarks/numeric-results/environment.json), [settings](benchmarks/numeric-results/settings.json), [SHA-256](benchmarks/numeric-results/source-sha256.json), [CSV of all timings](benchmarks/numeric-results/timings.csv), [summary](benchmarks/numeric-results/summary.json). The chart is also available as [SVG](numeric-benchmark.svg).
+Complete data: [Node](../numeric-results/node.json), [Chromium](../numeric-results/browser.json), [sizes](../numeric-results/sizes.json), [cross-runtime](../numeric-results/cross-runtime.json), [environment](../numeric-results/environment.json), [settings](../numeric-results/settings.json), [SHA-256](../numeric-results/source-sha256.json), [CSV of all timings](../numeric-results/timings.csv), [summary](../numeric-results/summary.json). The chart is also available as [SVG](numeric-benchmark.svg).
 
 Statistics and conclusions in this report come from the linked local measurement results. Earlier draft-0.3 results are not mixed into them.
 """
-(PROJECT / "NUMERIC_BENCHMARKS.md").write_text(report, encoding="utf-8")
-print(json.dumps({"report": str(PROJECT / "NUMERIC_BENCHMARKS.md"), "chart": str(PROJECT / "numeric-benchmark.png"), "runId": node["runId"], "rows": len(node["results"]) + len(browser["results"])}, ensure_ascii=False))
+(REPORTS / "NUMERIC_BENCHMARKS.md").write_text(report, encoding="utf-8")
+print(json.dumps({"report": str(REPORTS / "NUMERIC_BENCHMARKS.md"), "chart": str(REPORTS / "numeric-benchmark.png"), "runId": node["runId"], "rows": len(node["results"]) + len(browser["results"])}, ensure_ascii=False))

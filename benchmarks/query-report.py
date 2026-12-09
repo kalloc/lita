@@ -9,7 +9,8 @@ from measured_sources import read_measured_bytes
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "query-results"
-PROJECT = ROOT.parent
+REPORTS = ROOT / "reports"
+REPORTS.mkdir(exist_ok=True)
 NAMES = ["node.json", "browser.json", "sizes.json", "cross-runtime.json", "environment.json", "settings.json", "source-sha256.json"]
 raw_bytes = {name: (RESULTS / name).read_bytes() for name in NAMES}
 data = {name: json.loads(value) for name, value in raw_bytes.items()}
@@ -103,9 +104,9 @@ aggregate = {
     "derived": {"sizeComparisons": size_comparisons, "cpuComparisons": cpu_comparisons},
     "exampleArtifacts": examples,
 }
-(PROJECT / "QUERY_BENCHMARK_RESULTS.json").write_text(json.dumps(aggregate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(REPORTS / "QUERY_BENCHMARK_RESULTS.json").write_text(json.dumps(aggregate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-hash_rows = "\n".join(f"| [{name}](benchmarks/{name}) | `{digest}` |" for name, digest in manifest["sha256"].items())
+hash_rows = "\n".join(f"| [{name}](../{name}) | `{digest}` |" for name, digest in manifest["sha256"].items())
 gain_rows = "\n".join(
     f"| `{fixture}` | {'Historical JSON + DSL' if baseline == 'json-source-reference' else 'Named JSON AST'} | " +
     " | ".join(f"{fixed(saving(fixture, baseline, key), 2)}%" for key in ["rawBytes", "gzipBytes", "brotliBytes"]) + " |"
@@ -113,7 +114,7 @@ gain_rows = "\n".join(
 )
 report = f"""# Lita: JSON text and a fully binary query
 
-**Source provenance after the English-only update:** published hashes identify the original files preserved in [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Current presentation text may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
+**Source provenance after the English-only update:** published hashes identify the original files preserved in [measured-source-snapshot.zip](../measured-source-snapshot.zip). Current presentation text may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
 
 The measured complete `full_screen` query shrank from **567.6875 to 192.6875 bytes on average: −{fixed(saving('full_screen', 'json-source-reference'), 5)}%** compared with the previous JSON containing DSL text. For the first variant, this is **566 → 191 B**. Methods, arguments, and recursive field selection are now encoded in binary: there is no DSL string inside MessagePack.
 
@@ -131,7 +132,7 @@ Run date: **December 9, 2026**, identifier `{run_id}`. The report was assembled 
 
 This is experimental profile **`lita/query-ast/0.5`, AST format 1**. It does not change the interpretation of the previous `lita/0.4` wire format. Both AST payloads carry the same contract SHA256: 32 bytes in binary and 44 base64 characters in JSON. The historical source-JSON has no such digest. Comparing against it therefore shows the change in the whole query representation, including compilation from DSL to AST, while the paired AST table compares identical contract context.
 
-The [query-contract.json](benchmarks/query-contract.json) contract occupies **4213 B** and is loaded in advance; its full transfer is not added to every query. IDs have meaning within this contract. Numeric Maps can be unpacked without a model, but relating an ID to a method or field requires the contract.
+The [query-contract.json](../query-contract.json) contract occupies **4213 B** and is loaded in advance; its full transfer is not added to every query. IDs have meaning within this contract. Numeric Maps can be unpacked without a model, but relating an ID to a method or field requires the contract.
 
 Two sets of 64 variants differ in request IDs and argument values:
 
@@ -140,7 +141,7 @@ Two sets of 64 variants differ in request IDs and argument values:
 
 ## Sizes
 
-Each cell shows **the first variant / the mean across 64 variants**, in bytes. JSON is counted as UTF-8 outside CPU measurements. Compression is applied independently to each complete message: gzip level 6 and Brotli quality 5, with no shared history between messages. Transport framing is excluded, and compression CPU was not measured. All min/max values are also saved in [sizes.json](benchmarks/query-results/sizes.json).
+Each cell shows **the first variant / the mean across 64 variants**, in bytes. JSON is counted as UTF-8 outside CPU measurements. Compression is applied independently to each complete message: gzip level 6 and Brotli quality 5, with no shared history between messages. Transport framing is excluded, and compression CPU was not measured. All min/max values are also saved in [sizes.json](../query-results/sizes.json).
 
 ### Historical JSON with DSL → numeric binary AST
 
@@ -196,7 +197,7 @@ The numeric representation consistently saves bytes in both sets. The current ha
 
 One sequential run: Node **19:41:19.888–19:41:30.260 MSK**, then Chromium **19:41:31.718–19:41:42.282 MSK** (UTC+3). For every fixture/codec/operation combination: at least 80 ms of warmup and calibration, a 60 ms target batch, and 7 measured rounds; the iteration count is a multiple of 64 and stays fixed between rounds. Codec/operation order rotates. The timer is `performance.now`; IQR uses linear interpolation `(n−1)×p`. The result is read through an O(1) size/header access and retained, without recursive traversal inside raw decode.
 
-Environment: Linux x64, AMD EPYC 9V74, 9 logical CPUs available to the environment; Node V8 `13.6.233.17-node.63`. `msgpackr 2.1.4`, `playwright 1.65.2`, `esbuild 0.28.2`, Chromium package `158.0.1`. Native `msgpackr` acceleration is enabled in Node and absent from the browser bundle. Chromium ran headless; its version, user-agent, launch arguments, and `crossOriginIsolated: false` are recorded in [browser.json](benchmarks/query-results/browser.json). These are separate runtimes; their difference cannot be attributed solely to the data format.
+Environment: Linux x64, AMD EPYC 9V74, 9 logical CPUs available to the environment; Node V8 `13.6.233.17-node.63`. `msgpackr 2.1.4`, `playwright 1.65.2`, `esbuild 0.28.2`, Chromium package `158.0.1`. Native `msgpackr` acceleration is enabled in Node and absent from the browser bundle. Chromium ran headless; its version, user-agent, launch arguments, and `crossOriginIsolated: false` are recorded in [browser.json](../query-results/browser.json). These are separate runtimes; their difference cannot be attributed solely to the data format.
 
 Material limitations:
 
@@ -211,18 +212,18 @@ MessagePack uses `useRecords: false`, `mapsAsObjects: false`, `sequential: false
 
 ## Correctness checks and exact examples
 
-In each runtime, **1024 semantic checks**, **512 execution IR checks**, and **256 numeric-tree checks** passed, plus a self-test on 128 queries. Checks cover identical values and ordering, numeric-only keys, the absence of DSL/names in binary, rejection of an invalid contract, and unsupported stages. Retained binary buffers are copied before the next encode; roundtrip is repeated after measurements. Between Node and Chromium, **8 checks** passed: the first variant of each of the two codecs and two fixtures in both directions, checking named AST and IR. Details: [cross-runtime.json](benchmarks/query-results/cross-runtime.json).
+In each runtime, **1024 semantic checks**, **512 execution IR checks**, and **256 numeric-tree checks** passed, plus a self-test on 128 queries. Checks cover identical values and ordering, numeric-only keys, the absence of DSL/names in binary, rejection of an invalid contract, and unsupported stages. Retained binary buffers are copied before the next encode; roundtrip is repeated after measurements. Between Node and Chromium, **8 checks** passed: the first variant of each of the two codecs and two fixtures in both directions, checking named AST and IR. Details: [cross-runtime.json](../query-results/cross-runtime.json).
 
 | First variant | Original JSON + DSL | Named JSON AST | Binary | Hex dump |
 |---|---|---|---|---|
-| `small_order` | [small_order-source.json](benchmarks/query-results/examples/small_order-source.json), 186 B | [small_order-named.json](benchmarks/query-results/examples/small_order-named.json), 260 B | [small_order.bin](benchmarks/query-results/examples/small_order.bin), 90 B | [small_order.xxd.txt](benchmarks/query-results/examples/small_order.xxd.txt) |
-| `full_screen` | [full_screen-source.json](benchmarks/query-results/examples/full_screen-source.json), 566 B | [full_screen-named.json](benchmarks/query-results/examples/full_screen-named.json), 849 B | [full_screen.bin](benchmarks/query-results/examples/full_screen.bin), 191 B | [full_screen.xxd.txt](benchmarks/query-results/examples/full_screen.xxd.txt) |
+| `small_order` | [small_order-source.json](../query-results/examples/small_order-source.json), 186 B | [small_order-named.json](../query-results/examples/small_order-named.json), 260 B | [small_order.bin](../query-results/examples/small_order.bin), 90 B | [small_order.xxd.txt](../query-results/examples/small_order.xxd.txt) |
+| `full_screen` | [full_screen-source.json](../query-results/examples/full_screen-source.json), 566 B | [full_screen-named.json](../query-results/examples/full_screen-named.json), 849 B | [full_screen.bin](../query-results/examples/full_screen.bin), 191 B | [full_screen.xxd.txt](../query-results/examples/full_screen.xxd.txt) |
 
 The example JSON files contain the exact wire text, without an added newline. Each hex dump matches the specified binary file. The aggregate contains the same examples with their lengths and SHA256 values; binary is stored as base64.
 
 ## Measured sources and reproduction
 
-SHA256 values were checked before and after the run and matched. During report assembly, the files were checked against the manifest again, without changing source files or repeating timing. Original manifest: [source-sha256.json](benchmarks/query-results/source-sha256.json).
+SHA256 values were checked before and after the run and matched. During report assembly, the files were checked against the manifest again, without changing source files or repeating timing. Original manifest: [source-sha256.json](../query-results/source-sha256.json).
 
 | File | SHA256 of the measured version |
 |---|---|
@@ -254,9 +255,9 @@ To rebuild this report and aggregate from the already saved `query-results`:
 python3 query-report.py
 ```
 
-Instructions and file inventory: [QUERY_README.md](benchmarks/QUERY_README.md). Raw measurements: [node.json](benchmarks/query-results/node.json), [browser.json](benchmarks/query-results/browser.json), [settings.json](benchmarks/query-results/settings.json), [environment.json](benchmarks/query-results/environment.json).
+Instructions and file inventory: [QUERY_README.md](../QUERY_README.md). Raw measurements: [node.json](../query-results/node.json), [browser.json](../query-results/browser.json), [settings.json](../query-results/settings.json), [environment.json](../query-results/environment.json).
 """
-(PROJECT / "QUERY_BENCHMARKS.md").write_text(report, encoding="utf-8")
+(REPORTS / "QUERY_BENCHMARKS.md").write_text(report, encoding="utf-8")
 
 readme = """# Lita: binary query tree benchmark
 
@@ -264,7 +265,7 @@ readme = """# Lita: binary query tree benchmark
 
 This compares native JSON text and MessagePack with numeric IDs throughout the query. There is no DSL string inside the new binary AST. Four primary CPU operations show the codec and the complete adapter path using the same named AST; the additional `decodeExecutionIR` returns the same numeric tree but performs different checks on the JSON and binary paths.
 
-Saved run result: [QUERY_BENCHMARKS.md](../QUERY_BENCHMARKS.md). All raw samples, settings, hashes, and exact examples: [QUERY_BENCHMARK_RESULTS.json](../QUERY_BENCHMARK_RESULTS.json).
+Saved run result: [QUERY_BENCHMARKS.md](reports/QUERY_BENCHMARKS.md). All raw samples, settings, hashes, and exact examples: [QUERY_BENCHMARK_RESULTS.json](reports/QUERY_BENCHMARK_RESULTS.json).
 
 ## Installation and full run
 
@@ -329,9 +330,9 @@ The adapter is handwritten. There is no API execution, resolver/database, filter
 python3 query-report.py
 ```
 
-The script reads only saved `query-results`, checks that the run ID is consistent and measured-file SHA256 values match, then writes `../QUERY_BENCHMARKS.md`, `../QUERY_BENCHMARK_RESULTS.json`, and this README. Raw results and measured source files are not changed.
+The script reads only saved `query-results`, checks that the run ID is consistent and measured-file SHA256 values match, then writes `reports/QUERY_BENCHMARKS.md`, `reports/QUERY_BENCHMARK_RESULTS.json`, and this README. Raw results and measured source files are not changed.
 """
 (ROOT / "QUERY_README.md").write_text(readme, encoding="utf-8")
 print(json.dumps({"runId": run_id, "measuredSourcesVerified": True, "benchmarkExecuted": False,
-    "outputs": [str(PROJECT / "QUERY_BENCHMARKS.md"), str(PROJECT / "QUERY_BENCHMARK_RESULTS.json"), str(ROOT / "QUERY_README.md")],
+    "outputs": [str(REPORTS / "QUERY_BENCHMARKS.md"), str(REPORTS / "QUERY_BENCHMARK_RESULTS.json"), str(ROOT / "QUERY_README.md")],
     "rawResultFiles": len(data), "exampleArtifacts": len(examples)}, ensure_ascii=False, indent=2))

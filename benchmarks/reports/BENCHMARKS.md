@@ -2,7 +2,7 @@
 
 **Report date:** 2026-12-08. **Status:** completed historical experiment for draft-0.3.
 
-> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
+> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](../measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 
 ## 1. Conclusion for the prototype
 
@@ -16,7 +16,7 @@ Without compression, msgpackr reduced the average size of the five structured co
 
 Delivery of ready parts depends on framing and the execution scheduler. All four codecs passed a separate check that delivered nine frames before permission to send the tenth. This validates the common delivery approach; a complete Lita executor and `Stream<T>` had not yet been implemented at the time of this experiment.
 
-The source values are available in [node.json](benchmarks/results/node.json), [browser.json](benchmarks/results/browser.json), and [sizes.json](benchmarks/results/sizes.json). Every number below is calculated from these files; the tables contain no estimates of future Lita performance.
+The source values are available in [node.json](../results/node.json), [browser.json](../results/browser.json), and [sizes.json](../results/sizes.json). Every number below is calculated from these files; the tables contain no estimates of future Lita performance.
 
 ## 2. Environment and reproducibility
 
@@ -35,7 +35,7 @@ The source values are available in [node.json](benchmarks/results/node.json), [b
 
 The exact codec options, browser launch arguments, host information, and UTC timestamps are stored in the results. Cgroup limits could not be obtained (`null`), so full CPU availability or isolation is not assumed. This was one run in a shared computing environment, without a fixed CPU frequency or an isolated core. For JSON, `nativeAcceleration:false` means there is no separate addon: JSON stringify/parse still use the built-in V8 implementation.
 
-The server results apply to Node.js, not to Rust/Go or to the format in general. Browser results apply to the specified Chromium version; Safari, Firefox, and mobile devices were not tested. See the [reproduction instructions](benchmarks/README.md), [lockfile](benchmarks/package-lock.json), and [SHA-256 hashes of the measured sources](benchmarks/results/source-sha256.json).
+The server results apply to Node.js, not to Rust/Go or to the format in general. Browser results apply to the specified Chromium version; Safari, Firefox, and mobile devices were not tested. See the [reproduction instructions](../README.md), [lockfile](../package-lock.json), and [SHA-256 hashes of the measured sources](../results/source-sha256.json).
 
 ## 3. What was measured
 
@@ -152,7 +152,7 @@ For batch100, raw msgpackr is 16.83% smaller than JSON: 48 948 versus 58 853.75 
 
 The common CPU-profile checks passed: **2 592 full roundtrip checks in Node.js and 2 592 in Chromium**. These are comparisons before/after timing loops, not counts of unique fixtures.
 
-Separately, 110 diagnostic value transfers were performed: Node→browser and browser→Node for four variants, plus Node→browser transfers between the two MessagePack libraries in both combinations. Of these, 80 were exact, 18 failed to encode, and 12 mismatched. The failures below reflect unsupported types/ranges in the selected generic configurations, not successful Lita validation. [All records](benchmarks/results/cross-runtime-fidelity.json).
+Separately, 110 diagnostic value transfers were performed: Node→browser and browser→Node for four variants, plus Node→browser transfers between the two MessagePack libraries in both combinations. Of these, 80 were exact, 18 failed to encode, and 12 mismatched. The failures below reflect unsupported types/ranges in the selected generic configurations, not successful Lita validation. [All records](../results/cross-runtime-fidelity.json).
 
 | Value | JSON without an adapter | @msgpack/msgpack with useBigInt64 | msgpackr with int64AsType=bigint | cbor-x with int64AsNumber=false |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ These results are identical in both directions for each library. Supported value
 
 No replacer/reviver, base64, or tagged objects were added for JSON; the table does not claim that exact transfer through JSON is impossible. The proprietary large-BigInt extension in msgpackr was not enabled: the experiment tests a common portable profile. For cbor-x, the standard CBOR representation of large integers was used.
 
-These tests do not check preservation of the API distinction between I64/U64 for the same small value. They also do not implement Lita StreamRef, Decimal, the BigInt extension, or CBOR tags 63000–63002. Malformed UTF-8, duplicate keys, depth, the sign of −0, all numeric boundaries, and untrusted input were not tested. Consequently, even successful rows do not establish compliance with the complete [current numeric wire contract](spec/NUMERIC_WIRE.md).
+These tests do not check preservation of the API distinction between I64/U64 for the same small value. They also do not implement Lita StreamRef, Decimal, the BigInt extension, or CBOR tags 63000–63002. Malformed UTF-8, duplicate keys, depth, the sign of −0, all numeric boundaries, and untrusted input were not tested. Consequently, even successful rows do not establish compliance with the complete [current numeric wire contract](../../spec/NUMERIC_WIRE.md).
 
 ## 8. Early delivery: a controlled barrier
 
@@ -180,7 +180,7 @@ The server opened a loopback HTTP response and sent nine events. The browser rea
 | msgpackr | 9 | 11 | Passed |
 | cbor-x | 9 | 11 | Passed |
 
-The [raw result](benchmarks/results/http-gates.json) also contains loopback delivery times. They are not used to rank codecs: this checks causal ordering, not network throughput or an SLA.
+The [raw result](../results/http-gates.json) also contains loopback delivery times. They are not used to rank codecs: this checks causal ordering, not network throughput or an SLA.
 
 Scope of the evidence: this is a framed-delivery harness without the complete Lita prefix, normative op/seq fields, typed references, or ten actual independent resolvers. The server split one frame across two writes, but TCP/HTTP may coalesce writes; this does not demonstrate coverage of every fragmentation pattern. Nested-stream lifecycle, scheduler fairness, and freedom from blocking by a large frame require separate tests of the future executor.
 
@@ -200,7 +200,7 @@ At this stage, releasing a library still required conformance vectors for both p
 
 ## 10. Sources and artifacts
 
-The numbers in this report were obtained by running the [harness](benchmarks/README.md) locally, rather than taken from library marketing benchmarks.
+The numbers in this report were obtained by running the [harness](../README.md) locally, rather than taken from library marketing benchmarks.
 
 1. [RFC 8949 — CBOR](https://www.rfc-editor.org/rfc/rfc8949.html), bignum and decimal fraction.
 2. [MessagePack for JavaScript](https://github.com/msgpack/msgpack-javascript), useBigInt64, extensions, and the BigInt range.

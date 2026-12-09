@@ -1,6 +1,6 @@
 # Lita: JSON text and a fully binary query
 
-**Source provenance after the English-only update:** published hashes identify the original files preserved in [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Current presentation text may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
+**Source provenance after the English-only update:** published hashes identify the original files preserved in [measured-source-snapshot.zip](../measured-source-snapshot.zip). Current presentation text may differ. The report builder verifies the original bytes against the recorded hashes. Raw measurements and timing values are unchanged; no performance measurements were rerun for this translation.
 
 The measured complete `full_screen` query shrank from **567.6875 to 192.6875 bytes on average: −66.05747%** compared with the previous JSON containing DSL text. For the first variant, this is **566 → 191 B**. Methods, arguments, and recursive field selection are now encoded in binary: there is no DSL string inside MessagePack.
 
@@ -18,7 +18,7 @@ Run date: **December 9, 2026**, identifier `dfb8ecfd-e3af-4252-a54b-f1cbfebebf56
 
 This is experimental profile **`lita/query-ast/0.5`, AST format 1**. It does not change the interpretation of the previous `lita/0.4` wire format. Both AST payloads carry the same contract SHA256: 32 bytes in binary and 44 base64 characters in JSON. The historical source-JSON has no such digest. Comparing against it therefore shows the change in the whole query representation, including compilation from DSL to AST, while the paired AST table compares identical contract context.
 
-The [query-contract.json](benchmarks/query-contract.json) contract occupies **4213 B** and is loaded in advance; its full transfer is not added to every query. IDs have meaning within this contract. Numeric Maps can be unpacked without a model, but relating an ID to a method or field requires the contract.
+The [query-contract.json](../query-contract.json) contract occupies **4213 B** and is loaded in advance; its full transfer is not added to every query. IDs have meaning within this contract. Numeric Maps can be unpacked without a model, but relating an ID to a method or field requires the contract.
 
 Two sets of 64 variants differ in request IDs and argument values:
 
@@ -27,7 +27,7 @@ Two sets of 64 variants differ in request IDs and argument values:
 
 ## Sizes
 
-Each cell shows **the first variant / the mean across 64 variants**, in bytes. JSON is counted as UTF-8 outside CPU measurements. Compression is applied independently to each complete message: gzip level 6 and Brotli quality 5, with no shared history between messages. Transport framing is excluded, and compression CPU was not measured. All min/max values are also saved in [sizes.json](benchmarks/query-results/sizes.json).
+Each cell shows **the first variant / the mean across 64 variants**, in bytes. JSON is counted as UTF-8 outside CPU measurements. Compression is applied independently to each complete message: gzip level 6 and Brotli quality 5, with no shared history between messages. Transport framing is excluded, and compression CPU was not measured. All min/max values are also saved in [sizes.json](../query-results/sizes.json).
 
 ### Historical JSON with DSL → numeric binary AST
 
@@ -118,7 +118,7 @@ The numeric representation consistently saves bytes in both sets. The current ha
 
 One sequential run: Node **19:41:19.888–19:41:30.260 MSK**, then Chromium **19:41:31.718–19:41:42.282 MSK** (UTC+3). For every fixture/codec/operation combination: at least 80 ms of warmup and calibration, a 60 ms target batch, and 7 measured rounds; the iteration count is a multiple of 64 and stays fixed between rounds. Codec/operation order rotates. The timer is `performance.now`; IQR uses linear interpolation `(n−1)×p`. The result is read through an O(1) size/header access and retained, without recursive traversal inside raw decode.
 
-Environment: Linux x64, AMD EPYC 9V74, 9 logical CPUs available to the environment; Node V8 `13.6.233.17-node.63`. `msgpackr 2.1.4`, `playwright 1.65.2`, `esbuild 0.28.2`, Chromium package `158.0.1`. Native `msgpackr` acceleration is enabled in Node and absent from the browser bundle. Chromium ran headless; its version, user-agent, launch arguments, and `crossOriginIsolated: false` are recorded in [browser.json](benchmarks/query-results/browser.json). These are separate runtimes; their difference cannot be attributed solely to the data format.
+Environment: Linux x64, AMD EPYC 9V74, 9 logical CPUs available to the environment; Node V8 `13.6.233.17-node.63`. `msgpackr 2.1.4`, `playwright 1.65.2`, `esbuild 0.28.2`, Chromium package `158.0.1`. Native `msgpackr` acceleration is enabled in Node and absent from the browser bundle. Chromium ran headless; its version, user-agent, launch arguments, and `crossOriginIsolated: false` are recorded in [browser.json](../query-results/browser.json). These are separate runtimes; their difference cannot be attributed solely to the data format.
 
 Material limitations:
 
@@ -133,29 +133,29 @@ MessagePack uses `useRecords: false`, `mapsAsObjects: false`, `sequential: false
 
 ## Correctness checks and exact examples
 
-In each runtime, **1024 semantic checks**, **512 execution IR checks**, and **256 numeric-tree checks** passed, plus a self-test on 128 queries. Checks cover identical values and ordering, numeric-only keys, the absence of DSL/names in binary, rejection of an invalid contract, and unsupported stages. Retained binary buffers are copied before the next encode; roundtrip is repeated after measurements. Between Node and Chromium, **8 checks** passed: the first variant of each of the two codecs and two fixtures in both directions, checking named AST and IR. Details: [cross-runtime.json](benchmarks/query-results/cross-runtime.json).
+In each runtime, **1024 semantic checks**, **512 execution IR checks**, and **256 numeric-tree checks** passed, plus a self-test on 128 queries. Checks cover identical values and ordering, numeric-only keys, the absence of DSL/names in binary, rejection of an invalid contract, and unsupported stages. Retained binary buffers are copied before the next encode; roundtrip is repeated after measurements. Between Node and Chromium, **8 checks** passed: the first variant of each of the two codecs and two fixtures in both directions, checking named AST and IR. Details: [cross-runtime.json](../query-results/cross-runtime.json).
 
 | First variant | Original JSON + DSL | Named JSON AST | Binary | Hex dump |
 |---|---|---|---|---|
-| `small_order` | [small_order-source.json](benchmarks/query-results/examples/small_order-source.json), 186 B | [small_order-named.json](benchmarks/query-results/examples/small_order-named.json), 260 B | [small_order.bin](benchmarks/query-results/examples/small_order.bin), 90 B | [small_order.xxd.txt](benchmarks/query-results/examples/small_order.xxd.txt) |
-| `full_screen` | [full_screen-source.json](benchmarks/query-results/examples/full_screen-source.json), 566 B | [full_screen-named.json](benchmarks/query-results/examples/full_screen-named.json), 849 B | [full_screen.bin](benchmarks/query-results/examples/full_screen.bin), 191 B | [full_screen.xxd.txt](benchmarks/query-results/examples/full_screen.xxd.txt) |
+| `small_order` | [small_order-source.json](../query-results/examples/small_order-source.json), 186 B | [small_order-named.json](../query-results/examples/small_order-named.json), 260 B | [small_order.bin](../query-results/examples/small_order.bin), 90 B | [small_order.xxd.txt](../query-results/examples/small_order.xxd.txt) |
+| `full_screen` | [full_screen-source.json](../query-results/examples/full_screen-source.json), 566 B | [full_screen-named.json](../query-results/examples/full_screen-named.json), 849 B | [full_screen.bin](../query-results/examples/full_screen.bin), 191 B | [full_screen.xxd.txt](../query-results/examples/full_screen.xxd.txt) |
 
 The example JSON files contain the exact wire text, without an added newline. Each hex dump matches the specified binary file. The aggregate contains the same examples with their lengths and SHA256 values; binary is stored as base64.
 
 ## Measured sources and reproduction
 
-SHA256 values were checked before and after the run and matched. During report assembly, the files were checked against the manifest again, without changing source files or repeating timing. Original manifest: [source-sha256.json](benchmarks/query-results/source-sha256.json).
+SHA256 values were checked before and after the run and matched. During report assembly, the files were checked against the manifest again, without changing source files or repeating timing. Original manifest: [source-sha256.json](../query-results/source-sha256.json).
 
 | File | SHA256 of the measured version |
 |---|---|
-| [query-core.mjs](benchmarks/query-core.mjs) | `050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b` |
-| [query-contract.json](benchmarks/query-contract.json) | `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd` |
-| [query-browser.mjs](benchmarks/query-browser.mjs) | `56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345` |
-| [query-browser.html](benchmarks/query-browser.html) | `ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3` |
-| [query-build.mjs](benchmarks/query-build.mjs) | `160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd` |
-| [query-run.mjs](benchmarks/query-run.mjs) | `229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c` |
-| [package.json](benchmarks/package.json) | `4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113` |
-| [package-lock.json](benchmarks/package-lock.json) | `a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c` |
+| [query-core.mjs](../query-core.mjs) | `050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b` |
+| [query-contract.json](../query-contract.json) | `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd` |
+| [query-browser.mjs](../query-browser.mjs) | `56ebf328dd2762fd8abbf59b8d5a123246b6ae3bb7527c641b1e13cef8aa1345` |
+| [query-browser.html](../query-browser.html) | `ba04839ef48951be4168e40dc5794d0b3924ae13775bad6c875001c7ee2bd8f3` |
+| [query-build.mjs](../query-build.mjs) | `160da6e7f5959c17b267e0264fe0e3832531f5ec66e56d43a2152e7ec6f8f1bd` |
+| [query-run.mjs](../query-run.mjs) | `229d628d4838ef44f87e1135de19e86fb18b8e93de12dfa69adaeb1a9bbfe17c` |
+| [package.json](../package.json) | `4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113` |
+| [package-lock.json](../package-lock.json) | `a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c` |
 
 Installation and a new full run from the directory containing `lita`:
 
@@ -183,4 +183,4 @@ To rebuild this report and aggregate from the already saved `query-results`:
 python3 query-report.py
 ```
 
-Instructions and file inventory: [QUERY_README.md](benchmarks/QUERY_README.md). Raw measurements: [node.json](benchmarks/query-results/node.json), [browser.json](benchmarks/query-results/browser.json), [settings.json](benchmarks/query-results/settings.json), [environment.json](benchmarks/query-results/environment.json).
+Instructions and file inventory: [QUERY_README.md](../QUERY_README.md). Raw measurements: [node.json](../query-results/node.json), [browser.json](../query-results/browser.json), [settings.json](../query-results/settings.json), [environment.json](../query-results/environment.json).

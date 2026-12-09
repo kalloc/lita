@@ -6,7 +6,7 @@
 
 A binary query transmits the numbers of APIs, methods, arguments, and selected fields. It contains no DSL source string. The generic SDK accepts a numeric tree and provides helpers to construct it. The historical measurement adapter additionally accepts a named tree and converts it to a numeric tree using its descriptor; this model binding is not part of the generic SDK.
 
-This removes a limitation of the earlier measurement: for the order-and-chat query, the DSL string accounted for 475 of the first MessagePack message's 509 bytes. The new first query takes **191 bytes**, including the 32-byte contract fingerprint; the previous JSON with DSL takes 566 bytes. Detailed sizes and measurements are in [QUERY_BENCHMARKS.md](../QUERY_BENCHMARKS.md).
+This removes a limitation of the earlier measurement: for the order-and-chat query, the DSL string accounted for 475 of the first MessagePack message's 509 bytes. The new first query takes **191 bytes**, including the 32-byte contract fingerprint; the previous JSON with DSL takes 566 bytes. Detailed sizes and measurements are in [QUERY_BENCHMARKS.md](../benchmarks/reports/QUERY_BENCHMARKS.md).
 
 Below, `{ 1: value }` denotes a map with an **integer key**. This is diagnostic notation, not JSON with the string key `"1"`.
 

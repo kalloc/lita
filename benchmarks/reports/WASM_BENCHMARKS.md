@@ -6,13 +6,13 @@ The core is small: **2867 B**, **1452 B with gzip 6**, and **1399 B with Brotli 
 
 Run dated **9 December 2026**, ID `16810e3a-e24b-430e-a94c-1cb6faa71db0`. These historical tables were assembled from the single saved complete run, without new timings or recompression. All raw rounds and metadata are included in [WASM_BENCHMARK_RESULTS.json](WASM_BENCHMARK_RESULTS.json).
 
-> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](benchmarks/measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
+> Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](../measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 
 ## Implementation and compared format
 
-The [core.ts](wasm/core.ts) core is compiled with AssemblyScript **0.28.21** into a module with no imports: `WebAssembly.Module.imports(module) = []`. It parses and builds the limited subset of **the same MessagePack format** needed by the measured Lita numeric query trees. Both implementations use one wire format. Across all **128 variants**, WASM encode bytes matched msgpackr exactly.
+The [core.ts](../../wasm/core.ts) core is compiled with AssemblyScript **0.28.21** into a module with no imports: `WebAssembly.Module.imports(module) = []`. It parses and builds the limited subset of **the same MessagePack format** needed by the measured Lita numeric query trees. Both implementations use one wire format. Across all **128 variants**, WASM encode bytes matched msgpackr exactly.
 
-JS and WASM exchange a *tape*: a sequence of **16-byte** tokens (`kind`, `value`, payload offset, subtree end). The JS wrapper [codec.mjs](wasm/codec.mjs) converts Maps to tape and back. Results from the public `encodeMap`, `decodeMap`, `parseToTape`, and `encodeTape` methods own their data and survive the next call. Low-level resident handles remain valid until the next staging call on the same instance; repeated run/copy operations on a valid handle are allowed.
+JS and WASM exchange a *tape*: a sequence of **16-byte** tokens (`kind`, `value`, payload offset, subtree end). The JS wrapper [codec.mjs](../../wasm/codec.mjs) converts Maps to tape and back. Results from the public `encodeMap`, `decodeMap`, `parseToTape`, and `encodeTape` methods own their data and survive the next call. Low-level resident handles remain valid until the next staging call on the same instance; repeated run/copy operations on a valid handle are allowed.
 
 The previous query experiment’s fixtures were used unchanged: `small_order` and `full_screen`, each with 64 request-ID and argument variants. Both implementations have the same average wire size: **90.84375 B** and **192.6875 B**. Their internal tapes contain **34 and 129 tokens**, respectively, or **544 and 2064 B** excluding source bytes and arena reserve. This tape is not sent over the network.
 
@@ -20,11 +20,11 @@ The previous query experiment’s fixtures were used unchanged: `small_order` an
 
 | Artifact | Uncompressed, B | gzip 6, B | Brotli 5, B |
 |---|---:|---:|---:|
-| `lita-codec.wasm` — executable core ([build locally](wasm/README.md#build-and-checks)) | 2867 | 1452 | 1399 |
-| [codec.mjs](wasm/codec.mjs) — JS wrapper, unminified source file | 12284 | 3580 | 3384 |
-| [core.ts](wasm/core.ts) — compiler input, not a runtime dependency | 12409 | 3212 | 3055 |
+| `lita-codec.wasm` — executable core ([build locally](../../wasm/README.md#build-and-checks)) | 2867 | 1452 | 1399 |
+| [codec.mjs](../../wasm/codec.mjs) — JS wrapper, unminified source file | 12284 | 3580 | 3384 |
+| [core.ts](../../wasm/core.ts) — compiler input, not a runtime dependency | 12409 | 3212 | 3055 |
 
-The sum of the two runtime files, `.wasm` and `codec.mjs`, is **15151 B** uncompressed, **5032 B** as two independently gzipped files, and **4783 B** as two independently Brotli-compressed files. This is the arithmetic sum of measured sizes; combining and minifying them was not measured. The JS wrapper has no third-party runtime dependencies. The compiler is a build dependency. The benchmark UI, msgpackr, and shared browser bundle are excluded from the product WASM codec size. Sizes and compression levels come from [artifacts.json](benchmarks/wasm-query-results/artifacts.json).
+The sum of the two runtime files, `.wasm` and `codec.mjs`, is **15151 B** uncompressed, **5032 B** as two independently gzipped files, and **4783 B** as two independently Brotli-compressed files. This is the arithmetic sum of measured sizes; combining and minifying them was not measured. The JS wrapper has no third-party runtime dependencies. The compiler is a build dependency. The benchmark UI, msgpackr, and shared browser bundle are excluded from the product WASM codec size. Sizes and compression levels come from [artifacts.json](../wasm-query-results/artifacts.json).
 
 **Linear memory per instance is 8 MiB: 8 388 608 B, or 128 pages of 65 536 B.** Initial and maximum are equal; capacity was unchanged after measurement. This is the module’s working memory, separate from its 2867 B file. The number does not describe JS heap, peak RSS, or actually touched pages. To isolate diagnostic handles, the harness creates three additional instances per dataset, each with the same capacity; their memory is recorded separately in the results.
 
@@ -129,9 +129,9 @@ In particular, Node `small_order / stageTapeBatch` has an IQR of **74.85%** of i
 
 ## Correctness checks and limitations
 
-Each runtime passed **1536 semantic checks**, **128 exact-wire-match checks**, **8 buffer-ownership checks**, **256 retained encode-output checks**, **640 numeric-tree checks**, and **384 tape checks**. Between Node and Chromium, **16 checks** cover both implementations as producer and consumer, both fixtures, and both directions, checking numeric Map and named AST. See [cross-runtime.json](benchmarks/wasm-query-results/cross-runtime.json).
+Each runtime passed **1536 semantic checks**, **128 exact-wire-match checks**, **8 buffer-ownership checks**, **256 retained encode-output checks**, **640 numeric-tree checks**, and **384 tape checks**. Between Node and Chromium, **16 checks** cover both implementations as producer and consumer, both fixtures, and both directions, checking numeric Map and named AST. See [cross-runtime.json](../wasm-query-results/cross-runtime.json).
 
-A separate saved [unit self-test](benchmarks/wasm-query-results/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](wasm/test.mjs).
+A separate saved [unit self-test](../wasm-query-results/self-test.json) for the same module SHA256 contains **19 143 assertions**, including **18 146 truncated prefixes** across all 128 wire variants. Checks cover u32 and str/bin/array/map length boundaries, Unicode/BOM/non-BMP, numeric keys, unsupported tags, depth 64, bounds/overflow, insufficient capacity, invalid tape subtree boundaries, descriptor overlap, rejected copy after a failed batch, stale/foreign handles, and preservation of owned bytes when reusing the arena. There were no unexpected WASM traps in this check set. Test source: [test.mjs](../../wasm/test.mjs).
 
 Supported values are `nil`, `bool`, `u32` integers, UTF-8 strings, bin, arrays, and maps with positive `u32` keys. Negative and fractional numbers, `-0`, 64-bit numbers/BigInt, extensions, and arbitrary JS objects are outside this codec. This is a subset for the current queries, not a complete MessagePack implementation or full coverage of Lita model types.
 
@@ -151,26 +151,26 @@ Environment: Linux x64, AMD EPYC 9V74, 9 available logical CPUs; Node **24.22.3*
 
 WASM compilation/instantiation, contract loading, name-to-ID conversion, DSL parsing, model validation, resolvers/databases, networking, WebSocket framing, and compression are excluded from CPU timing. Response streams and actual subscriptions are not executed here. There are no separate measurements of startup latency, JS heap/RSS, concurrent servers, or mobile browsers.
 
-Sources and WASM were checked by SHA256 before and after the run; all **16 values matched**. The original report build checked the files and four browser-build artifacts again. No new measurements were run. After the English-only language update, original measured sources are available in the immutable snapshot linked above. Measured module SHA256: `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4`. Full manifests: [source-sha256.json](benchmarks/wasm-query-results/source-sha256.json) and [browser-build-sha256.json](benchmarks/wasm-query-results/browser-build-sha256.json).
+Sources and WASM were checked by SHA256 before and after the run; all **16 values matched**. The original report build checked the files and four browser-build artifacts again. No new measurements were run. After the English-only language update, original measured sources are available in the immutable snapshot linked above. Measured module SHA256: `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4`. Full manifests: [source-sha256.json](../wasm-query-results/source-sha256.json) and [browser-build-sha256.json](../wasm-query-results/browser-build-sha256.json).
 
 | Measured file | SHA256 |
 |---|---|
-| [query-core.mjs](benchmarks/query-core.mjs) | `050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b` |
-| [query-contract.json](benchmarks/query-contract.json) | `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd` |
-| [wasm-query-core.mjs](benchmarks/wasm-query-core.mjs) | `e14982de348d98482042e62d77469ea535392b5ecc7cf1a99e447915e92511d9` |
-| [wasm-query-browser.mjs](benchmarks/wasm-query-browser.mjs) | `790efc27663f0b3a2aebb7d0f71ccd4bc138ae4b5d6fc0abc45a11aeb1f13948` |
-| [wasm-query-browser.html](benchmarks/wasm-query-browser.html) | `1c463e2a7c8c185df4580b9d173c4d93b03f9046d567126954fef552d6e97328` |
-| [wasm-query-build.mjs](benchmarks/wasm-query-build.mjs) | `72e57fccbcb650eb4c1791e9551a08a8a9190d550294dfd7c35b78f2844e9cd1` |
-| [wasm-query-run.mjs](benchmarks/wasm-query-run.mjs) | `655fc8979914e511b106caa3d157a5dc8bf9756c501793ba2da3ff074f390c4d` |
-| [package.json](benchmarks/package.json) | `4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113` |
-| [package-lock.json](benchmarks/package-lock.json) | `a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c` |
-| [../wasm/codec.mjs](benchmarks/../wasm/codec.mjs) | `637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f` |
-| [../wasm/core.ts](benchmarks/../wasm/core.ts) | `e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5` |
-| [../wasm/build.mjs](benchmarks/../wasm/build.mjs) | `36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0` |
-| [../wasm/package.json](benchmarks/../wasm/package.json) | `811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4` |
-| [../wasm/package-lock.json](benchmarks/../wasm/package-lock.json) | `cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d` |
-| `../wasm/dist/lita-codec.wasm` ([measured snapshot](benchmarks/measured-source-snapshot.zip)) | `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4` |
-| [../wasm/dist/build-info.json](benchmarks/wasm-query-results/build-info.json) | `7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8` |
+| [query-core.mjs](../query-core.mjs) | `050db17787ddbce2cf7080b0a516d952cefcc609234d6d9759f9b1910c8a6a7b` |
+| [query-contract.json](../query-contract.json) | `ace2d4ccccb0564bfdfff36515735ba392408cc3115327beb5bdfddc361574bd` |
+| [wasm-query-core.mjs](../wasm-query-core.mjs) | `e14982de348d98482042e62d77469ea535392b5ecc7cf1a99e447915e92511d9` |
+| [wasm-query-browser.mjs](../wasm-query-browser.mjs) | `790efc27663f0b3a2aebb7d0f71ccd4bc138ae4b5d6fc0abc45a11aeb1f13948` |
+| [wasm-query-browser.html](../wasm-query-browser.html) | `1c463e2a7c8c185df4580b9d173c4d93b03f9046d567126954fef552d6e97328` |
+| [wasm-query-build.mjs](../wasm-query-build.mjs) | `72e57fccbcb650eb4c1791e9551a08a8a9190d550294dfd7c35b78f2844e9cd1` |
+| [wasm-query-run.mjs](../wasm-query-run.mjs) | `655fc8979914e511b106caa3d157a5dc8bf9756c501793ba2da3ff074f390c4d` |
+| [package.json](../package.json) | `4117c5c4753cf84d194ee702cc6914b88b4ff6ba3e2e4cb0cbbe15a90131d113` |
+| [package-lock.json](../package-lock.json) | `a14fd59ad850eabe0fc93a3bb7693f2974445870637213c7d7bb9fb8fc040c8c` |
+| [../wasm/codec.mjs](../../wasm/codec.mjs) | `637c8ba429d12eff6412578353f43d209c7fffa34a37c8746cdcd5ac20831a7f` |
+| [../wasm/core.ts](../../wasm/core.ts) | `e4077cdd83cae8616a45de3f5f02d1e6bb6f20bdedc607d746d158a7ec04efd5` |
+| [../wasm/build.mjs](../../wasm/build.mjs) | `36f7b5aa287d66ec36ad11a08c1dcf1d2e2dde9f0374cca3c8b684b3985d53f0` |
+| [../wasm/package.json](../../wasm/package.json) | `811c96ef202a536242217e9e1960914061ce40d66bc143e489b6d90137a3d9c4` |
+| [../wasm/package-lock.json](../../wasm/package-lock.json) | `cd9d32d2eedd0a1ecf473b07f59d45aa863b43f93064df1d3969fdf55bf9090d` |
+| `../wasm/dist/lita-codec.wasm` ([measured snapshot](../measured-source-snapshot.zip)) | `7041cf353fd45ce942f147bc7d01104d75b137dbf0da5d1e911e403a5b3560b4` |
+| [../wasm/dist/build-info.json](../wasm-query-results/build-info.json) | `7799af0a979aa8dd55c2d7a91b61fbbcb8e0865212c4857234e5591efaeb95d8` |
 
 ## Reproduction
 
@@ -188,7 +188,7 @@ node wasm-query-run.mjs --self-check
 node wasm-query-run.mjs --output=wasm-query-results-repeat
 ```
 
-The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from the recorded [build-info.json](benchmarks/wasm-query-results/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages. `wasm/dist/` and browser build directories are generated locally and ignored by Git; build the module before running the checks or benchmarks.
+The last command runs Node and actual Chromium sequentially. Use a new output directory for reproduction, preserving the original `wasm-query-results`. The build uses the pinned compiler and flags from the recorded [build-info.json](../wasm-query-results/build-info.json), including runtime `stub`, optimize level 3, shrink level 2, and fixed memory of 128 pages. `wasm/dist/` and browser build directories are generated locally and ignored by Git; build the module before running the checks or benchmarks.
 
 Standalone browser page after building the module:
 
@@ -197,7 +197,7 @@ node wasm-query-build.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory wasm-query-dist
 ```
 
-Open `http://127.0.0.1:8000/wasm-query-browser.html`; the page provides run and result-download controls. Instructions: [WASM_README.md](benchmarks/WASM_README.md).
+Open `http://127.0.0.1:8000/wasm-query-browser.html`; the page provides run and result-download controls. Instructions: [WASM_README.md](../WASM_README.md).
 
 To rebuild only this report and aggregate from saved data, without timing, builds, tests, or compression:
 
@@ -207,4 +207,4 @@ python3 wasm-query-report.py
 
 This command also works in a clean checkout without `dist` directories. It reads the saved build and self-test receipts from `wasm-query-results` and verifies the original measured source and binary bytes through the historical snapshot.
 
-Raw result files: [node.json](benchmarks/wasm-query-results/node.json), [browser.json](benchmarks/wasm-query-results/browser.json), [settings.json](benchmarks/wasm-query-results/settings.json), and [environment.json](benchmarks/wasm-query-results/environment.json). JSON text versus binary-format comparison is covered separately in [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md).
+Raw result files: [node.json](../wasm-query-results/node.json), [browser.json](../wasm-query-results/browser.json), [settings.json](../wasm-query-results/settings.json), and [environment.json](../wasm-query-results/environment.json). JSON text versus binary-format comparison is covered separately in [QUERY_BENCHMARKS.md](QUERY_BENCHMARKS.md).

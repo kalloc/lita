@@ -1,10 +1,22 @@
-# Codec comparison harness
+# Lita benchmarks
 
-Compares JSON UTF-8, `@msgpack/msgpack`, `msgpackr`, and `cbor-x` using identical deterministic data in Node.js and actual Chromium. Results of the completed historical run: [BENCHMARKS.md](../BENCHMARKS.md).
+This directory contains the benchmark harnesses and recorded measurements. Published reports, aggregate JSON files, and charts are grouped in [reports/](reports/).
+
+| Report | Reproduction |
+| --- | --- |
+| [JSON, MessagePack, and CBOR](reports/BENCHMARKS.md) | Baseline codec harness described below |
+| [Numeric MessagePack versus named JSON](reports/NUMERIC_BENCHMARKS.md) | [NUMERIC_README.md](NUMERIC_README.md) |
+| [JSON text versus binary queries](reports/QUERY_BENCHMARKS.md) | [QUERY_README.md](QUERY_README.md) |
+| [WASM codec versus msgpackr](reports/WASM_BENCHMARKS.md) | [WASM_README.md](WASM_README.md) |
+| [Optimized WASM wrapper](reports/WASM_FAST_BENCHMARKS.md) | [WASM_FAST_README.md](WASM_FAST_README.md) |
+
+## Baseline codec harness
+
+Compares JSON UTF-8, `@msgpack/msgpack`, `msgpackr`, and `cbor-x` using identical deterministic data in Node.js and actual Chromium. Results of the completed historical run: [BENCHMARKS.md](reports/BENCHMARKS.md).
 
 > Provenance: after the English-only language update, original measured-source hashes refer to [measured-source-snapshot.zip](measured-source-snapshot.zip). Timing values and raw measurement records are unchanged; no new timings were collected. Preflight `*-checks` manifests are historical checks, not published timing runs.
 
-## Run
+### Run
 
 The tested environment is Linux x64, Node.js 24.22.3. All dependencies are pinned in `package-lock.json`.
 
@@ -34,13 +46,13 @@ npm run build
 
 `--browser-only` also runs Node↔browser fidelity checks and the HTTP gate, but does not repeat server CPU measurements or the compression table. When comparing runs, inspect metadata within each JSON file: one directory can contain results from different executions.
 
-## Run in your own browser
+### Run in your own browser
 
 Run `npm run build`, then open `dist/browser.html` alongside `browser.bundle.js`, click the run button, and download the result JSON. Build outputs are generated locally and excluded from Git. The built page has no network dependencies.
 
 This measures CPU encoding and decoding directly on the target device. The page itself does not run the HTTP gate or cross-runtime checks; `run.mjs` controls those. Browser version, isolation status, and user agent are included in the page’s JSON; only the runner adds the Playwright browser-binary version.
 
-## Directory contents
+### Directory contents
 
 | File | Purpose |
 |---|---|
@@ -60,7 +72,7 @@ This measures CPU encoding and decoding directly on the target device. The page 
 | [results/environment.json](results/environment.json) | Host and installed-version metadata |
 | [results/source-sha256.json](results/source-sha256.json) | Hashes of the sources used for the run |
 
-## Reading results
+### Reading results
 
 `medianUs` is the median of seven per-round mean times, in microseconds per message. `iqrUs` is the interquartile range of those seven values. These are not individual-request latency percentiles. Complete raw times are in `samplesUs`.
 
@@ -72,7 +84,7 @@ For JSON, `nativeAcceleration:false` means no separate addon, not the absence of
 
 Only test buffers transferred through Playwright evaluate are converted to base64. This happens outside CPU timing; the HTTP gate sends binary bytes directly.
 
-## Scope of this harness
+### Scope of this harness
 
 This harness has no Lita query executor, server filters, typed StreamRef, complete preface/op/seq, nested streams, cancel/credit, or strict decoder for an untrusted wire profile. The HTTP gate checks early delivery of individual frames, not every AC/BS criterion from the project requirements.
 
