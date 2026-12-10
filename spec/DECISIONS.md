@@ -2,7 +2,7 @@
 
 **Started:** 2026-12-04. **Updated:** 2026-12-10. **Status:** design decision log; SDKs 0.2.0 implement profile 0.6 sessions and retain legacy numeric AST 0.5 and explicitly selected source 0.4.
 
-> [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented discovery, authorization, binding, update, and union session contract. [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) documents the SDK boundary, including the retained **0.5** codec default and explicitly selected **0.4** source profile. New session APIs use **0.6**. The AST structure is described in [BINARY_QUERY.md](BINARY_QUERY.md); numeric envelopes and output slots are in [NUMERIC_WIRE.md](NUMERIC_WIRE.md) and [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md). [TRANSPORTS.md](TRANSPORTS.md) describes proposed bindings, and [JSON_STREAM.md](JSON_STREAM.md) retains the historical named JSON profile. Current decisions take precedence over historical sections.
+> [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented discovery, authorization, binding, update, and union session contract. [JSON_0_6.md](JSON_0_6.md) defines its implemented named JSON representation. [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) documents the SDK boundary, including the retained **0.5** codec default and explicitly selected **0.4** source profile. New session APIs use **0.6**. The AST structure is described in [BINARY_QUERY.md](BINARY_QUERY.md); numeric envelopes and output slots are in [NUMERIC_WIRE.md](NUMERIC_WIRE.md) and [NUMERIC_PROJECTIONS.md](NUMERIC_PROJECTIONS.md). [TRANSPORTS.md](TRANSPORTS.md) describes proposed bindings, and [JSON_STREAM.md](JSON_STREAM.md) retains the historical named JSON profile. Current decisions take precedence over historical sections.
 
 ## Current addition: schema selection, discovery, authorization, and updates
 
@@ -16,8 +16,10 @@
 | D-30 | Named application unions with stable variant IDs | Numeric `{1: variantId, 2: value}` values and variant-ID selections are implemented. Model fields inside a variant still use projection slots. No extra MessagePack extension or repeated type-name keys are needed. |
 | D-31 | Choose a schema by hash at connection establishment | `connect` / `connected`, or equivalent header binding, validate each side's local descriptor against the requested/accepted hash. Connection messages contain no schema body; subsequent 0.6 requests may omit the hash. Missing caches or unknown/mismatched hashes fail. |
 | D-32 | Content hash identifies the schema version | Selection remains fixed for the logical session. Discovery and changing the current server version do not repin existing connections. A registry serving multiple descriptors by hash is future work; the current SDK session owns one configured descriptor. Hashes do not imply version ordering or compatibility. |
+| D-33 | JSON uses ordinary named dictionaries | JSON 0.6 model values, arguments, and projections use names and aliases as keys. The encoder/decoder maps them through the selected descriptor and request/stream context and validates types. Numeric MessagePack is unchanged; tagged fixture values and entry-pair lists are not the JSON wire format. |
+| D-34 | JSON key order does not determine meaning | A decoded projection assigns native slots by Unicode scalar order and retains the output aliases locally. Results are mapped by keys in any order. Distinct aliases can select one model field repeatedly; union discriminators remain declared variant names. JSONSession applies the existing session transition exactly once per event. |
 
-The shared [0.6 corpus](../libs/conformance/v06_cases.json) covers these rules and their failure cases. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines exact selection, caching, header-binding, and migration behavior. Generated application executors, source parsing, filter execution, and network adapters remain outside SDK 0.2.
+The shared [numeric 0.6 corpus](../libs/conformance/v06_cases.json) and independent [named JSON corpus](../libs/conformance/json_cases.json) cover these rules and their failure cases, including all implementation producer/consumer pairs. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines exact selection, caching, header-binding, and migration behavior. Generated application executors, source parsing, filter execution, and network adapters remain outside SDK 0.2.
 
 ## Current decision: standard MessagePack and three SDKs
 
@@ -146,7 +148,7 @@ Update 0.3 moved explicit Stream<T> and streaming collections/fields into the fi
 
 The notation parser, query and filter executor, server codegen, and HTTP/WebSocket/RPC network connections are not implemented. The numeric model binder, authorization checks, and read/update session state already exist; they do not replace application handlers or transport I/O.
 
-Result caching, federation, application transaction policies, distributed snapshots, and automatic resumption after disconnect remain unresolved. The current SDKs implement MessagePack sessions 0.6 with update lifecycle, legacy AST 0.5, and explicitly selected source 0.4; a full named-JSON transport needs separate bindings.
+Result caching, federation, application transaction policies, distributed snapshots, and automatic resumption after disconnect remain unresolved. The current SDKs implement numeric MessagePack and named JSON sessions 0.6 with update lifecycle, legacy AST 0.5, and explicitly selected source 0.4. The JSON codec and NDJSON framing are implemented; HTTP/WebSocket transport I/O still needs application bindings.
 
 ## Source
 

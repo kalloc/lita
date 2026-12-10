@@ -1,7 +1,9 @@
 # Lita 0.6: schema negotiation, discovery, authorization, and updates
 
 This document defines the shared implementation contract for the Go, JavaScript,
-and Python SDKs. It extends the numeric MessagePack protocol. A logical session
+and Python SDKs. Its numeric assignments extend the MessagePack protocol;
+[JSON_0_6.md](JSON_0_6.md) defines the implemented named JSON representation of
+the same events. A logical session
 is independent of a socket: a transport binding associates its ordered messages
 with one session. WebSocket, paired pipes, and HTTP adapters use the same events.
 The SDK validates messages and permissions; application handlers perform reads
@@ -9,9 +11,13 @@ and writes after successful validation.
 
 ## Version and compatibility
 
-Profile `0.6` uses prefix `4c49544100060100`, subprotocol
+MessagePack profile `0.6` uses prefix `4c49544100060100`, subprotocol
 `lita.v0.6.msgpack`, and media type
 `application/vnd.lita.stream;version=0.6;codec=msgpack`.
+Named JSON uses subprotocol `lita.v0.6.json` or
+`application/x-ndjson;profile=lita-0.6`, with no binary prefix. Its encoder and
+decoder map dictionaries by schema names and request aliases, validate types,
+and apply this same negotiation/authorization/lifecycle gate once per event.
 Profiles 0.4 and 0.5 retain their existing wire behavior and fixtures. New session
 APIs use 0.6. Legacy operation-only APIs and the old conformance CLI keep their
 0.5 default for source compatibility; using the new profile requires the session

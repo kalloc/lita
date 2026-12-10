@@ -1,5 +1,10 @@
 # Lita: Numeric Result Projections
 
+> The source-normalization design below is historical. Current [0.6 sessions](PROTOCOL_0_6.md)
+> implement descriptor-bound numeric projections. [JSON 0.6](JSON_0_6.md) uses
+> named dictionaries, with aliases and local slot/stream plans maintained by the
+> encoder and decoder; JSON member order does not determine meaning.
+
 **Date:** 2026-12-09. **Version:** numeric-projections-draft-0.1. **Applicability:** binary profile 0.4 and notation 0.4. **Status:** design; no implementation.
 
 This document defines the numeric keys of selected data for [NUMERIC_WIRE.md](NUMERIC_WIRE.md). The root and stream lifecycle is unchanged. The [notation](NOTATION.md) defines valid selections, while this document defines their deterministic mapping into a response. JSON profile lita-0.3 retains named keys.

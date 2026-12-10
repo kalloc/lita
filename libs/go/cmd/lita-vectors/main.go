@@ -370,6 +370,8 @@ func execute(command map[string]any) (map[string]any, error) {
 	}
 	out := map[string]any{"ok": true}
 	switch op {
+	case "json_session":
+		return executeJSONSession(command)
 	case "descriptor":
 		value, err := event(command["value"])
 		if err != nil {

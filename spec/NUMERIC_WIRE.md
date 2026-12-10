@@ -1,5 +1,10 @@
 # Lita: Binary Profile Without Key Names
 
+> This document retains binary source profile 0.4. Current [0.6 sessions](PROTOCOL_0_6.md)
+> also support [named JSON dictionaries](JSON_0_6.md), with schema-aware mapping
+> and validation in the encoder/decoder. The no-key-names rule below applies to
+> numeric binary representations; it does not apply to JSON.
+
 **Date:** 2026-12-09. **Version:** binary wire draft-0.4, source profile. **Status:** the MessagePack codec, strict event validation, byte framing, and lifecycle validation are implemented in SDK 0.1; the query executor is not yet implemented.
 
 The user's requirement is that the binary representation must not transmit key names. In this profile, **all maps have integer keys**, including event envelopes, nested values, errors, and summaries. Names are not transmitted through a separate dictionary or mapping table.

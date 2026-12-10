@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check lossless JSON session fixtures with the real Go, JS and Python SDKs."""
+"""Check named JSON exchanges and original MessagePack captures in all SDKs."""
 
 import argparse
 import hashlib
@@ -12,6 +12,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PREFIX = bytes.fromhex('4c49544100060100')
+
+
+def load_reference():
+    spec = importlib.util.spec_from_file_location('lita_named_json_reference', ROOT / 'libs/conformance/json_shared.py')
+    reference = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reference)
+    return reference
+
+
+REFERENCE = load_reference()
 
 
 def require(condition, message):
@@ -29,19 +39,20 @@ def reject_constant(value):
 
 
 def read_records(path):
-    """The committed diagnostic fixture format requires one JSON event per LF."""
+    """Keep raw number lexemes: SDKs, rather than a host float, decode values."""
     data = path.read_bytes()
     require(data and data.endswith(b'\n'), f'{path.name}: incomplete final record (LF required)')
+    require(b'\r' not in data, f'{path.name}: raw CR and CRLF are forbidden')
     records = []
     for number, line in enumerate(data[:-1].split(b'\n'), 1):
         require(line.strip(), f'{path.name}:{number}: empty record')
         try:
-            value = json.loads(line.decode('utf-8'), parse_constant=reject_constant)
+            text = line.decode('utf-8')
+            value = REFERENCE.normalize_json(text)
         except (UnicodeError, ValueError) as error:
             raise ValueError(f'{path.name}:{number}: invalid JSON record') from error
-        require(isinstance(value, list) and len(value) == 2 and value[0] == 'map',
-                f'{path.name}:{number}: expected a tagged event map')
-        records.append(value)
+        require(type(value) is dict, f'{path.name}:{number}: expected a named JSON event object')
+        records.append(text)
     return records
 
 
@@ -61,7 +72,9 @@ def tagged_strings(value):
     return [item[1] for item in value[1]]
 
 
-def load_example(directory):
+def load_example(directory, fixture=None):
+    if fixture is None:
+        fixture = json.loads((ROOT / 'libs/conformance/json_cases.json').read_text(encoding='utf-8'))['examples'][directory.name]
     manifest_path = directory / 'manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'), parse_constant=reject_constant)
     same(manifest['format'], 'lita-session-example/1', 'unexpected manifest format')
@@ -86,15 +99,19 @@ def load_example(directory):
         require(capture.startswith(PREFIX), f'{direction}: unexpected profile prefix')
         captures[direction] = capture
 
-    cursors, offsets, steps = {'client': 0, 'server': 0}, {'client': len(PREFIX), 'server': len(PREFIX)}, []
+    same(len(manifest['timeline']), len(fixture['steps']), 'timeline count differs from independent JSON fixture')
+    cursors, offsets, steps, json_steps = {'client': 0, 'server': 0}, {'client': len(PREFIX), 'server': len(PREFIX)}, [], []
     for index, entry in enumerate(manifest['timeline']):
         label = f'{directory.name}/timeline[{index}]'
         direction = entry['direction']
         require(direction in records, f'{label}: unknown direction')
         cursor = cursors[direction]
         require(cursor < len(records[direction]), f'{label}: missing JSON event')
-        event = records[direction][cursor]
-        same(event, entry['event'], f'{label}: JSON event differs from manifest or is out of order')
+        document = records[direction][cursor]
+        reference = fixture['steps'][index]
+        same(direction, reference['direction'], f'{label}: direction differs from JSON reference')
+        same(REFERENCE.normalize_json(document), REFERENCE.normalize_json(reference['json']),
+             f'{label}: JSON event differs from independent reference or is out of order')
         capture, offset = captures[direction], offsets[direction]
         same(entry['frameOffset'], offset, f'{label}: incorrect frame offset')
         same(entry['payloadOffset'], offset + 4, f'{label}: incorrect payload offset')
@@ -104,14 +121,16 @@ def load_example(directory):
         require(offset + 4 + size <= len(capture), f'{label}: truncated payload')
         same(capture[offset + 4:offset + 4 + size].hex(), entry['payloadHex'],
              f'{label}: payload differs from manifest')
-        steps.append({'direction': direction, 'event': event})
+        steps.append({'direction': direction, 'event': entry['event']})
+        json_steps.append({'direction': direction, 'json': document})
         cursors[direction] += 1
         offsets[direction] += 4 + size
     for direction in records:
         same(cursors[direction], len(records[direction]), f'{direction}: unaccounted JSON events')
         same(offsets[direction], len(captures[direction]), f'{direction}: unaccounted binary bytes')
+    same(steps, fixture['native_steps'], f'{directory.name}: native capture timeline differs from JSON source fixture')
     return {'name': directory.name, 'manifest': manifest, 'records': records,
-            'captures': captures, 'steps': steps, 'sha256': hashes}
+            'captures': captures, 'steps': steps, 'json_steps': json_steps, 'fixture': fixture, 'sha256': hashes}
 
 
 def load_launcher():
@@ -135,7 +154,8 @@ def tasks_for(example):
         add(f'decode/{index:02d}-{entry["name"]}',
             {'op': 'decode_event', 'direction': step['direction'], 'hex': entry['payloadHex']},
             {'ok': True, 'value': step['event']})
-    for direction, events in example['records'].items():
+    for direction in example['records']:
+        events = [step['event'] for step in example['steps'] if step['direction'] == direction]
         add(f'frames/{direction}', {'op': 'frame_encode', 'direction': direction, 'events': events},
             {'ok': True, 'hex': example['captures'][direction].hex()})
 
@@ -151,13 +171,24 @@ def tasks_for(example):
     for side in ['client', 'server']:
         command = {'op': 'protocol_session', 'side': side, 'now': manifest['clock'],
                    'steps': example['steps'], 'finish': True}
-        if side == 'server' or manifest['clientCached'] or 'binding' in manifest:
+        if side == 'server' or manifest['clientCached']:
             command['descriptor'] = manifest['descriptor']
         if side == 'server':
             command['keys'] = manifest['keys']
         if 'binding' in manifest:
             command['binding'] = manifest['binding']
         add(f'session/{side}', command, expected)
+        named = {**command, 'op': 'json_session'}
+        fixture_steps = example['fixture']['steps']
+        add(f'json-encode/{side}', named,
+            {**expected, 'steps': [{'json': step['json']} for step in fixture_steps]})
+        add(f'json-decode/{side}', {**named, 'steps': example['json_steps']},
+            {**expected, 'steps': [{'event': step['event']} for step in fixture_steps]})
+        chunks = [{'direction': step['direction'],
+                   'json_chunks': [bytes([byte]).hex() for byte in (step['json'] + '\n').encode('utf-8')]}
+                  for step in example['json_steps']]
+        add(f'json-bytes/{side}', {**named, 'steps': chunks},
+            {**expected, 'steps': [{'events': [step['event']]} for step in fixture_steps]})
     return tasks
 
 
@@ -173,17 +204,22 @@ def main():
     try:
         shared = load_launcher()
         corpus = json.loads((ROOT / 'libs/conformance/v06_cases.json').read_text(encoding='utf-8'))
+        named_corpus = json.loads((ROOT / 'libs/conformance/json_cases.json').read_text(encoding='utf-8'))
         directories = sorted(path.parent for path in args.examples.glob('*/manifest.json'))
         same([path.name for path in directories], sorted(corpus['examples']), 'scenario set differs from shared corpus')
+        same(sorted(named_corpus['examples']), sorted(corpus['examples']), 'named JSON scenario set differs from native corpus')
         tasks = []
         for directory in directories:
-            example = load_example(directory)
+            example = load_example(directory, named_corpus['examples'][directory.name])
             fixture = corpus['examples'][directory.name]
-            same(example['steps'], fixture['steps'], f'{directory.name}: JSON exchange differs from shared scenario')
+            same(example['steps'], fixture['steps'], f'{directory.name}: native exchange differs from shared scenario')
             for key, source in [('descriptor', 'descriptor'), ('keys', 'keys'), ('clock', 'now')]:
                 same(example['manifest'][key], fixture[source], f'{directory.name}: fixture {key} differs')
+                same(example['fixture'][source], fixture[source], f'{directory.name}: named fixture {key} differs')
             same(example['manifest']['clientCached'], fixture['client_cached'], f'{directory.name}: client cache metadata differs')
             same(example['manifest'].get('binding'), fixture.get('binding'), f'{directory.name}: header binding metadata differs')
+            same(example['fixture']['client_cached'], fixture['client_cached'], f'{directory.name}: named client cache metadata differs')
+            same(example['fixture'].get('binding'), fixture.get('binding'), f'{directory.name}: named header binding metadata differs')
             report['examples'].append({'name': example['name'], 'events': len(example['steps']),
                                        'channels': {side: len(events) for side, events in example['records'].items()},
                                        'sha256': example['sha256']})
@@ -196,14 +232,17 @@ def main():
                 report['checks'] += 1
                 valid = isinstance(actual, dict) and actual.get('ok') is True
                 if valid:
-                    valid = all(shared.normalize(actual.get(key)) == shared.normalize(value)
-                                for key, value in expected.items())
+                    try:
+                        valid = all(REFERENCE.normalize_result(actual.get(key)) == REFERENCE.normalize_result(value)
+                                    for key, value in expected.items())
+                    except (TypeError, ValueError):
+                        valid = False
                 if valid:
                     passed += 1
                 else:
                     report['failures'].append({'language': language, 'case': name,
                                                'expected': shared.brief(expected), 'actual': shared.brief(actual)})
-            print(f'{language}: {passed}/{len(tasks)} JSON fixture encoding, framing and session checks passed', flush=True)
+            print(f'{language}: {passed}/{len(tasks)} named JSON, byte-stream and native capture checks passed', flush=True)
         report['passed'] = not report['failures']
     except Exception as error:
         report['failures'].append({'stage': 'fixtures-or-launcher', 'error': str(error)})

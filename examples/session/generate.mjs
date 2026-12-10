@@ -87,7 +87,7 @@ async function build(name, fixture) {
     ...(fixture.binding ? { binding: fixture.binding } : {}), keys: fixture.keys, expectedState: 'ready', channels, timeline };
   artifacts.set('manifest.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
   artifacts.set('wire.txt', Buffer.from(`${sections.join('\n\n')}\n`));
-  for (const [file, text] of jsonArtifacts(name, fixture)) artifacts.set(file, Buffer.from(text));
+  for (const [file, text] of await jsonArtifacts(name, fixture)) artifacts.set(file, Buffer.from(text));
   return artifacts;
 }
 

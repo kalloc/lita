@@ -1,18 +1,18 @@
-{"direction":"client","op":5,"event":"connect","requestId":"control","seq":0,"contractHex":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}
-{"direction":"server","op":28,"event":"connected","requestId":"control","seq":0,"contractHex":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}
-{"direction":"client","op":3,"event":"auth","requestId":"control","seq":1,"token":"eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"}
-{"direction":"server","op":24,"event":"authenticated","requestId":"control","seq":1,"principal":{"subject":"user-42","roles":["operator"],"expiresAt":2000003600}}
-{"direction":"client","op":4,"event":"update","requestId":"stock","seq":0,"select":{"format":1,"branches":[{"branchId":1,"apiId":1,"api":"Pizza","methodId":11,"method":"adjust_stock","arguments":{"kitchen_id":"kitchen-1"},"resultType":"stream<StockBalance,open>","inputType":"stream<StockAdjustment,open>","select":[{"slot":1,"fieldId":1,"field":"warehouse_id","type":"string"},{"slot":2,"fieldId":2,"field":"ingredient_id","type":"string"},{"slot":3,"fieldId":6,"field":"available","type":"decimal"}]}]},"options":{"flow":"credit"},"ackMode":"required"}
-{"direction":"server","op":16,"event":"start","requestId":"stock","seq":0,"branches":[1],"flow":"credit"}
-{"direction":"server","op":17,"event":"result","requestId":"stock","seq":1,"branchId":1,"data":{"$type":"stream","streamId":7,"mode":"open","order":"source"}}
-{"direction":"client","op":32,"event":"credit","requestId":"stock","seq":1,"streamId":7,"items":2}
-{"direction":"client","op":34,"event":"input","requestId":"stock","seq":2,"data":{"ingredient_id":"cheese","delta":{"$type":"decimal","exponent":-3,"coefficient":"250"}},"packetId":1}
-{"direction":"server","op":26,"event":"ack","requestId":"stock","seq":2,"packetId":1}
-{"direction":"server","op":19,"event":"stream_item","requestId":"stock","seq":3,"data":{"warehouse_id":"kitchen-1","ingredient_id":"cheese","available":{"$type":"decimal","exponent":-3,"coefficient":"10250"}},"streamId":7,"itemSeq":0}
-{"direction":"client","op":34,"event":"input","requestId":"stock","seq":3,"data":{"ingredient_id":"cheese","delta":{"$type":"decimal","exponent":-3,"coefficient":"-50000"}},"packetId":3}
-{"direction":"server","op":27,"event":"nack","requestId":"stock","seq":4,"error":{"code":"MISSING","message":"Fixture packet was not applied"},"packetId":2}
-{"direction":"server","op":27,"event":"nack","requestId":"stock","seq":5,"error":{"code":"REJECTED","message":"Fixture packet was not applied"},"packetId":3}
-{"direction":"client","op":35,"event":"input_end","requestId":"stock","seq":4,"lastPacketId":3}
-{"direction":"server","op":19,"event":"stream_item","requestId":"stock","seq":6,"data":{"warehouse_id":"kitchen-1","ingredient_id":"cheese","available":{"$type":"decimal","exponent":-3,"coefficient":"10250"}},"streamId":7,"itemSeq":1}
-{"direction":"server","op":20,"event":"stream_end","requestId":"stock","seq":7,"streamId":7,"status":"success"}
-{"direction":"server","op":21,"event":"complete","requestId":"stock","seq":8,"status":"success","reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":1,"succeeded":1,"failed":0,"cancelled":0}}}
+{"direction":"client","message":{"op":5,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"server","message":{"op":28,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"client","message":{"op":3,"requestId":"control","seq":1,"token":"eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"}}
+{"direction":"server","message":{"op":24,"requestId":"control","seq":1,"principal":{"subject":"user-42","roles":["operator"],"expiresAt":2000003600}}}
+{"direction":"client","message":{"op":4,"requestId":"stock","seq":0,"options":{"flow":"credit"},"ackMode":"required","select":{"format":1,"branches":[{"api":"Pizza","method":"adjust_stock","args":{"kitchen_id":"kitchen-1"},"select":{"warehouse_id":true,"ingredient_id":true,"available":true}}]}}}
+{"direction":"server","message":{"op":16,"requestId":"stock","seq":0,"branches":[1],"flow":"credit"}}
+{"direction":"server","message":{"op":17,"requestId":"stock","seq":1,"branchId":1,"data":{"streamId":7,"mode":"open","order":"source"}}}
+{"direction":"client","message":{"op":32,"requestId":"stock","seq":1,"streamId":7,"items":2}}
+{"direction":"client","message":{"op":34,"requestId":"stock","seq":2,"packetId":1,"data":{"ingredient_id":"cheese","delta":{"exponent":-3,"coefficient":"250"}}}}
+{"direction":"server","message":{"op":26,"requestId":"stock","seq":2,"packetId":1}}
+{"direction":"server","message":{"op":19,"requestId":"stock","seq":3,"streamId":7,"itemSeq":0,"data":{"warehouse_id":"kitchen-1","ingredient_id":"cheese","available":{"exponent":-3,"coefficient":"10250"}}}}
+{"direction":"client","message":{"op":34,"requestId":"stock","seq":3,"packetId":3,"data":{"ingredient_id":"cheese","delta":{"exponent":-3,"coefficient":"-50000"}}}}
+{"direction":"server","message":{"op":27,"requestId":"stock","seq":4,"error":{"code":"MISSING","message":"Fixture packet was not applied"},"packetId":2}}
+{"direction":"server","message":{"op":27,"requestId":"stock","seq":5,"error":{"code":"REJECTED","message":"Fixture packet was not applied"},"packetId":3}}
+{"direction":"client","message":{"op":35,"requestId":"stock","seq":4,"lastPacketId":3}}
+{"direction":"server","message":{"op":19,"requestId":"stock","seq":6,"streamId":7,"itemSeq":1,"data":{"warehouse_id":"kitchen-1","ingredient_id":"cheese","available":{"exponent":-3,"coefficient":"10250"}}}}
+{"direction":"server","message":{"op":20,"requestId":"stock","seq":7,"streamId":7,"status":"success"}}
+{"direction":"server","message":{"op":21,"requestId":"stock","seq":8,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":1,"succeeded":1,"failed":0,"cancelled":0}},"status":"success"}}

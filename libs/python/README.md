@@ -1,8 +1,8 @@
-# Lita MessagePack for Python
+# Lita for Python
 
-Transport-neutral SDK 0.2 for Python 3.10+: numeric MessagePack, built-in discovery, schema selection by content hash, optional JWT authorization, typed model binding, duplex updates, and stream lifecycle validation. `ProtocolSession` implements profile `0.6`. Legacy codec and `Operation` APIs retain their `0.5` default; source profile `0.4` remains explicit.
+Transport-neutral SDK 0.2 for Python 3.10+: numeric MessagePack and named JSON, built-in discovery, schema selection by content hash, optional JWT authorization, typed model binding, duplex updates, and stream lifecycle validation. `ProtocolSession` and `JSONSession` implement profile `0.6`. Legacy codec and `Operation` APIs retain their `0.5` default; source profile `0.4` remains explicit.
 
-The package uses standard [`msgpack`](https://msgpack-python.readthedocs.io/en/latest/api.html), pinned to `msgpack==1.2.4`, and `cryptography>=46.0.5,<47` for Ed25519 verification. HS256 uses Python's `hmac` and `hashlib`. All application maps use positive numeric keys. Full cross-language contracts: [SDK_CONTRACT.md](../SDK_CONTRACT.md) and [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md).
+The package uses standard [`msgpack`](https://msgpack-python.readthedocs.io/en/latest/api.html), pinned to `msgpack==1.2.4`, and `cryptography>=46.0.5,<47` for Ed25519 verification. HS256 uses Python's `hmac` and `hashlib`. MessagePack application maps use positive numeric keys; JSON application objects use schema names and projection aliases. Full cross-language contracts: [SDK_CONTRACT.md](../SDK_CONTRACT.md), [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md), and [JSON_0_6.md](../../spec/JSON_0_6.md).
 
 ## Installation
 
@@ -14,6 +14,7 @@ python3 -m venv .venv
 .venv/bin/python run_tests.py
 .venv/bin/python examples/chat.py
 .venv/bin/python examples/schema_session.py
+.venv/bin/python examples/json_session.py
 ```
 
 For development, `python -m pip install -e .` can be used instead of a regular installation. The package is prepared for local installation; it has not been published to PyPI.
@@ -26,6 +27,35 @@ python3 run_tests.py
 ```
 
 `requirements-dev.txt` lists the runtime dependencies; tests use the standard `unittest` module.
+
+## Named JSON and NDJSON
+
+`JSONSession(descriptor=None, keys=(), side="server", clock=None, leeway=0)` owns the normal session validator and the request projections needed to translate application names. Configure its descriptor/cache and trusted keys as for `ProtocolSession`. A cold client can discover a schema before connecting; a cached client can connect directly, and `bind_contract` records an already completed transport-header negotiation.
+
+```python
+from lita import JSONSession, JSONLineDecoder, connect, connected
+
+server = JSONSession(model, keys=trusted_keys)
+client = JSONSession(model, side="client")
+server.decode("client", client.encode("client", connect("control", model.contract)))
+client.decode("server", server.encode("server", connected("control", model.contract)))
+
+# The request is an ordinary named JSON dictionary on the wire.
+request = b'{"op":1,"requestId":"read","seq":0,"select":{"format":1,"branches":[{"api":"Demo","method":"get","args":{"id":"item-1"},"select":{"identifier":{"field":"id"}}}]}}'
+native_request = client.decode("client", request)
+server_request = server.decode("client", request)
+# Dispatch server_request only after decode returns successfully.
+```
+
+`encode(direction, native_event)` returns UTF-8 bytes; `decode(direction, bytes_or_text)` returns a validated numeric event. Each call accepts exactly one session transition, so the caller does not submit that event to another validator on the same endpoint. `encode_line` appends LF. The readable state properties are `state`, `subject`, `roles`, `active_operations`, `descriptor`, `contract`, `principal`, and `pending_principal`; descriptor snapshots are independent of the pinned schema.
+
+Selections are dictionaries keyed by output names. A selector is `true` or an object containing optional `field` and `select`; `field` supplies a schema name when the output key is an alias. JSON decoding orders aliases by Unicode scalar values to assign native output slots. Native encoding preserves the supplied slots and writes schema names. Response names come from that endpoint's remembered request plan, so JSON round trips may legitimately use different numeric slots. Stream item plans, nested models, nullable fields, lists, and union variants are translated with their declared types.
+
+Exact scalar mappings are contextual: i64/u64 use canonical decimal strings; decimals use `{"exponent":-3,"coefficient":"250"}`; bytes use padded standard base64; enum values use member names; f64 values use finite JSON numbers and retain negative zero. Protocol integers and i32/u32 positions require canonical integer number lexemes. The parser rejects duplicate decoded keys, invalid UTF-8, unpaired surrogates, unknown members, nonempty metadata, invalid number forms, and documents over 8 MiB. Raw JSON depth/node bounds and the existing native codec budgets both apply.
+
+For a byte stream, create one `JSONLineDecoder(session, direction)` per direction. `feed(chunk)` accepts arbitrary byte boundaries, including inside UTF-8, and returns all complete validated events. Each record requires a final LF. Blank lines, raw CR/CRLF, and an unfinished record at EOF fail. Finish each line decoder before calling `session.finish()`. Any parsing, mapping, serialization, or session failure is permanent; successful logical finish also closes the codec.
+
+The runnable [json_session.py](examples/json_session.py) exchanges named NDJSON between two endpoints for cached, discovery, and header binding. The shared [session examples](../../examples/session/README.md) include incoming updates, JWT authorization, anonymous reads, unary writes, streaming reads, and both union variants. `json_session` in the conformance CLI supports native encoding, named document decoding, and persistent per-direction chunk decoding; its tagged test inputs are separate from the application JSON format.
 
 ## Profile 0.6 sessions
 
@@ -52,7 +82,7 @@ request = session_query("read-1", [branch(1, 1, {1: "order-105"}, [1, 2])])
 # Check permissions through accept() before invoking the application handler.
 ```
 
-`discover` is a predefined method that every server supports. It is separate from application methods and optional for cached clients. A cold client can request the default schema or a particular hash:
+`discover` is a predefined method that every server supports. It is separate from application methods and optional for cached clients. A cold client can request the current schema or a particular hash:
 
 ```python
 from lita import discover, discovered

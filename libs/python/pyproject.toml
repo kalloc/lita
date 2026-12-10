@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lita-protocol"
 version = "0.2.0"
-description = "Transport-neutral numeric MessagePack events and streams for Lita"
+description = "Schema-bound JSON and numeric MessagePack sessions and streams for Lita"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["msgpack==1.2.4", "cryptography>=46.0.5,<47"]

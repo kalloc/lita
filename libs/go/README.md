@@ -148,6 +148,79 @@ Protocol reply variants use event opcodes as their discriminator. Application un
 
 The runnable [session example](examples/session/main.go) demonstrates cached-schema negotiation with authorization disabled, a compact streamed update, a missing packet nack, explicit application acknowledgments, and independent input/output completion.
 
+## Named JSON session codec
+
+`NewJSONSession(JSONSessionOptions)` accepts the same descriptor/cache, side, keys,
+clock, and leeway as `NewProtocolSession`; `JSONSessionOptions` is an alias of
+`ProtocolSessionOptions`. The JSON codec owns its native session and the naming
+context for both directions. Its public operations are:
+
+```go
+session, err := lita.NewJSONSession(lita.JSONSessionOptions{
+    Side: "server", Descriptor: descriptor, Keys: trustedKeys,
+})
+// Handle err before using session.
+event, err := session.Decode(lita.ClientToServer, incomingJSON)
+// After success, dispatch event. Decode already accepted this transition.
+replyJSON, err := session.Encode(lita.ServerToClient, replyEvent)
+replyLine, err := session.EncodeLine(lita.ServerToClient, nextReplyEvent)
+// EncodeLine accepts the next event and adds LF; do not encode one event twice.
+```
+
+Each `Encode`, `Decode`, or `EncodeLine` call performs exactly one session
+transition. A successful decode returns the existing numeric `Map` for handler
+dispatch; a successful encode returns UTF-8 bytes ready for the selected JSON
+transport. Calls are sequential. Mapping, parsing, serialization, authorization,
+and lifecycle failures permanently fail the session. `Finish()` closes it;
+later events, binding, and repeated finish are rejected.
+
+The named format uses ordinary objects throughout. A request selects API and
+method names, named arguments, and a projection dictionary:
+
+```json
+{"op":1,"requestId":"order","seq":0,"select":{"format":1,"branches":[{"api":"Pizza","method":"order","args":{"id":"order-105"},"select":{"id":true,"state":{"field":"status"},"total":{"select":{"minor":true,"currency":true}}}}]}}
+```
+
+The decoder sorts projection keys by Unicode scalar order, resolves field names,
+and retains each output alias with its local numeric slot. The encoder preserves
+a native request's original slot order and emits schema names. Opposite endpoints
+can therefore have different internal slot orders while exchanging the same
+named objects. Explicit JSON aliases can select one model field twice; an
+ambiguous repeated native selection is rejected. Union discriminators use
+`{"variant":"declaredName","value":...}` and resolve stable schema variant IDs.
+Nested model projections retain their aliases normally.
+
+Schema types restore exact native values: `i64`/`u64` are canonical decimal
+strings, decimal is an `exponent`/`coefficient` object, bytes use canonical padded
+base64, enums use member names, and finite `f64` values use JSON numbers with
+negative zero preserved. Other integer positions require canonical integer
+number lexemes. Stream references have named `streamId`, `mode`, and `order`
+members and are recognized only at declared output-stream positions; subsequent
+items use the retained item projection. Unknown, missing, repeated, wrongly typed,
+or unselected members fail. Only absent or empty metadata is currently mapped.
+
+`BindContract`, `State`, `Subject`, `Roles`, `ActiveOperations`, `Descriptor`,
+`Contract`, `Principal`, and `PendingPrincipal` provide the corresponding session
+operations and snapshots. Cached clients can skip discovery. Cold discovery uses
+predefined named descriptor records, preserves declaration-list order and the
+existing hash, and still requires explicit connection/header negotiation before
+application operations. The underlying mutable session is not exposed.
+
+`NewJSONLineDecoder(session, direction)` creates one incremental NDJSON decoder
+per direction. `Feed(chunk)` returns completed validated native events; chunks
+may split UTF-8 or any token. Every record, including the last, requires LF.
+Empty lines, CR/CRLF, malformed records, oversized records, and unterminated EOF
+fail permanently. Its `Finish()` checks only that direction's framing. Finish
+both line decoders before finishing the logical session. WebSocket message
+payloads use `Decode` directly and do not require LF.
+
+Documents are bounded at 8 MiB, depth 128, and 200000 raw nodes, in addition to
+the existing native budgets. Parsing rejects duplicate keys after escape
+decoding, invalid Unicode, BOM, trailing documents, and malformed/non-finite
+numbers. The complete mapping and proposed transport identifiers are specified
+in [JSON_0_6.md](../../spec/JSON_0_6.md). Historical JSON 0.3 and tagged diagnostic
+values are separate formats; MessagePack profiles and captures remain unchanged.
+
 ## Tests and interop CLI
 
 ```bash
@@ -160,6 +233,20 @@ The CLI reads NDJSON from stdin and replies with one JSON line per command, with
 
 The `protocol_session` command accepts optional `binding: {"control_id":"control-1","requested":"<hex32>","accepted":"<hex32>"}`. It calls `BindContract` before processing event steps. Both hashes must be canonical lowercase hex and match the supplied descriptor. A cold client omits the command's descriptor and obtains it through discovery instead.
 
+The `json_session` command uses the same session configuration and binding.
+Each step supplies a direction and exactly one of `event` (a tagged native
+fixture to encode), `json` (document text to decode), or `json_chunks` (hex chunks
+for that direction's persistent line decoder). Native encoding steps can set
+`line:true`. The returned step contains `json`, `event`, or `events`, respectively.
+The tags are confined to the CLI's fixture inputs/outputs; the generated JSON
+records contain ordinary named objects. Run its independent shared corpus with
+`python3 ../conformance/run_json.py --languages go` from this directory.
+
 Unit tests check exact encodings and numeric/extension boundaries, truncated messages, duplicate keys using different integer encodings, invalid UTF-8/float32/extensions, limits, owned buffers, every framing split, EOF, closed decoders/trackers, credit, cancel races, and live descendants of a terminated stream. The shared cross-language launcher is in the parent directory and checks producers/consumers from all three languages.
 
 Profile 0.6 tests additionally cover cached and cold negotiation, header binding, absent/mismatched hashes, optional independent discovery, stale-cache refresh, post-binding policy immutability, discovery IDs and budgets, compact requests, legacy hash strictness, HS256 and Ed25519, strict JWT parsing and redacted errors, nested permission checks, DTO type validation, named unions, packet gaps and acknowledgment policies, both half-close orders, expiration and clock rollback, active-operation bounds, and the shared packet budget. Run the cross-language profile 0.6 corpus with `python3 ../conformance/run_v06.py --languages go` from this directory.
+
+Named JSON tests cover independent endpoint slot orders, explicit aliases,
+ambiguous native projections, cold discovery, exact scalars and negative zero,
+strict malformed-document/type rejection, every byte split through UTF-8 NDJSON,
+and permanent framing/session failures.

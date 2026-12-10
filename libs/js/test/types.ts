@@ -1,4 +1,4 @@
-import { Codec, StreamRef, Float64, I64, U64, BigInteger, Decimal, query, branch, field, FrameDecoder, FrameEncoder, Operation, Value, Event, Descriptor, ProtocolSession, discover, discovered, connect, connected, sessionQuery, sessionUpdate, auth, authenticated, update, updateBranch, input, inputEnd, ack, nack, variant, verifyJWT, Principal, ProtocolState } from '@lita/protocol';
+import { Codec, StreamRef, Float64, I64, U64, BigInteger, Decimal, query, branch, field, FrameDecoder, FrameEncoder, Operation, Value, Event, Descriptor, ProtocolSession, JSONSession, JSONLineDecoder, discover, discovered, connect, connected, sessionQuery, sessionUpdate, auth, authenticated, update, updateBranch, input, inputEnd, ack, nack, variant, verifyJWT, Principal, ProtocolState } from '@lita/protocol';
 const codec = new Codec({ profile: '0.5' });
 const q: Event = query('types', new Uint8Array(32), [branch(1, 1, new Map<number, Value>([[1, 'id']]), [field(1), field(2, [field(1)])])]);
 const wire: Uint8Array = codec.encodeEvent(q, 'client');
@@ -41,3 +41,21 @@ session.bindContract('control', new Uint8Array(32));
 connect('control', 'schema-hash');
 // @ts-expect-error acknowledgment mode is a closed enumeration for compact updates too
 sessionUpdate('change', [], { ackMode: 3 });
+
+const jsonSession = new JSONSession({ side: 'client', descriptor: schema });
+const jsonEncoded: Promise<Uint8Array> = jsonSession.encodeEvent('client', connectEvent);
+const jsonDecoded: Promise<Event> = jsonSession.decodeEvent('server', '{"op":28}');
+const jsonLine: Promise<Uint8Array> = jsonSession.encodeLine('client', compactRead);
+const jsonBinding: Promise<ProtocolState> = jsonSession.bindContract('control', new Uint8Array(32), new Uint8Array(32));
+const jsonLines = new JSONLineDecoder(jsonSession, 'server');
+const jsonEvents: Promise<Event[]> = jsonLines.feed(new Uint8Array());
+const jsonEOF: Promise<void> = jsonLines.finish();
+const jsonFinished: Promise<'new' | 'ready'> = jsonSession.finish();
+// @ts-expect-error JSONSession accepts text or bytes, not unchecked objects
+jsonSession.decodeEvent('server', { op: 28 });
+// @ts-expect-error named JSON shares the profile 0.6 session contract only
+new JSONSession({ side: 'client', profile: '0.5' });
+// @ts-expect-error line framing accepts byte chunks only
+jsonLines.feed('line');
+// @ts-expect-error the wrapped numeric session is not publicly mutable
+jsonSession.accept('server', connectedEvent);

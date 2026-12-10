@@ -115,3 +115,26 @@ export class ProtocolSession {
   activeDescendants(requestId: string, streamId: number): number[];
   finish(): Promise<'new' | 'ready'>;
 }
+
+/** Named JSON codec owning the numeric session; each encode/decode accepts one transition. */
+export class JSONSession {
+  readonly state: ProtocolState;
+  readonly descriptor: Descriptor | undefined;
+  readonly contract: Uint8Array | undefined;
+  readonly principal: Principal | null;
+  readonly subject: string | null;
+  readonly roles: string[];
+  readonly activeOperations: number;
+  constructor(options: ProtocolSessionOptions);
+  encodeEvent(direction: Direction, event: Event): Promise<Uint8Array>;
+  decodeEvent(direction: Direction, bytesOrText: Uint8Array | string): Promise<Event>;
+  encodeLine(direction: Direction, event: Event): Promise<Uint8Array>;
+  bindContract(controlId: string, requestedHash: Uint8Array, acceptedHash: Uint8Array): Promise<ProtocolState>;
+  finish(): Promise<'new' | 'ready'>;
+}
+/** One direction's strict LF-delimited UTF-8 framing; finish the session separately. */
+export class JSONLineDecoder {
+  constructor(session: JSONSession, direction: Direction);
+  feed(chunk: Uint8Array): Promise<Event[]>;
+  finish(): Promise<void>;
+}

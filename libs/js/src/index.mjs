@@ -5,6 +5,7 @@ export { Operation, OperationTracker } from './operation.mjs';
 export { Descriptor, variant } from './descriptor.mjs';
 export { JwtVerifier, verifyJWT } from './auth.mjs';
 export { ProtocolSession } from './protocol-session.mjs';
+export { JSONSession, JSONLineDecoder } from './json-session.mjs';
 export { fromTagged, toTagged, fromHex, toHex } from './diagnostic.mjs';
 
 import { Codec } from './protocol.mjs';

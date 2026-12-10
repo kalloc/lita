@@ -1,7 +1,7 @@
-["map",[[1,["int","5"]],[2,["str","control"]],[3,["int","0"]],[24,["bin","986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"]]]]
-["map",[[1,["int","3"]],[2,["str","control"]],[3,["int","1"]],[20,["str","eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"]]]]
-["map",[[1,["int","4"]],[2,["str","stock"]],[3,["int","0"]],[4,["map",[[1,["int","1"]],[3,["array",[["map",[[1,["int","1"]],[2,["int","11"]],[3,["map",[[1,["str","kitchen-1"]]]]],[4,["array",[["int","1"],["int","2"],["int","6"]]]]]]]]]]]],[5,["map",[[1,["int","1"]]]]],[22,["int","2"]]]]
-["map",[[1,["int","32"]],[2,["str","stock"]],[3,["int","1"]],[11,["int","7"]],[18,["int","2"]]]]
-["map",[[1,["int","34"]],[2,["str","stock"]],[3,["int","2"]],[9,["map",[[1,["str","cheese"]],[2,["decimal",-3,"250"]]]]],[23,["int","1"]]]]
-["map",[[1,["int","34"]],[2,["str","stock"]],[3,["int","3"]],[9,["map",[[1,["str","cheese"]],[2,["decimal",-3,"-50000"]]]]],[23,["int","3"]]]]
-["map",[[1,["int","35"]],[2,["str","stock"]],[3,["int","4"]],[23,["int","3"]]]]
+{"op":5,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}
+{"op":3,"requestId":"control","seq":1,"token":"eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"}
+{"op":4,"requestId":"stock","seq":0,"options":{"flow":"credit"},"ackMode":"required","select":{"format":1,"branches":[{"api":"Pizza","method":"adjust_stock","args":{"kitchen_id":"kitchen-1"},"select":{"warehouse_id":true,"ingredient_id":true,"available":true}}]}}
+{"op":32,"requestId":"stock","seq":1,"streamId":7,"items":2}
+{"op":34,"requestId":"stock","seq":2,"packetId":1,"data":{"ingredient_id":"cheese","delta":{"exponent":-3,"coefficient":"250"}}}
+{"op":34,"requestId":"stock","seq":3,"packetId":3,"data":{"ingredient_id":"cheese","delta":{"exponent":-3,"coefficient":"-50000"}}}
+{"op":35,"requestId":"stock","seq":4,"lastPacketId":3}

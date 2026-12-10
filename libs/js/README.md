@@ -1,10 +1,10 @@
-# Lita MessagePack for JavaScript and TypeScript
+# Lita JSON and MessagePack for JavaScript and TypeScript
 
-Package `@lita/protocol`, version 0.2.0: numeric MessagePack, discovery, optional JWT authorization, role permissions, duplex updates, typed unions, byte-stream framing, and lifecycle validation. The implementation works in Node and browsers; the core code imports no Node APIs and uses no WASM. Encoding and decoding use `msgpackr 2.1.4`; signature verification and descriptor hashing use native WebCrypto.
+Package `@lita/protocol`, version 0.2.0: named JSON and numeric MessagePack, discovery, optional JWT authorization, role permissions, duplex updates, typed unions, byte-stream framing, and lifecycle validation. The implementation works in Node and browsers; the core code imports no Node APIs and uses no WASM. MessagePack encoding and decoding use `msgpackr 2.1.4`; signature verification and descriptor hashing use native WebCrypto.
 
-Use **`ProtocolSession` with profile 0.6** for new integrations. A connection selects its schema once by content hash. Discovery is a built-in method that every server supports; a client with a cached schema can omit it. Authorization is optional and determined by the selected descriptor's policy; anonymous access receives only its configured roles. Standalone `Codec` and legacy `Operation` retain profile **0.5** by default for source compatibility, and source profile 0.4 remains explicit. `Operation({profile:'0.6'})` is rejected because the new profile requires the session gate.
+Use **`JSONSession` for named JSON** or **`ProtocolSession` for numeric MessagePack**, both with profile 0.6. A connection selects its schema once by content hash. Discovery is a built-in method that every server supports; a client with a cached schema can omit it. Authorization is optional and determined by the selected descriptor's policy; anonymous access receives only its configured roles. Standalone `Codec` and legacy `Operation` retain profile **0.5** by default for source compatibility, and source profile 0.4 remains explicit. `Operation({profile:'0.6'})` is rejected because the new profile requires the session gate.
 
-Shared contracts: [SCHEMA_NEGOTIATION.md](../../spec/SCHEMA_NEGOTIATION.md), [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md), and [SDK_CONTRACT.md](../SDK_CONTRACT.md). Application handlers perform reads and writes only after validation succeeds. The library does not include a database executor, DSL parser, server code generator, or network client; the same session events can travel over WebSocket, HTTP adapters, or pipes.
+Shared contracts: [JSON_0_6.md](../../spec/JSON_0_6.md), [SCHEMA_NEGOTIATION.md](../../spec/SCHEMA_NEGOTIATION.md), [PROTOCOL_0_6.md](../../spec/PROTOCOL_0_6.md), and [SDK_CONTRACT.md](../SDK_CONTRACT.md). Application handlers perform reads and writes only after validation succeeds. The library does not include a database executor, DSL parser, server code generator, or network client; the same session events can travel over WebSocket, HTTP adapters, or pipes.
 
 ## Installation and execution
 
@@ -16,6 +16,7 @@ npm test
 npm run test:types
 npm run test:browser
 node examples/pizza.mjs
+node examples/json-session.mjs
 ```
 
 On macOS (including Apple Silicon) and Windows, install a suitable Chromium before the first browser test:
@@ -94,7 +95,62 @@ The verifier uses the current wall clock unless a test clock is supplied. Option
 
 Role grants identify an entity and method modes: `1=read`, `2=update`. Entity `0` means any entity; modes `[0]` mean any supported mode. Verified role grants are combined. Reads require permission on the method entity and every selected model; updates require update permission on the method entity plus read permission on selected results. Input DTO fields and arguments use model field IDs, while selected output objects use projection slots. Nullable fields/arguments still require explicit values, including explicit null. Object ownership and business constraints remain handler checks.
 
-`accept` and `bindContract` are asynchronous, serialize concurrent calls, and take owned snapshots before waiting for crypto or earlier events. Await successful acceptance before dispatching an application callback or sending a validated output. Any protocol/security violation poisons that logical session. `await session.finish()` succeeds in `ready` with no active operations or pending discovery, or in `new` after a completed metadata-only discovery. An untouched, connecting, authenticating, or incomplete session fails.
+`accept` and `bindContract` are asynchronous, serialize concurrent calls, and take owned snapshots before waiting for crypto or earlier events. Await successful acceptance before dispatching an application callback or sending a validated output. Any protocol/security violation poisons that logical session. `await session.finish()` succeeds in `ready` with no active operations or pending discovery, or in `new` after a completed metadata-only discovery. An untouched, connecting, authenticating, or incomplete session fails. Finish is a queued barrier that permanently closes the session; repeated finish, later events, and later header binding reject.
+
+## Named JSON and NDJSON
+
+`JSONSession` owns a normal profile 0.6 session and its per-operation naming context. It has the same constructor options, schema negotiation, authentication, permissions, and lifecycle rules. Its public `descriptor` getter returns an independent snapshot; changing a returned type definition cannot alter the pinned name map or contract hash.
+
+```js
+import { JSONSession, JSONLineDecoder, connected } from '@lita/protocol';
+
+const json = new JSONSession({ side: 'server', descriptor, keys: configuredKeys });
+
+// One WebSocket JSON message, supplied as UTF-8 bytes or text.
+const request = await json.decodeEvent('client', incomingMessage);
+// If request is connect, construct the accepted response from the chosen schema.
+const response = connected(request.get(2), await descriptor.fingerprint());
+const outgoingMessage = await json.encodeEvent('server', response);
+// Send outgoingMessage through the negotiated JSON binding.
+
+// For an HTTP body or pipe, retain one decoder for each incoming direction.
+const lines = new JSONLineDecoder(json, 'client');
+// for (const chunk of incomingBody) {
+//   for (const event of await lines.feed(chunk)) await dispatch(event);
+// }
+// await lines.finish(); // Checks this direction's framing only.
+// await json.finish();  // After both directions and all operations have ended.
+```
+
+The snippet's response branch handles a connect event. Real dispatch switches on the validated numeric `request.get(1)`; schema discovery uses `discovered`, authentication uses `authenticated`, and application operations go to handlers. `await json.bindContract(controlId, requestedHash, acceptedHash)` records a completed header negotiation when the adapter selects the schema outside messages.
+
+| API | Result |
+| --- | --- |
+| `encodeEvent(direction, nativeEvent)` | Validated UTF-8 JSON bytes for one document |
+| `decodeEvent(direction, bytesOrText)` | Validated native event with numeric keys and exact scalar classes |
+| `encodeLine(direction, nativeEvent)` | The same document followed by LF |
+| `JSONLineDecoder.feed(bytes)` | Promise of complete validated events from arbitrary byte chunks |
+| `JSONLineDecoder.finish()` | Checks that this direction ends on an LF boundary |
+| `JSONSession.finish()` | Permanently closes a completed logical session |
+
+Each encode/decode call performs **one session transition**. The wrapper does not expose a mutable underlying session, and callers must not pass the resulting event through another `ProtocolSession.accept` for that same endpoint. Both directions of a conversation belong to one wrapper, so results and stream items use the request's saved projection. All mapping, parsing, serialization, and session-validation failures are terminal. Calls are queued in invocation order, and supplied events and byte arrays are owned before asynchronous work.
+
+The JSON request and result use ordinary named dictionaries:
+
+```json
+{"op":1,"requestId":"menu","seq":0,"select":{"format":1,"branches":[{"api":"Pizza","method":"menu","args":{"kitchen_id":"kitchen-1","size_cm":30},"select":{"name":true,"price":{"field":"price_minor"}}}]}}
+{"op":17,"requestId":"menu","seq":1,"branchId":1,"data":[{"name":"Margherita","price":"99000"}]}
+```
+
+API, method, argument, field, enum, and union names resolve against the selected descriptor. A selector is `true`, an empty object for a leaf, or `{field?,select?}`. Its dictionary key is the output name; `field` supplies a schema name when it is aliased. Nested models/unions require `select`. Input DTOs use schema names without aliases. Union data uses `{"variant":"payment","value":{...}}`, and variant names cannot be aliased. Fields inside the selected variant may have aliases.
+
+On JSON request decoding, selection keys are sorted by Unicode scalar value to assign local native output slots. A native request encoder retains its original slot order and emits schema names. These local plans can differ between endpoints while the named values keep their meaning. Repeating a native field without alias context fails; a JSON-originated request may select one field under several distinct aliases. Stream references are recognized only at declared output-stream positions, and each stream retains its item projection and aliases.
+
+`i64`/`u64` are canonical decimal strings, including small values. Decimal is `{"exponent":-3,"coefficient":"250"}` with its exact scale; bytes use canonical padded standard base64; enums use declared member names. `f64` uses a finite JSON number and preserves negative zero. Only f64 permits fractional/exponent number lexemes: protocol integers, schema IDs, i32/u32, and decimal exponents require canonical integer lexemes. Nullable members require explicit null. No tagged arrays or numeric-map fallbacks appear on the JSON wire; nonempty `meta` is rejected until an extension has an agreed name/type mapping.
+
+The strict parser receives raw text/bytes, retaining number lexemes and rejecting duplicate keys before object construction could overwrite them. It rejects invalid UTF-8, BOM, unpaired surrogates, trailing documents, non-finite numbers, unknown fields, wrong types, and missing required members. `__proto__` and similar names remain ordinary data. Documents are at most 8 MiB with raw depth 128 and 200000 nodes, then pass the native codec and schema budgets. NDJSON additionally rejects empty lines, raw CR/CRLF, and EOF without a final LF. Its bounded buffer tolerates chunks as small as one byte, including split UTF-8 sequences.
+
+The proposed media type is `application/x-ndjson;profile=lita-0.6` and the WebSocket subprotocol is `lita.v0.6.json`. Encoding is chosen before messages; there is no automatic fallback between JSON/MessagePack or profiles. A WebSocket document needs no LF or binary length prefix. The [JSON session example](examples/json-session.mjs) demonstrates a named alias request across two validated endpoints. [Ten complete conversations](../../examples/session/README.md) include incoming updates, JWT, anonymous access, reads, streams, and both union variants.
 
 ## Duplex updates and reply unions
 
@@ -183,7 +239,7 @@ const payload = codec.encodeEvent(request, 'client');
 
 The zero hash shown here is a placeholder, not the pizza contract identifier. The application supplies the actual negotiated hash. The generic codec checks the fingerprint's structure; `Operation({expectedContract})` also checks for equality.
 
-A regular map is always represented by `Map<number, Value>`. Objects such as `{ id: ... }`, string keys, and implicit conversion of names to numbers are unsupported. `field` uses the source field's ID; numeric keys in selected data are output slots assigned in selection order. Names and the model are needed by the application/future binding, not by the generic MessagePack parser.
+In the numeric MessagePack API, a regular map is represented by `Map<number, Value>`. The generic `Codec` does not interpret `{ id: ... }` objects or string keys. `JSONSession` supplies the descriptor-aware conversion for named JSON. `field` uses the source field's ID; numeric keys in selected data are output slots assigned in selection order.
 
 ## Values and ownership
 
@@ -267,10 +323,10 @@ In credit mode, a new stream has zero permits; `credit` adds 1–65535 with tota
 
 ## Tests and launcher
 
-- `npm test`: Node test runner; codec/lifecycle checks, the complete shared 0.6 corpus, cached/cold/header schema selection, metadata-only discovery, native JWT verification, async input ownership, poisoned sessions, and session resource limits.
+- `npm test`: Node test runner; both numeric and named JSON conformance corpora, typed mappings and aliases, strict JSON/NDJSON, cached/cold/header schema selection, metadata-only discovery, native JWT verification, async ownership, poisoned sessions, and resource limits.
 - `npm run test:types`: TypeScript 5.7.3 checks public imports and valid/invalid calls with `tsc --noEmit`.
-- `npm run test:browser`: esbuild + Playwright run legacy smoke checks and the complete 0.6 corpus in real Chromium, including native Ed25519/HS256 verification, discovery, role enforcement, duplex streams, and unions. `LITA_CHROMIUM_EXECUTABLE` selects an installed browser; Linux defaults to `@sparticuz/chromium`, while macOS/Windows use Playwright's installed Chromium. Results are written to `test-results/browser.json`.
-- `node bin/interop.mjs`: NDJSON stdin/stdout for the shared cross-language launcher. Tagged JSON is used only here, not on the application wire.
+- `npm run test:browser`: esbuild + Playwright run legacy smoke checks and both complete 0.6 corpora in real Chromium, including named JSON mappings, signed zero, aliases, framing, native Ed25519/HS256 verification, discovery, role enforcement, duplex streams, and unions. `LITA_CHROMIUM_EXECUTABLE` selects an installed browser; Linux defaults to `@sparticuz/chromium`, while macOS/Windows use Playwright's installed Chromium. Results are written to `test-results/browser.json`.
+- `node bin/interop.mjs`: NDJSON stdin/stdout for the shared cross-language launcher. `json_session` executes encode/decode/framing steps on the actual named codec. Tagged native values in command inputs and outputs are conformance metadata and do not appear in application JSON messages.
 
 The `examples/pizza.mjs` script demonstrates independent root results, an open chat stream, and cancellation after three items through a local exchange of binary messages. It is a protocol demonstration with controlled delays, without a real database resolver or network.
 

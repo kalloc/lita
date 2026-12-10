@@ -4,6 +4,9 @@ This document revises the **draft session profile 0.6**. A schema version is the
 SHA-256 fingerprint of the deterministic numeric descriptor encoding. It is
 independent of the wire-profile version. Different hashes identify different
 contracts; they do not imply an ordering or automatic compatibility.
+The [named JSON representation](JSON_0_6.md) uses the same descriptor fingerprint
+and selection rules. JSON descriptor records are converted back to the numeric
+descriptor before hashing; JSON member order does not create a new schema version.
 
 ## Built-in discovery and connection selection
 

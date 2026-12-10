@@ -1,5 +1,5 @@
-["map",[[1,["int","5"]],[2,["str","control"]],[3,["int","0"]],[24,["bin","e1f85abbb4fdee6cf7bd9547e808e7d535c60522c73b72861eef2cf6bed51bf0"]]]]
-["map",[[1,["int","4"]],[2,["str","receipts"]],[3,["int","0"]],[4,["map",[[1,["int","1"]],[3,["array",[["map",[[1,["int","1"]],[2,["int","13"]],[3,["map",[[1,["str","order-105"]]]]],[4,["array",[]]]]]]]]]]],[5,["map",[[1,["int","0"]]]]],[22,["int","0"]]]]
-["map",[[1,["int","34"]],[2,["str","receipts"]],[3,["int","1"]],[9,["map",[[1,["str","receipt-1"]],[2,["bool",true]]]]],[23,["int","1"]]]]
-["map",[[1,["int","34"]],[2,["str","receipts"]],[3,["int","2"]],[9,["map",[[1,["str","receipt-2"]],[2,["bool",false]]]]],[23,["int","2"]]]]
-["map",[[1,["int","35"]],[2,["str","receipts"]],[3,["int","3"]],[23,["int","2"]]]]
+{"op":5,"requestId":"control","seq":0,"contract":"e1f85abbb4fdee6cf7bd9547e808e7d535c60522c73b72861eef2cf6bed51bf0"}
+{"op":4,"requestId":"receipts","seq":0,"options":{"flow":"transport"},"ackMode":"none","select":{"format":1,"branches":[{"api":"Pizza","method":"record_receipts","args":{"order_id":"order-105"},"select":{}}]}}
+{"op":34,"requestId":"receipts","seq":1,"packetId":1,"data":{"id":"receipt-1","accepted":true}}
+{"op":34,"requestId":"receipts","seq":2,"packetId":2,"data":{"id":"receipt-2","accepted":false}}
+{"op":35,"requestId":"receipts","seq":3,"lastPacketId":2}

@@ -9,7 +9,7 @@ from . import (
     BigInt, Decimal, I64, U64, StreamRef, LitaError,
     encode_value, decode_value, encode_event, decode_event, encode_frames,
     FrameDecoder, Operation,
-    Descriptor, JWTVerifier, ProtocolSession, TrustedKey,
+    Descriptor, JWTVerifier, ProtocolSession, JSONSession, JSONLineDecoder, TrustedKey,
 )
 
 _DECIMAL = re.compile(r"(?:0|-?[1-9][0-9]*)\Z", re.ASCII)
@@ -134,7 +134,7 @@ def dispatch(command):
     op = command.get("op")
     profile = command.get("profile", "0.5")
     direction = command.get("direction")
-    if op in ("protocol_session", "jwt_verify", "descriptor"):
+    if op in ("protocol_session", "json_session", "jwt_verify", "descriptor"):
         if op == "descriptor":
             descriptor = Descriptor(from_tag(command["value"]))
             return {"ok": True, "contract": descriptor.contract.hex()}
@@ -145,22 +145,50 @@ def dispatch(command):
             principal = verifier.verify(command["token"], command["now"])
             return {"ok": True, "subject": principal.subject, "roles": list(principal.roles), "expires_at": principal.expires_at}
         if command.get("profile", "0.6") != "0.6":
-            raise LitaError("protocol_session requires profile 0.6")
+            raise LitaError("protocol/json_session requires profile 0.6")
         now = [command["now"]]
-        session = ProtocolSession(from_tag(command["descriptor"]) if "descriptor" in command else None,
-                                  keys=keys, side=command.get("side", "server"), clock=lambda: now[0],
-                                  leeway=command.get("leeway", 0))
+        session_class = JSONSession if op == "json_session" else ProtocolSession
+        session = session_class(from_tag(command["descriptor"]) if "descriptor" in command else None,
+                                keys=keys, side=command.get("side", "server"), clock=lambda: now[0],
+                                leeway=command.get("leeway", 0))
         if "binding" in command:
             binding = command["binding"]
             session.bind_contract(binding["control_id"], _hex(binding["requested"]), _hex(binding["accepted"]))
+        results, decoders = [], {}
         for step in command["steps"]:
             if "now" in step:
                 now[0] = step["now"]
-            session.accept(step["direction"], from_tag(step["event"]))
+            if op != "json_session":
+                session.accept(step["direction"], from_tag(step["event"]))
+                continue
+            actions = set(step) & {"event", "json", "json_chunks"}
+            if len(actions) != 1:
+                raise LitaError("JSON step requires exactly one event, json, or json_chunks")
+            step_direction = step["direction"]
+            if "event" in actions:
+                if type(step.get("line", False)) is not bool:
+                    raise LitaError("line flag must be a boolean")
+                encode = session.encode_line if step.get("line", False) else session.encode
+                results.append({"json": encode(step_direction, from_tag(step["event"])).decode("utf-8")})
+            elif "json" in actions:
+                if type(step["json"]) is not str:
+                    raise LitaError("json document must be text")
+                results.append({"event": to_tag(session.decode(step_direction, step["json"]))})
+            else:
+                if type(step["json_chunks"]) is not list:
+                    raise LitaError("json_chunks must be an array")
+                decoder = decoders.setdefault(step_direction, JSONLineDecoder(session, step_direction))
+                events = []
+                for chunk in step["json_chunks"]:
+                    events.extend(decoder.feed(_hex(chunk)))
+                results.append({"events": [to_tag(event) for event in events]})
         if command.get("finish", True):
+            for decoder in decoders.values():
+                decoder.finish()
             session.finish()
         return {"ok": True, "state": session.state, "active_operations": session.active_operations,
-                "subject": session.subject, "roles": list(session.roles)}
+                "subject": session.subject, "roles": list(session.roles),
+                **({"steps": results} if op == "json_session" else {})}
     if op == "encode":
         return {"ok": True, "hex": encode_value(from_tag(command["value"])).hex()}
     if op == "decode":

@@ -70,8 +70,8 @@ def main():
                     if browser_receipt.exists():
                         report['browser'] = json.loads(browser_receipt.read_text(encoding='utf-8'))
             if 'python' in languages: run('unit-python', [shared.python_executable(), str(ROOT / 'python/run_tests.py')], ROOT)
-        # These checks validate committed diagnostic JSON fixtures, not a JSON
-        # network transport. They also run with --conformance-only.
+        # Named JSON and numeric MessagePack share the session contract. These
+        # committed example/corpus checks also run with --conformance-only.
         run('session-json-integrity', [shared.python_executable(), str(ROOT.parent / 'examples/session/test_json.py')], ROOT)
         if 'js' in languages:
             node = os.environ.get('LITA_NODE') or shutil.which('node')
@@ -85,6 +85,10 @@ def main():
         v06_path.unlink(missing_ok=True)
         run('conformance-v06', [shared.python_executable(), str(ROOT / 'conformance/run_v06.py'), '--languages', *languages, '--output', str(v06_path)], ROOT, timeout=240)
         if v06_path.exists(): report['conformanceV06'] = json.loads(v06_path.read_text(encoding='utf-8'))
+        json_path = args.output / 'conformance-json.json'
+        json_path.unlink(missing_ok=True)
+        run('conformance-json', [shared.python_executable(), str(ROOT / 'conformance/run_json.py'), '--languages', *languages, '--output', str(json_path)], ROOT, timeout=240)
+        if json_path.exists(): report['conformanceJSON'] = json.loads(json_path.read_text(encoding='utf-8'))
         session_json_path = args.output / 'session-json.json'
         session_json_path.unlink(missing_ok=True)
         run('session-json', [shared.python_executable(), str(ROOT.parent / 'examples/session/check_json.py'),

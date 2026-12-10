@@ -1,11 +1,11 @@
 {
-  "format": "lita-session-readable/1",
+  "format": "lita-session-json/1",
   "profile": "0.6",
-  "representation": "diagnostic-not-wire",
+  "representation": "named-json",
   "scenario": "anonymous-read",
   "fixtureOnly": true,
   "clock": 2000000000,
-  "note": "Schema metadata below is fixture context, not transmitted by connect or application requests. Names are restored from the selected descriptor and projection. MessagePack is the wire format; client.ndjson and server.ndjson preserve exact numeric records and types.",
+  "note": "Each timeline message is an actual named JSON document. The top-level schema is fixture context; connect and application requests do not transmit it. MessagePack captures and their manifest retain their original numeric projection slots.",
   "schema": {
     "hash": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0",
     "source": "client-cache",
@@ -430,8 +430,7 @@
               "id": 1,
               "name": "order",
               "mode": "read",
-              "entityId": 7,
-              "entity": "Order",
+              "entity": 7,
               "arguments": [
                 {
                   "id": 1,
@@ -445,8 +444,7 @@
               "id": 2,
               "name": "orders",
               "mode": "read",
-              "entityId": 7,
-              "entity": "Order",
+              "entity": 7,
               "arguments": [
                 {
                   "id": 1,
@@ -460,8 +458,7 @@
               "id": 3,
               "name": "payment",
               "mode": "read",
-              "entityId": 8,
-              "entity": "Payment",
+              "entity": 8,
               "arguments": [
                 {
                   "id": 1,
@@ -475,8 +472,7 @@
               "id": 4,
               "name": "menu",
               "mode": "read",
-              "entityId": 9,
-              "entity": "PizzaVariant",
+              "entity": 9,
               "arguments": [
                 {
                   "id": 1,
@@ -495,8 +491,7 @@
               "id": 5,
               "name": "stock",
               "mode": "read",
-              "entityId": 10,
-              "entity": "StockBalance",
+              "entity": 10,
               "arguments": [
                 {
                   "id": 1,
@@ -510,8 +505,7 @@
               "id": 6,
               "name": "conversation",
               "mode": "read",
-              "entityId": 13,
-              "entity": "Conversation",
+              "entity": 13,
               "arguments": [
                 {
                   "id": 1,
@@ -525,8 +519,7 @@
               "id": 7,
               "name": "order_history",
               "mode": "read",
-              "entityId": 6,
-              "entity": "OrderEvent",
+              "entity": 6,
               "arguments": [
                 {
                   "id": 1,
@@ -540,8 +533,7 @@
               "id": 8,
               "name": "order_changes",
               "mode": "read",
-              "entityId": 6,
-              "entity": "OrderEvent",
+              "entity": 6,
               "arguments": [
                 {
                   "id": 1,
@@ -555,8 +547,7 @@
               "id": 9,
               "name": "lookup",
               "mode": "read",
-              "entityId": 7,
-              "entity": "Order",
+              "entity": 7,
               "arguments": [
                 {
                   "id": 1,
@@ -570,8 +561,7 @@
               "id": 10,
               "name": "set_order_status",
               "mode": "update",
-              "entityId": 7,
-              "entity": "Order",
+              "entity": 7,
               "arguments": [],
               "result": "OrderEvent",
               "input": "OrderStatusChange"
@@ -580,8 +570,7 @@
               "id": 11,
               "name": "adjust_stock",
               "mode": "update",
-              "entityId": 10,
-              "entity": "StockBalance",
+              "entity": 10,
               "arguments": [
                 {
                   "id": 1,
@@ -596,8 +585,7 @@
               "id": 12,
               "name": "send_messages",
               "mode": "update",
-              "entityId": 11,
-              "entity": "Message",
+              "entity": 11,
               "arguments": [],
               "result": "stream<Message,open>",
               "input": "stream<MessageInput,open>"
@@ -606,8 +594,7 @@
               "id": 13,
               "name": "record_receipts",
               "mode": "update",
-              "entityId": 7,
-              "entity": "Order",
+              "entity": 7,
               "arguments": [
                 {
                   "id": 1,
@@ -626,11 +613,7 @@
           "name": "guest",
           "grants": [
             {
-              "entityId": 9,
-              "entity": "PizzaVariant",
-              "modeCodes": [
-                1
-              ],
+              "entity": 9,
               "modes": [
                 "read"
               ]
@@ -641,11 +624,7 @@
           "name": "reader",
           "grants": [
             {
-              "entityId": 0,
-              "entity": "*",
-              "modeCodes": [
-                1
-              ],
+              "entity": 0,
               "modes": [
                 "read"
               ]
@@ -656,131 +635,79 @@
           "name": "customer",
           "grants": [
             {
-              "entityId": 7,
-              "entity": "Order",
-              "modeCodes": [
-                1
-              ],
+              "entity": 7,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 8,
-              "entity": "Payment",
-              "modeCodes": [
-                1
-              ],
+              "entity": 8,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 9,
-              "entity": "PizzaVariant",
-              "modeCodes": [
-                1
-              ],
+              "entity": 9,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 13,
-              "entity": "Conversation",
-              "modeCodes": [
-                1
-              ],
+              "entity": 13,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 6,
-              "entity": "OrderEvent",
-              "modeCodes": [
-                1
-              ],
+              "entity": 6,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 1,
-              "entity": "Money",
-              "modeCodes": [
-                1
-              ],
+              "entity": 1,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 2,
-              "entity": "Profile",
-              "modeCodes": [
-                1
-              ],
+              "entity": 2,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 3,
-              "entity": "User",
-              "modeCodes": [
-                1
-              ],
+              "entity": 3,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 4,
-              "entity": "Customer",
-              "modeCodes": [
-                1
-              ],
+              "entity": 4,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 5,
-              "entity": "OrderItem",
-              "modeCodes": [
-                1
-              ],
+              "entity": 5,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 11,
-              "entity": "Message",
-              "modeCodes": [
-                1
-              ],
+              "entity": 11,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 12,
-              "entity": "ConversationParticipant",
-              "modeCodes": [
-                1
-              ],
+              "entity": 12,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 11,
-              "entity": "Message",
-              "modeCodes": [
-                2
-              ],
+              "entity": 11,
               "modes": [
                 "update"
               ]
@@ -791,31 +718,19 @@
           "name": "operator",
           "grants": [
             {
-              "entityId": 0,
-              "entity": "*",
-              "modeCodes": [
-                1
-              ],
+              "entity": 0,
               "modes": [
                 "read"
               ]
             },
             {
-              "entityId": 7,
-              "entity": "Order",
-              "modeCodes": [
-                2
-              ],
+              "entity": 7,
               "modes": [
                 "update"
               ]
             },
             {
-              "entityId": 10,
-              "entity": "StockBalance",
-              "modeCodes": [
-                2
-              ],
+              "entity": 10,
               "modes": [
                 "update"
               ]
@@ -826,11 +741,7 @@
           "name": "ingest",
           "grants": [
             {
-              "entityId": 7,
-              "entity": "Order",
-              "modeCodes": [
-                2
-              ],
+              "entity": 7,
               "modes": [
                 "update"
               ]
@@ -841,11 +752,7 @@
           "name": "admin",
           "grants": [
             {
-              "entityId": 0,
-              "entity": "*",
-              "modeCodes": [
-                0
-              ],
+              "entity": 0,
               "modes": [
                 "*"
               ]
@@ -943,117 +850,101 @@
   "timeline": [
     {
       "direction": "client",
-      "op": 5,
-      "event": "connect",
-      "requestId": "control",
-      "seq": 0,
-      "contractHex": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      "message": {
+        "op": 5,
+        "requestId": "control",
+        "seq": 0,
+        "contract": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      }
     },
     {
       "direction": "server",
-      "op": 28,
-      "event": "connected",
-      "requestId": "control",
-      "seq": 0,
-      "contractHex": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      "message": {
+        "op": 28,
+        "requestId": "control",
+        "seq": 0,
+        "contract": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      }
     },
     {
       "direction": "client",
-      "op": 1,
-      "event": "query",
-      "requestId": "menu",
-      "seq": 0,
-      "select": {
-        "format": 1,
-        "branches": [
-          {
-            "branchId": 1,
-            "apiId": 1,
-            "api": "Pizza",
-            "methodId": 4,
-            "method": "menu",
-            "arguments": {
-              "kitchen_id": "kitchen-1",
-              "size_cm": 30
-            },
-            "resultType": "list<PizzaVariant>",
-            "select": [
-              {
-                "slot": 1,
-                "fieldId": 1,
-                "field": "id",
-                "type": "string"
+      "message": {
+        "op": 1,
+        "requestId": "menu",
+        "seq": 0,
+        "options": {
+          "flow": "transport"
+        },
+        "select": {
+          "format": 1,
+          "branches": [
+            {
+              "api": "Pizza",
+              "method": "menu",
+              "args": {
+                "kitchen_id": "kitchen-1",
+                "size_cm": 30
               },
-              {
-                "slot": 2,
-                "fieldId": 2,
-                "field": "name",
-                "type": "string"
-              },
-              {
-                "slot": 3,
-                "fieldId": 4,
-                "field": "price_minor",
-                "type": "i64"
+              "select": {
+                "id": true,
+                "name": true,
+                "price_minor": true
               }
-            ]
-          }
-        ]
-      },
-      "options": {
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 16,
+        "requestId": "menu",
+        "seq": 0,
+        "branches": [
+          1
+        ],
         "flow": "transport"
       }
     },
     {
       "direction": "server",
-      "op": 16,
-      "event": "start",
-      "requestId": "menu",
-      "seq": 0,
-      "branches": [
-        1
-      ],
-      "flow": "transport"
-    },
-    {
-      "direction": "server",
-      "op": 17,
-      "event": "result",
-      "requestId": "menu",
-      "seq": 1,
-      "branchId": 1,
-      "data": [
-        {
-          "id": "margherita",
-          "name": "Margherita",
-          "price_minor": {
-            "$type": "i64",
-            "value": "99000"
+      "message": {
+        "op": 17,
+        "requestId": "menu",
+        "seq": 1,
+        "branchId": 1,
+        "data": [
+          {
+            "id": "margherita",
+            "name": "Margherita",
+            "price_minor": "99000"
           }
-        }
-      ]
+        ]
+      }
     },
     {
       "direction": "server",
-      "op": 21,
-      "event": "complete",
-      "requestId": "menu",
-      "seq": 2,
-      "status": "success",
-      "reason": "finished",
-      "summary": {
-        "roots": {
-          "total": 1,
-          "succeeded": 1,
-          "failed": 0,
-          "cancelled": 0
+      "message": {
+        "op": 21,
+        "requestId": "menu",
+        "seq": 2,
+        "reason": "finished",
+        "summary": {
+          "roots": {
+            "total": 1,
+            "succeeded": 1,
+            "failed": 0,
+            "cancelled": 0
+          },
+          "streams": {
+            "opened": 0,
+            "succeeded": 0,
+            "failed": 0,
+            "cancelled": 0
+          }
         },
-        "streams": {
-          "opened": 0,
-          "succeeded": 0,
-          "failed": 0,
-          "cancelled": 0
-        }
+        "status": "success"
       }
     }
   ]

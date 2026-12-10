@@ -1,3 +1,3 @@
-["map",[[1,["int","16"]],[2,["str","menu"]],[3,["int","0"]],[6,["array",[["int","1"]]]],[7,["int","0"]]]]
-["map",[[1,["int","17"]],[2,["str","menu"]],[3,["int","1"]],[8,["int","1"]],[9,["array",[["map",[[1,["str","margherita"]],[2,["str","Margherita"]],[3,["i64","99000"]]]]]]]]]
-["map",[[1,["int","21"]],[2,["str","menu"]],[3,["int","2"]],[14,["int","0"]],[15,["int","0"]],[16,["map",[[1,["map",[[1,["int","1"]],[2,["int","1"]],[3,["int","0"]],[4,["int","0"]]]]],[2,["map",[[1,["int","0"]],[2,["int","0"]],[3,["int","0"]],[4,["int","0"]]]]]]]]]]
+{"op":16,"requestId":"menu","seq":0,"branches":[1],"flow":"transport"}
+{"op":17,"requestId":"menu","seq":1,"branchId":1,"data":[{"id":"margherita","name":"Margherita","price_minor":"99000"}]}
+{"op":21,"requestId":"menu","seq":2,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":0,"succeeded":0,"failed":0,"cancelled":0}},"status":"success"}

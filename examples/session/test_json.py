@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ensure fixture verification rejects damaged lossless JSON transcripts."""
+"""Ensure fixture verification rejects damaged named JSON transcripts."""
 
 import json
 import shutil
@@ -27,6 +27,9 @@ class JSONFixtureTests(unittest.TestCase):
         self.assertIn('descriptor', sessions[0])
         self.assertIn('keys', sessions[1])
         self.assertEqual(sessions[0]['steps'], example['steps'])
+        json_sessions = [command for _, command, _ in tasks_for(example) if command['op'] == 'json_session']
+        self.assertEqual(len(json_sessions), 6)
+        self.assertEqual(json_sessions[1]['steps'], example['json_steps'])
 
     def test_cold_client_replay_does_not_inherit_the_server_descriptor(self):
         example = load_example(self.directory)
@@ -46,7 +49,7 @@ class JSONFixtureTests(unittest.TestCase):
     def test_corrupted_event_is_rejected(self):
         lines = self.path.read_text().splitlines()
         event = json.loads(lines[-1])
-        event[1][1][1] = ['str', 'different-request']
+        event['requestId'] = 'different-request'
         lines[-1] = json.dumps(event)
         self.path.write_text('\n'.join(lines) + '\n')
         with self.assertRaisesRegex(ValueError, 'JSON event differs'):
@@ -60,6 +63,18 @@ class JSONFixtureTests(unittest.TestCase):
     def test_missing_final_lf_is_rejected(self):
         self.path.write_bytes(self.path.read_bytes()[:-1])
         with self.assertRaisesRegex(ValueError, 'LF required'):
+            load_example(self.directory)
+
+    def test_crlf_is_rejected(self):
+        self.path.write_bytes(self.path.read_bytes().replace(b'\n', b'\r\n'))
+        with self.assertRaisesRegex(ValueError, 'CRLF'):
+            load_example(self.directory)
+
+    def test_duplicate_decoded_key_is_rejected(self):
+        lines = self.path.read_text().splitlines()
+        lines[0] = lines[0].replace('{', '{"\\u006fp":28,', 1)
+        self.path.write_text('\n'.join(lines) + '\n')
+        with self.assertRaisesRegex(ValueError, 'invalid JSON record'):
             load_example(self.directory)
 
     def test_removed_event_is_rejected(self):
