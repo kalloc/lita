@@ -165,7 +165,7 @@ def build():
     desc = descriptor()
     required = copy.deepcopy(desc); required[5][1] = True; required[5][5] = []
     disabled = copy.deepcopy(desc); disabled[5] = {1: False, 2: '', 3: '', 4: [], 5: ['ingest'], 6: 'lita+jwt'}
-    commands, events, examples = [], [], {}
+    commands, events, examples, example_steps = [], [], {}, {}
 
     def command(name, request, ok=True, **expect):
         commands.append({'id': name, 'request': request, 'expect': {'ok': ok, **expect}})
@@ -178,6 +178,10 @@ def build():
                   'roles': roles if roles is not None else schema[5][5]} if ok else {}
         command('session/' + name, request, ok, **expect)
         return request
+
+    def example(name, test_name, steps, **options):
+        examples[name] = session(test_name, steps, **options)
+        example_steps[name] = steps
 
     command('descriptor/pizza', {'op': 'descriptor', 'value': tag(desc)}, contract=fingerprint(desc).hex())
     command('descriptor/required', {'op': 'descriptor', 'value': tag(required)}, contract=fingerprint(required).hex())
@@ -267,7 +271,7 @@ def build():
         c(call(desc, 'menu', 4, {1: 'kitchen-1', 2: 30}, [1, 2, 4])), s(start('menu')),
         s(result('menu', 1, [{1: 'margherita', 2: 'Margherita', 3: i64(99000)}])), s(complete('menu', 2)),
     ]
-    examples['anonymous-read'] = session('anonymous-menu', menu)
+    example('anonymous-read', 'anonymous-menu', menu)
     session('anonymous-menu-client', menu, side='client')
     session('anonymous-order-denied', handshake(desc) + [c(call(desc, 'r', 1, {1: 'order-105'}, [1]))], ok=False)
     bad = copy.deepcopy(menu); bad[2]['event'][4][2] = bytes(32)
@@ -302,7 +306,7 @@ def build():
         s(event(19, req, 6, **{'11': 7, '12': 1, '9': {1: 'kitchen-1', 2: 'cheese', 3: decimal(-3, 10250)}})),
         s(event(20, req, 7, **{'11': 7, '14': 0})), s(complete(req, 8, 1)),
     ]
-    examples['duplex-update'] = session('duplex-required', duplex, roles=['operator'])
+    example('duplex-update', 'duplex-required', duplex, roles=['operator'])
     session('duplex-required-client', duplex, roles=['operator'], side='client')
     session('duplex-live', duplex[:-1], roles=['operator'], finish=False, active=1)
     session('duplex-incomplete', duplex[:-1], roles=['operator'], ok=False)
@@ -342,7 +346,7 @@ def build():
         s(start('status')), s(event(26, 'status', 1, **{'23': 0})),
         s(result('status', 2, {1: 'event-1', 2: 'status_changed', 3: 3})), s(complete('status', 3)),
     ]
-    examples['unary-update'] = session('unary-required', unary, roles=['operator'])
+    example('unary-update', 'unary-required', unary, roles=['operator'])
     bad = copy.deepcopy(unary); bad[4]['event'][9][2] = 999
     session('input-invalid-enum', bad, roles=['operator'], ok=False)
     bad = copy.deepcopy(unary); bad[4]['event'].pop(9)
@@ -360,7 +364,7 @@ def build():
         c(event(34, 'receipts', 2, **{'23': 2, '9': {1: 'receipt-2', 2: False}})),
         c(event(35, 'receipts', 3, **{'23': 2})), s(complete('receipts', 2)),
     ]
-    examples['silent-update'] = session('silent-anonymous-update', silent, schema=disabled)
+    example('silent-update', 'silent-anonymous-update', silent, schema=disabled)
     optional = copy.deepcopy(silent); optional[2]['event'][22] = 1
     session('optional-no-ack-update', optional, schema=disabled)
     bad = copy.deepcopy(silent); bad[4]['event'][9] = {1: 'must-not-leak'}
@@ -407,11 +411,44 @@ def build():
         c(call(desc, 'lookup', 9, {1: 'order-105'}, [{1: 1, 2: [1, 2]}, {1: 2, 2: [1, 2]}])),
         s(start('lookup')), s(result('lookup', 1, {1: 1, 2: {1: 'order-105', 2: 2}})), s(complete('lookup', 2)),
     ]
-    examples['union-read'] = session('named-union', union, roles=['reader'])
+    example('union-read', 'named-union', union, roles=['reader'])
     bad = copy.deepcopy(union); bad[6]['event'][9][1] = 3
     session('unknown-union-variant', bad, roles=['reader'], ok=False)
     bad = copy.deepcopy(union); bad[4]['event'][4][3][0][4] = [{1: 2, 2: [1, 2]}]
     session('unselected-union-variant', bad, roles=['reader'], ok=False)
+
+    history = 'history'
+    stream_read = handshake(desc, ['reader']) + [
+        c(call(desc, history, 7, {1: 'order-105'}, [1, 2, 3, 4, 5])), s(start(history)),
+        s(result(history, 1, stream(9, mode=0))),
+        s(event(19, history, 2, **{'11': 9, '12': 0,
+          '9': {1: 'event-1', 2: 'order-105', 3: 'status_changed', 4: 1, 5: u64(NOW * 1000)}})),
+        s(event(19, history, 3, **{'11': 9, '12': 1,
+          '9': {1: 'event-2', 2: 'order-105', 3: 'status_changed', 4: 2, 5: u64(NOW * 1000 + 1000)}})),
+        s(event(20, history, 4, **{'11': 9, '14': 0})), s(complete(history, 5, 1)),
+    ]
+    example('stream-read', 'finite-stream-read', stream_read, roles=['reader'])
+    session('finite-stream-read-client', stream_read, roles=['reader'], side='client')
+
+    # Keep seq valid so these failures specifically test the stream lifecycle.
+    before_end = copy.deepcopy(stream_read)
+    del before_end[9]
+    before_end[9]['event'][3] = 4
+    after_end = copy.deepcopy(stream_read)
+    after_end[8], after_end[9] = after_end[9], after_end[8]
+    after_end[8]['event'][3], after_end[9]['event'][3] = 3, 4
+    for label, steps in [('complete-before-stream-end', before_end), ('item-after-stream-end', after_end)]:
+        for side in ['server', 'client']:
+            session('stream-read-' + label + '-' + side, steps, roles=['reader'], side=side, ok=False)
+
+    union_payment = handshake(desc, ['reader']) + [
+        c(call(desc, 'lookup-payment', 9, {1: 'order-105'}, [{1: 1, 2: [1, 2]}, {1: 2, 2: [1, 2]}])),
+        s(start('lookup-payment')),
+        s(result('lookup-payment', 1, {1: 2, 2: {1: 'payment-105', 2: 2}})),
+        s(complete('lookup-payment', 2)),
+    ]
+    example('union-payment-read', 'named-union-payment', union_payment, roles=['reader'])
+    session('named-union-payment-client', union_payment, roles=['reader'], side='client')
 
     # Use all event kinds from real positive transcripts as exact wire fixtures.
     seen = set()
@@ -420,8 +457,7 @@ def build():
             value = item['event']
             # Keep tagged diagnostics as the source for CLI tests; recover from
             # the matching concrete transcript without implementing a decoder.
-            concrete = {'anonymous-read': menu, 'duplex-update': duplex, 'unary-update': unary,
-                        'silent-update': silent, 'union-read': union}[example_name][index]['event']
+            concrete = example_steps[example_name][index]['event']
             wire = pack(concrete).hex()
             if wire in seen: continue
             seen.add(wire)

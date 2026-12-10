@@ -58,6 +58,9 @@ def main():
                 if not npm: raise RuntimeError('npm not found')
                 run('unit-js', [npm, 'test'], ROOT / 'js')
                 run('types-js', [npm, 'run', 'test:types'], ROOT / 'js')
+                node = os.environ.get('LITA_NODE') or shutil.which('node')
+                if not node: raise RuntimeError('Node.js not found. Set LITA_NODE or install Node.js.')
+                run('session-json-renderer', [node, '--test', str(ROOT.parent / 'examples/session/json.test.mjs')], ROOT)
                 if args.skip_browser:
                     report['stages'].append({'name': 'browser-js', 'skipped': True, 'reason': '--skip-browser explicitly requested'})
                 else:
@@ -67,6 +70,13 @@ def main():
                     if browser_receipt.exists():
                         report['browser'] = json.loads(browser_receipt.read_text(encoding='utf-8'))
             if 'python' in languages: run('unit-python', [shared.python_executable(), str(ROOT / 'python/run_tests.py')], ROOT)
+        # These checks validate committed diagnostic JSON fixtures, not a JSON
+        # network transport. They also run with --conformance-only.
+        run('session-json-integrity', [shared.python_executable(), str(ROOT.parent / 'examples/session/test_json.py')], ROOT)
+        if 'js' in languages:
+            node = os.environ.get('LITA_NODE') or shutil.which('node')
+            if not node: raise RuntimeError('Node.js not found. Set LITA_NODE or install Node.js.')
+            run('session-examples', [node, str(ROOT.parent / 'examples/session/generate.mjs'), '--check'], ROOT)
         conformance_path = args.output / 'conformance.json'
         conformance_path.unlink(missing_ok=True)
         run('conformance', [shared.python_executable(), str(ROOT / 'conformance/run.py'), '--languages', *languages, '--output', str(conformance_path)], ROOT, timeout=240)
@@ -75,6 +85,11 @@ def main():
         v06_path.unlink(missing_ok=True)
         run('conformance-v06', [shared.python_executable(), str(ROOT / 'conformance/run_v06.py'), '--languages', *languages, '--output', str(v06_path)], ROOT, timeout=240)
         if v06_path.exists(): report['conformanceV06'] = json.loads(v06_path.read_text(encoding='utf-8'))
+        session_json_path = args.output / 'session-json.json'
+        session_json_path.unlink(missing_ok=True)
+        run('session-json', [shared.python_executable(), str(ROOT.parent / 'examples/session/check_json.py'),
+                            '--languages', *languages, '--output', str(session_json_path)], ROOT, timeout=240)
+        if session_json_path.exists(): report['sessionJSON'] = json.loads(session_json_path.read_text(encoding='utf-8'))
     except Exception as error:
         report['passed'] = False
         report['stages'].append({'name': 'launcher', 'passed': False, 'error': str(error)})

@@ -1,0 +1,530 @@
+STAGE unit-go
+{"Time":"2026-12-10T03:18:27.50068689+03:00","Action":"start","Package":"lita.local/sdk"}
+{"Time":"2026-12-10T03:18:27.500970935+03:00","Action":"start","Package":"lita.local/sdk/cmd/lita-vectors"}
+{"Time":"2026-12-10T03:18:27.501402819+03:00","Action":"start","Package":"lita.local/sdk/examples/session"}
+{"Time":"2026-12-10T03:18:27.501437591+03:00","Action":"output","Package":"lita.local/sdk/examples/session","Output":"?   \tlita.local/sdk/examples/session\t[no test files]\n"}
+{"Time":"2026-12-10T03:18:27.501474627+03:00","Action":"skip","Package":"lita.local/sdk/examples/session","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50148325+03:00","Action":"start","Package":"lita.local/sdk/examples/stream"}
+{"Time":"2026-12-10T03:18:27.501492715+03:00","Action":"output","Package":"lita.local/sdk/examples/stream","Output":"?   \tlita.local/sdk/examples/stream\t[no test files]\n"}
+{"Time":"2026-12-10T03:18:27.501494908+03:00","Action":"skip","Package":"lita.local/sdk/examples/stream","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.501320434+03:00","Action":"output","Package":"lita.local/sdk/cmd/lita-vectors","Output":"?   \tlita.local/sdk/cmd/lita-vectors\t[no test files]\n"}
+{"Time":"2026-12-10T03:18:27.50151578+03:00","Action":"skip","Package":"lita.local/sdk/cmd/lita-vectors","Elapsed":0.001}
+{"Time":"2026-12-10T03:18:27.502724614+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation"}
+{"Time":"2026-12-10T03:18:27.502959049+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Output":"=== RUN   TestExactWireAndTruncation\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.502968543+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil"}
+{"Time":"2026-12-10T03:18:27.502970386+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Output":"=== RUN   TestExactWireAndTruncation/nil\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503077839+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Output":"--- PASS: TestExactWireAndTruncation/nil (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503091069+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/nil","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503093943+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true"}
+{"Time":"2026-12-10T03:18:27.503095325+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Output":"=== RUN   TestExactWireAndTruncation/true\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50309852+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Output":"--- PASS: TestExactWireAndTruncation/true (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503100473+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/true","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503102096+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero"}
+{"Time":"2026-12-10T03:18:27.503103418+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Output":"=== RUN   TestExactWireAndTruncation/zero\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503105401+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Output":"--- PASS: TestExactWireAndTruncation/zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503107203+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/zero","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503108645+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8"}
+{"Time":"2026-12-10T03:18:27.503109947+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Output":"=== RUN   TestExactWireAndTruncation/uint8\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503116668+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Output":"--- PASS: TestExactWireAndTruncation/uint8 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.5031185+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint8","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503122396+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16"}
+{"Time":"2026-12-10T03:18:27.503123708+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Output":"=== RUN   TestExactWireAndTruncation/uint16\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503125581+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Output":"--- PASS: TestExactWireAndTruncation/uint16 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50313149+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint16","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503132912+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32"}
+{"Time":"2026-12-10T03:18:27.503134114+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Output":"=== RUN   TestExactWireAndTruncation/uint32\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503136217+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Output":"--- PASS: TestExactWireAndTruncation/uint32 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503143548+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint32","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503146212+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64"}
+{"Time":"2026-12-10T03:18:27.503147524+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Output":"=== RUN   TestExactWireAndTruncation/uint64\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503149357+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Output":"--- PASS: TestExactWireAndTruncation/uint64 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503150949+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/uint64","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503152592+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64"}
+{"Time":"2026-12-10T03:18:27.503153704+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Output":"=== RUN   TestExactWireAndTruncation/int64\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503155486+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Output":"--- PASS: TestExactWireAndTruncation/int64 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503157089+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/int64","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503158511+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix"}
+{"Time":"2026-12-10T03:18:27.503159723+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Output":"=== RUN   TestExactWireAndTruncation/negative_fix\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503166593+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Output":"--- PASS: TestExactWireAndTruncation/negative_fix (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503171561+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_fix","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50317783+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8"}
+{"Time":"2026-12-10T03:18:27.503179112+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Output":"=== RUN   TestExactWireAndTruncation/negative_int8\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503181095+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Output":"--- PASS: TestExactWireAndTruncation/negative_int8 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503183128+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_int8","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50318446+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer"}
+{"Time":"2026-12-10T03:18:27.503185622+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Output":"=== RUN   TestExactWireAndTruncation/float_integer\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503187855+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Output":"--- PASS: TestExactWireAndTruncation/float_integer (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503189558+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/float_integer","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.5031909+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero"}
+{"Time":"2026-12-10T03:18:27.503192092+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Output":"=== RUN   TestExactWireAndTruncation/negative_zero\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503193955+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Output":"--- PASS: TestExactWireAndTruncation/negative_zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503200244+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/negative_zero","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503201496+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty"}
+{"Time":"2026-12-10T03:18:27.503202608+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Output":"=== RUN   TestExactWireAndTruncation/bin_empty\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503208637+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Output":"--- PASS: TestExactWireAndTruncation/bin_empty (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503210269+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_empty","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503211942+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil"}
+{"Time":"2026-12-10T03:18:27.503213444+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Output":"=== RUN   TestExactWireAndTruncation/bin_nil\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503215237+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Output":"--- PASS: TestExactWireAndTruncation/bin_nil (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50321711+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bin_nil","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503219653+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode"}
+{"Time":"2026-12-10T03:18:27.503220875+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Output":"=== RUN   TestExactWireAndTruncation/unicode\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503222979+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Output":"--- PASS: TestExactWireAndTruncation/unicode (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503224771+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/unicode","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503226213+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom"}
+{"Time":"2026-12-10T03:18:27.503227485+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Output":"=== RUN   TestExactWireAndTruncation/bom\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503229418+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Output":"--- PASS: TestExactWireAndTruncation/bom (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503231261+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bom","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503234576+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted"}
+{"Time":"2026-12-10T03:18:27.503240024+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Output":"=== RUN   TestExactWireAndTruncation/map_sorted\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503241897+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Output":"--- PASS: TestExactWireAndTruncation/map_sorted (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503243429+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/map_sorted","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503244822+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream"}
+{"Time":"2026-12-10T03:18:27.503252002+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Output":"=== RUN   TestExactWireAndTruncation/stream\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503253865+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Output":"--- PASS: TestExactWireAndTruncation/stream (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503255277+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/stream","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503261897+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero"}
+{"Time":"2026-12-10T03:18:27.503263169+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Output":"=== RUN   TestExactWireAndTruncation/bigint_zero\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503265493+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Output":"--- PASS: TestExactWireAndTruncation/bigint_zero (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503271111+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_zero","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503272684+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one"}
+{"Time":"2026-12-10T03:18:27.503274026+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Output":"=== RUN   TestExactWireAndTruncation/bigint_minus_one\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.5032831+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Output":"--- PASS: TestExactWireAndTruncation/bigint_minus_one (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503289549+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/bigint_minus_one","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503291242+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal"}
+{"Time":"2026-12-10T03:18:27.503292424+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Output":"=== RUN   TestExactWireAndTruncation/decimal\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503337812+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Output":"--- PASS: TestExactWireAndTruncation/decimal (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503345133+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/decimal","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503346906+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small"}
+{"Time":"2026-12-10T03:18:27.503348238+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Output":"=== RUN   TestExactWireAndTruncation/i64_small\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503366396+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Output":"--- PASS: TestExactWireAndTruncation/i64_small (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503368569+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/i64_small","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503376912+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max"}
+{"Time":"2026-12-10T03:18:27.503378223+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Output":"=== RUN   TestExactWireAndTruncation/u64_max\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503416672+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Output":"--- PASS: TestExactWireAndTruncation/u64_max (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503423071+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation/u64_max","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503425215+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Output":"--- PASS: TestExactWireAndTruncation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503427438+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExactWireAndTruncation","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503429952+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed"}
+{"Time":"2026-12-10T03:18:27.503432255+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed","Output":"=== RUN   TestMalformed\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503446176+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/#00"}
+{"Time":"2026-12-10T03:18:27.503451965+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/#00","Output":"=== RUN   TestMalformed/#00\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503467929+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/#00","Output":"--- PASS: TestMalformed/#00 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503474099+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/#00","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503475611+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c000"}
+{"Time":"2026-12-10T03:18:27.503477003+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c000","Output":"=== RUN   TestMalformed/c000\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503485456+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c000","Output":"--- PASS: TestMalformed/c000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503500228+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c000","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503506087+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c1"}
+{"Time":"2026-12-10T03:18:27.503507489+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c1","Output":"=== RUN   TestMalformed/c1\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503520028+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c1","Output":"--- PASS: TestMalformed/c1 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503526197+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c1","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50352765+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000"}
+{"Time":"2026-12-10T03:18:27.503529022+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Output":"=== RUN   TestMalformed/ca3f800000\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503536122+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Output":"--- PASS: TestMalformed/ca3f800000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503537725+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/ca3f800000","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503539097+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000"}
+{"Time":"2026-12-10T03:18:27.503540469+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Output":"=== RUN   TestMalformed/cb7ff0000000000000\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503542332+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Output":"--- PASS: TestMalformed/cb7ff0000000000000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503543814+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff0000000000000","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503545797+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001"}
+{"Time":"2026-12-10T03:18:27.503548491+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Output":"=== RUN   TestMalformed/cb7ff8000000000001\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503551295+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Output":"--- PASS: TestMalformed/cb7ff8000000000001 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503556874+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/cb7ff8000000000001","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503558356+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a1ff"}
+{"Time":"2026-12-10T03:18:27.503559538+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Output":"=== RUN   TestMalformed/a1ff\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503566288+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Output":"--- PASS: TestMalformed/a1ff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50356781+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a1ff","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503569293+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a2c080"}
+{"Time":"2026-12-10T03:18:27.503570575+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Output":"=== RUN   TestMalformed/a2c080\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503572347+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Output":"--- PASS: TestMalformed/a2c080 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50357391+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a2c080","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503575632+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080"}
+{"Time":"2026-12-10T03:18:27.503576934+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Output":"=== RUN   TestMalformed/a3eda080\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503578707+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Output":"--- PASS: TestMalformed/a3eda080 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503580329+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/a3eda080","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503582192+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8100c0"}
+{"Time":"2026-12-10T03:18:27.503583324+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Output":"=== RUN   TestMalformed/8100c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503584946+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Output":"--- PASS: TestMalformed/8100c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503586469+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8100c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503587791+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0"}
+{"Time":"2026-12-10T03:18:27.503588952+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Output":"=== RUN   TestMalformed/81ffc0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503590695+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Output":"--- PASS: TestMalformed/81ffc0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503596664+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81ffc0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503598056+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0"}
+{"Time":"2026-12-10T03:18:27.503599138+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Output":"=== RUN   TestMalformed/81a131c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503605788+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Output":"--- PASS: TestMalformed/81a131c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50360729+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81a131c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503608602+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0"}
+{"Time":"2026-12-10T03:18:27.503609744+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Output":"=== RUN   TestMalformed/81c3c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503615603+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Output":"--- PASS: TestMalformed/81c3c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503617185+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81c3c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503618617+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0"}
+{"Time":"2026-12-10T03:18:27.50362012+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Output":"=== RUN   TestMalformed/81cb3ff0000000000000c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503622043+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Output":"--- PASS: TestMalformed/81cb3ff0000000000000c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503628402+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/81cb3ff0000000000000c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503629704+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0"}
+{"Time":"2026-12-10T03:18:27.503631086+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Output":"=== RUN   TestMalformed/8201c001c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503633029+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Output":"--- PASS: TestMalformed/8201c001c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503634612+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c001c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503635964+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0"}
+{"Time":"2026-12-10T03:18:27.503638157+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Output":"=== RUN   TestMalformed/8201c0cc01c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503646319+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Output":"--- PASS: TestMalformed/8201c0cc01c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503648082+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c0cc01c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503649494+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0"}
+{"Time":"2026-12-10T03:18:27.503650796+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Output":"=== RUN   TestMalformed/8201c0d10001c0\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503663395+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Output":"--- PASS: TestMalformed/8201c0d10001c0 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503669605+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/8201c0d10001c0","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503671177+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff"}
+{"Time":"2026-12-10T03:18:27.503672369+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Output":"=== RUN   TestMalformed/ddffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503679149+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Output":"--- PASS: TestMalformed/ddffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503680671+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/ddffffffff","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503681973+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff"}
+{"Time":"2026-12-10T03:18:27.503683496+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Output":"=== RUN   TestMalformed/dfffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503686079+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Output":"--- PASS: TestMalformed/dfffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50369332+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/dfffffffff","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503694672+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff"}
+{"Time":"2026-12-10T03:18:27.503695894+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Output":"=== RUN   TestMalformed/dbffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503702504+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Output":"--- PASS: TestMalformed/dbffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503707111+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/dbffffffff","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50371264+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff"}
+{"Time":"2026-12-10T03:18:27.503714002+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Output":"=== RUN   TestMalformed/c6ffffffff\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503716175+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Output":"--- PASS: TestMalformed/c6ffffffff (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503721733+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c6ffffffff","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503724508+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c7007f"}
+{"Time":"2026-12-10T03:18:27.503731188+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Output":"=== RUN   TestMalformed/c7007f\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503733101+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Output":"--- PASS: TestMalformed/c7007f (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503735194+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c7007f","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503736656+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00"}
+{"Time":"2026-12-10T03:18:27.503738028+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Output":"=== RUN   TestMalformed/d4ff00\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503740382+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Output":"--- PASS: TestMalformed/d4ff00 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503750958+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d4ff00","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503756847+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d40201"}
+{"Time":"2026-12-10T03:18:27.503758098+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Output":"=== RUN   TestMalformed/d40201\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503760362+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Output":"--- PASS: TestMalformed/d40201 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503771118+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d40201","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503776787+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d5020000"}
+{"Time":"2026-12-10T03:18:27.503777999+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Output":"=== RUN   TestMalformed/d5020000\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503780132+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Output":"--- PASS: TestMalformed/d5020000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503787203+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d5020000","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503790007+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/d5020201"}
+{"Time":"2026-12-10T03:18:27.503791579+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Output":"=== RUN   TestMalformed/d5020201\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503793913+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Output":"--- PASS: TestMalformed/d5020201 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503799581+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/d5020201","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503801013+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100"}
+{"Time":"2026-12-10T03:18:27.503802706+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Output":"=== RUN   TestMalformed/c705010000000100\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503810277+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Output":"--- PASS: TestMalformed/c705010000000100 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50381187+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c705010000000100","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503813152+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100"}
+{"Time":"2026-12-10T03:18:27.503814484+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Output":"=== RUN   TestMalformed/c70601000000000100\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503817478+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Output":"--- PASS: TestMalformed/c70601000000000100 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503819441+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000000100","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503820843+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200"}
+{"Time":"2026-12-10T03:18:27.503822336+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Output":"=== RUN   TestMalformed/c70601000000010200\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503824128+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Output":"--- PASS: TestMalformed/c70601000000010200 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503829717+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70601000000010200","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503831169+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70004"}
+{"Time":"2026-12-10T03:18:27.503832331+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Output":"=== RUN   TestMalformed/c70004\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503835175+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Output":"--- PASS: TestMalformed/c70004 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503840964+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70004","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503842376+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c70005"}
+{"Time":"2026-12-10T03:18:27.503843658+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Output":"=== RUN   TestMalformed/c70005\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50385153+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Output":"--- PASS: TestMalformed/c70005 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503853102+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c70005","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503854655+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000"}
+{"Time":"2026-12-10T03:18:27.503855896+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Output":"=== RUN   TestMalformed/c7040300000000\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503857769+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Output":"--- PASS: TestMalformed/c7040300000000 (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503859302+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed/c7040300000000","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.503861084+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestMalformed","Output":"--- PASS: TestMalformed (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503862967+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestMalformed","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50386452+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues"}
+{"Time":"2026-12-10T03:18:27.503866012+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Output":"=== RUN   TestEncodeRejectsInvalidValues\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503894104+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Output":"--- PASS: TestEncodeRejectsInvalidValues (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.503900464+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestEncodeRejectsInvalidValues","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50391103+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDepthAndBudgets"}
+{"Time":"2026-12-10T03:18:27.503916428+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Output":"=== RUN   TestDepthAndBudgets\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504235231+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Output":"--- PASS: TestDepthAndBudgets (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504245076+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDepthAndBudgets","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504246948+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestOwnership"}
+{"Time":"2026-12-10T03:18:27.504249602+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestOwnership","Output":"=== RUN   TestOwnership\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504252337+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestOwnership","Output":"--- PASS: TestOwnership (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504254149+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestOwnership","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504256192+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation"}
+{"Time":"2026-12-10T03:18:27.504257394+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Output":"=== RUN   TestNestedStreamsOutliveParentAndCancellation\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504420591+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Output":"--- PASS: TestNestedStreamsOutliveParentAndCancellation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504429645+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestNestedStreamsOutliveParentAndCancellation","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504431918+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState"}
+{"Time":"2026-12-10T03:18:27.504433401+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Output":"=== RUN   TestCreditAndPoisonedState\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504462625+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Output":"--- PASS: TestCreditAndPoisonedState (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504468954+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestCreditAndPoisonedState","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504470397+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace"}
+{"Time":"2026-12-10T03:18:27.504471829+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Output":"=== RUN   TestCancellationBeforeStartAndRace\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504518419+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Output":"--- PASS: TestCancellationBeforeStartAndRace (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504526151+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestCancellationBeforeStartAndRace","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504589998+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete"}
+{"Time":"2026-12-10T03:18:27.504595426+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Output":"=== RUN   TestRejectAndIncomplete\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504632512+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Output":"--- PASS: TestRejectAndIncomplete (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504638481+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestRejectAndIncomplete","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504640073+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestEventValidation"}
+{"Time":"2026-12-10T03:18:27.504641546+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEventValidation","Output":"=== RUN   TestEventValidation\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504672182+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestEventValidation","Output":"--- PASS: TestEventValidation (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.504678251+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestEventValidation","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.504679633+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder"}
+{"Time":"2026-12-10T03:18:27.504680885+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Output":"=== RUN   TestFramingEverySplitAndClosedDecoder\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.505326572+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Output":"--- PASS: TestFramingEverySplitAndClosedDecoder (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.505337008+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestFramingEverySplitAndClosedDecoder","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.505339612+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections"}
+{"Time":"2026-12-10T03:18:27.505341074+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Output":"=== RUN   TestFieldHelperRejectsCyclesAndDeepSelections\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.505439994+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Output":"--- PASS: TestFieldHelperRejectsCyclesAndDeepSelections (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.505448878+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestFieldHelperRejectsCyclesAndDeepSelections","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50545065+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestJWT06AlgorithmsAndStrictClaims"}
+{"Time":"2026-12-10T03:18:27.505452032+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06AlgorithmsAndStrictClaims","Output":"=== RUN   TestJWT06AlgorithmsAndStrictClaims\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.507017522+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06AlgorithmsAndStrictClaims","Output":"--- PASS: TestJWT06AlgorithmsAndStrictClaims (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50702954+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestJWT06AlgorithmsAndStrictClaims","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.507032515+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDiscovery06AndPermissions"}
+{"Time":"2026-12-10T03:18:27.507033957+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDiscovery06AndPermissions","Output":"=== RUN   TestDiscovery06AndPermissions\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.507685243+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDiscovery06AndPermissions","Output":"--- PASS: TestDiscovery06AndPermissions (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.507695468+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDiscovery06AndPermissions","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.507699324+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose"}
+{"Time":"2026-12-10T03:18:27.507700756+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose","Output":"=== RUN   TestDuplex06GapsAndIndependentHalfClose\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.507719645+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/false"}
+{"Time":"2026-12-10T03:18:27.507725463+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/false","Output":"=== RUN   TestDuplex06GapsAndIndependentHalfClose/false\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.507978146+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/false","Output":"--- PASS: TestDuplex06GapsAndIndependentHalfClose/false (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50798714+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/false","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.508013329+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/true"}
+{"Time":"2026-12-10T03:18:27.508020921+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/true","Output":"=== RUN   TestDuplex06GapsAndIndependentHalfClose/true\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508259592+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/true","Output":"--- PASS: TestDuplex06GapsAndIndependentHalfClose/true (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508313323+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose/true","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.508316889+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose","Output":"--- PASS: TestDuplex06GapsAndIndependentHalfClose (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508326744+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDuplex06GapsAndIndependentHalfClose","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.508328356+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies"}
+{"Time":"2026-12-10T03:18:27.508329768+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies","Output":"=== RUN   TestAcknowledgments06Policies\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508331731+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_silent"}
+{"Time":"2026-12-10T03:18:27.508333213+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_silent","Output":"=== RUN   TestAcknowledgments06Policies/none_silent\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508530803+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_silent","Output":"--- PASS: TestAcknowledgments06Policies/none_silent (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508540788+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_silent","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.50854251+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/optional_silent"}
+{"Time":"2026-12-10T03:18:27.508544113+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/optional_silent","Output":"=== RUN   TestAcknowledgments06Policies/optional_silent\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508754391+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/optional_silent","Output":"--- PASS: TestAcknowledgments06Policies/optional_silent (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508771998+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/optional_silent","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.508774932+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_missing"}
+{"Time":"2026-12-10T03:18:27.508776935+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_missing","Output":"=== RUN   TestAcknowledgments06Policies/required_missing\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508955756+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_missing","Output":"--- PASS: TestAcknowledgments06Policies/required_missing (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.508965511+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_missing","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.508967544+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_ack"}
+{"Time":"2026-12-10T03:18:27.508968745+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_ack","Output":"=== RUN   TestAcknowledgments06Policies/required_ack\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509161778+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_ack","Output":"--- PASS: TestAcknowledgments06Policies/required_ack (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509170791+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/required_ack","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.509172243+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_rejects_ack"}
+{"Time":"2026-12-10T03:18:27.509173686+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_rejects_ack","Output":"=== RUN   TestAcknowledgments06Policies/none_rejects_ack\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509379507+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_rejects_ack","Output":"--- PASS: TestAcknowledgments06Policies/none_rejects_ack (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.50940126+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies/none_rejects_ack","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.509601543+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies","Output":"--- PASS: TestAcknowledgments06Policies (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509610537+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestAcknowledgments06Policies","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.509612139+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestExpiry06AndCancellationHousekeeping"}
+{"Time":"2026-12-10T03:18:27.509613782+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExpiry06AndCancellationHousekeeping","Output":"=== RUN   TestExpiry06AndCancellationHousekeeping\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509973887+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestExpiry06AndCancellationHousekeeping","Output":"--- PASS: TestExpiry06AndCancellationHousekeeping (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.509984623+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestExpiry06AndCancellationHousekeeping","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.509986746+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback"}
+{"Time":"2026-12-10T03:18:27.509988259+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback","Output":"=== RUN   TestJWT06ClockRollback\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510000938+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/false"}
+{"Time":"2026-12-10T03:18:27.510008109+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/false","Output":"=== RUN   TestJWT06ClockRollback/false\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510227771+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/false","Output":"--- PASS: TestJWT06ClockRollback/false (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510236434+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/false","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.510237867+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/true"}
+{"Time":"2026-12-10T03:18:27.510239068+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/true","Output":"=== RUN   TestJWT06ClockRollback/true\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510861501+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/true","Output":"--- PASS: TestJWT06ClockRollback/true (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510883744+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback/true","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.510888872+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback","Output":"--- PASS: TestJWT06ClockRollback (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.510895792+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestJWT06ClockRollback","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.510936023+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestDescriptor06InputGraphsAndUnionSlots"}
+{"Time":"2026-12-10T03:18:27.510948572+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDescriptor06InputGraphsAndUnionSlots","Output":"=== RUN   TestDescriptor06InputGraphsAndUnionSlots\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.511833933+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestDescriptor06InputGraphsAndUnionSlots","Output":"--- PASS: TestDescriptor06InputGraphsAndUnionSlots (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.511854494+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestDescriptor06InputGraphsAndUnionSlots","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.51185863+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestSession06ResourceBounds"}
+{"Time":"2026-12-10T03:18:27.511860773+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestSession06ResourceBounds","Output":"=== RUN   TestSession06ResourceBounds\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.705756767+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestSession06ResourceBounds","Output":"--- PASS: TestSession06ResourceBounds (0.19s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.706124403+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestSession06ResourceBounds","Elapsed":0.19}
+{"Time":"2026-12-10T03:18:27.706131604+03:00","Action":"run","Package":"lita.local/sdk","Test":"TestJWT06ErrorRedaction"}
+{"Time":"2026-12-10T03:18:27.706133617+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ErrorRedaction","Output":"=== RUN   TestJWT06ErrorRedaction\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.706140287+03:00","Action":"output","Package":"lita.local/sdk","Test":"TestJWT06ErrorRedaction","Output":"--- PASS: TestJWT06ErrorRedaction (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.70614216+03:00","Action":"pass","Package":"lita.local/sdk","Test":"TestJWT06ErrorRedaction","Elapsed":0}
+{"Time":"2026-12-10T03:18:27.706143742+03:00","Action":"output","Package":"lita.local/sdk","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-10T03:18:27.707656152+03:00","Action":"output","Package":"lita.local/sdk","Output":"ok  \tlita.local/sdk\t0.207s\n"}
+{"Time":"2026-12-10T03:18:27.708749867+03:00","Action":"pass","Package":"lita.local/sdk","Elapsed":0.208}
+
+
+STAGE unit-js
+
+> @lita/protocol@0.2.0 test
+> node --test test/*.test.mjs
+
+✔ shared browser/Node smoke exercises codec, profile, framing and lifecycle (16.082144ms)
+✔ credit and cancellation races (1.414892ms)
+✔ all truncations rejected and malformed state cannot be reused (0.894283ms)
+✔ duplicate keys across integer encodings and float/bool keys fail (0.953182ms)
+✔ byte budgets include headers and explicit types before native allocation (0.398123ms)
+✔ builders apply wire budgets before recursive selection semantics (14.390283ms)
+✔ request IDs and diagnostic integers/hex reject every final line terminator (2.379762ms)
+✔ all shared profile 0.6 vectors pass using native Node WebCrypto (407.301602ms)
+✔ queued async authentication owns events, descriptor and key inputs (5.222044ms)
+✔ queued events cannot revive a failed authentication attempt (4.256092ms)
+✔ session limits concurrent operations before accepting another request (5.645987ms)
+✔ completed IDs remain bounded tombstones and cannot be reused (171.443026ms)
+✔ public builders construct native numeric events and explicit unions (6.773914ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 786.197388
+
+STDERR:
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+
+STAGE types-js
+
+> @lita/protocol@0.2.0 test:types
+> tsc --noEmit -p test/tsconfig.json
+
+
+STDERR:
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+
+STAGE session-json-renderer
+✔ diagnostic values retain exact scalar types and never guess numeric map names (1.681463ms)
+✔ duplex view separates input field IDs from projected output slots (11.024045ms)
+✔ readable discovery explains anonymous and disabled policies with explicit grants (14.714879ms)
+✔ JWT view preserves roles while unary results recover enums and selected field names (3.522291ms)
+✔ read stream view keeps its declaration and exact U64 items (3.483913ms)
+✔ both union variants retain stable IDs and the selected model projection (11.536697ms)
+✔ all NDJSON exports preserve event count, ordering and exact diagnostic values (36.116619ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219.68798
+
+
+STAGE browser-js
+
+> @lita/protocol@0.2.0 test:browser
+> node test/browser-run.mjs
+
+{"passed":true,"assertions":322,"specialTypes":true,"duplicateKeys":true,"ownedBuffers":true,"framing":true,"lifecycle":true,"legacyAssertions":73,"v06":{"passed":true,"assertions":249,"discovery":true,"authorization":true,"nativeWebCrypto":true,"duplex":true,"unions":true},"runtime":"browser","browserVersion":"158.0.8127.0","binarySource":"npm:@sparticuz/chromium","platform":"linux","arch":"x64","recordedAt":"2026-12-10T00:18:31.446Z"}
+
+STDERR:
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+
+STAGE unit-python
+
+STDERR:
+test_all_truncated_prefixes (test_lita.CodecTests.test_all_truncated_prefixes) ... ok
+test_bigint_maximum_without_global_digit_setting (test_lita.CodecTests.test_bigint_maximum_without_global_digit_setting) ... ok
+test_depth_and_value_budgets (test_lita.CodecTests.test_depth_and_value_budgets) ... ok
+test_extensions (test_lita.CodecTests.test_extensions) ... ok
+test_frame_size_budget (test_lita.CodecTests.test_frame_size_budget) ... ok
+test_integer_and_float_types_remain_distinct (test_lita.CodecTests.test_integer_and_float_types_remain_distinct) ... ok
+test_invalid_python_values (test_lita.CodecTests.test_invalid_python_values) ... ok
+test_malformed_wire (test_lita.CodecTests.test_malformed_wire) ... ok
+test_owned_bytes_and_input_reuse (test_lita.CodecTests.test_owned_bytes_and_input_reuse) ... ok
+test_scalars_and_numeric_boundaries (test_lita.CodecTests.test_scalars_and_numeric_boundaries) ... ok
+test_sorted_maps_and_nonminimal_integer_decode (test_lita.CodecTests.test_sorted_maps_and_nonminimal_integer_decode) ... ok
+test_end_and_complete_validation (test_lita.EventTests.test_end_and_complete_validation) ... ok
+test_explicit_ast_structure (test_lita.EventTests.test_explicit_ast_structure) ... ok
+test_query_helpers_and_profiles (test_lita.EventTests.test_query_helpers_and_profiles) ... ok
+test_stream_references_have_only_data_placement (test_lita.EventTests.test_stream_references_have_only_data_placement) ... ok
+test_unknown_fields_directions_and_ids (test_lita.EventTests.test_unknown_fields_directions_and_ids) ... ok
+test_every_split_and_single_bytes (test_lita.FramingTests.test_every_split_and_single_bytes) ... ok
+test_immediate_delivery_of_ready_frame (test_lita.FramingTests.test_immediate_delivery_of_ready_frame) ... ok
+test_incomplete_and_invalid_lengths (test_lita.FramingTests.test_incomplete_and_invalid_lengths) ... ok
+test_prefix_only_and_closed_decoder (test_lita.FramingTests.test_prefix_only_and_closed_decoder) ... ok
+test_cli_continues_after_error (test_lita.InteropTests.test_cli_continues_after_error) ... ok
+test_tag_identity_and_normalization (test_lita.InteropTests.test_tag_identity_and_normalization) ... ok
+test_cancel_request_before_start_and_completion_race (test_lita.OperationTests.test_cancel_request_before_start_and_completion_race) ... ok
+test_complete_rejects_live_child (test_lita.OperationTests.test_complete_rejects_live_child) ... ok
+test_contract_flow_and_branch_count (test_lita.OperationTests.test_contract_flow_and_branch_count) ... ok
+test_credit_accounting (test_lita.OperationTests.test_credit_accounting) ... ok
+test_duplicate_streams_end_rules_and_budget (test_lita.OperationTests.test_duplicate_streams_end_rules_and_budget) ... ok
+test_independent_roots_finish_in_reverse_order (test_lita.OperationTests.test_independent_roots_finish_in_reverse_order) ... ok
+test_nested_stream_outlives_parent_and_cancel_is_intent (test_lita.OperationTests.test_nested_stream_outlives_parent_and_cancel_is_intent) ... ok
+test_new_child_has_zero_credit (test_lita.OperationTests.test_new_child_has_zero_credit) ... ok
+test_reject_is_terminal_and_eof_requires_terminal (test_lita.OperationTests.test_reject_is_terminal_and_eof_requires_terminal) ... ok
+test_request_id_sequences_and_summary (test_lita.OperationTests.test_request_id_sequences_and_summary) ... ok
+test_duplicate_keys_depth_and_token_not_in_errors (test_protocol_v06.JWTTests.test_duplicate_keys_depth_and_token_not_in_errors) ... ok
+test_expiry_housekeeping_and_application_output (test_protocol_v06.JWTTests.test_expiry_housekeeping_and_application_output) ... ok
+test_invalid_claims_and_header (test_protocol_v06.JWTTests.test_invalid_claims_and_header) ... ok
+test_real_hmac_and_ed25519_signatures (test_protocol_v06.JWTTests.test_real_hmac_and_ed25519_signatures) ... ok
+test_active_operation_limit_and_finish (test_protocol_v06.ProtocolTests.test_active_operation_limit_and_finish) ... ok
+test_anonymous_writer_can_have_silent_application_reply (test_protocol_v06.ProtocolTests.test_anonymous_writer_can_have_silent_application_reply) ... ok
+test_descriptor_ownership_and_fingerprint (test_protocol_v06.ProtocolTests.test_descriptor_ownership_and_fingerprint) ... ok
+test_descriptor_rejects_nested_input_streams_and_missing_fields (test_protocol_v06.ProtocolTests.test_descriptor_rejects_nested_input_streams_and_missing_fields) ... ok
+test_discovery_required_and_ids_cannot_be_reused (test_protocol_v06.ProtocolTests.test_discovery_required_and_ids_cannot_be_reused) ... ok
+test_input_halfclose_keeps_output_active (test_protocol_v06.ProtocolTests.test_input_halfclose_keeps_output_active) ... ok
+test_missing_required_ack_prevents_completion (test_protocol_v06.ProtocolTests.test_missing_required_ack_prevents_completion) ... ok
+test_named_union_scalar_variant_and_unknown_variant (test_protocol_v06.ProtocolTests.test_named_union_scalar_variant_and_unknown_variant) ... ok
+test_optional_auth_and_explicit_empty_anonymous_permissions (test_protocol_v06.ProtocolTests.test_optional_auth_and_explicit_empty_anonymous_permissions) ... ok
+test_profile_and_public_helpers (test_protocol_v06.ProtocolTests.test_profile_and_public_helpers) ... ok
+test_required_ack_gap_and_suppressed_output (test_protocol_v06.ProtocolTests.test_required_ack_gap_and_suppressed_output) ... ok
+test_required_auth_and_verified_principal_match (test_protocol_v06.ProtocolTests.test_required_auth_and_verified_principal_match) ... ok
+test_unary_input_is_packet_zero (test_protocol_v06.ProtocolTests.test_unary_input_is_packet_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.311s
+
+OK
+
+
+STAGE session-json-integrity
+
+STDERR:
+test_complete_fixture_builds_independent_client_and_server_replays (__main__.JSONFixtureTests.test_complete_fixture_builds_independent_client_and_server_replays) ... ok
+test_corrupted_event_is_rejected (__main__.JSONFixtureTests.test_corrupted_event_is_rejected) ... ok
+test_missing_final_lf_is_rejected (__main__.JSONFixtureTests.test_missing_final_lf_is_rejected) ... ok
+test_removed_event_is_rejected (__main__.JSONFixtureTests.test_removed_event_is_rejected) ... ok
+test_reordered_events_are_rejected (__main__.JSONFixtureTests.test_reordered_events_are_rejected) ... ok
+test_truncated_record_is_rejected (__main__.JSONFixtureTests.test_truncated_record_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.012s
+
+OK
+
+
+STAGE session-examples
+Verified 61 files; all 7 exchanges validated by both client and server sessions.
+
+
+STAGE conformance
+go: encoded 84/84 vectors
+js: encoded 84/84 vectors
+python: encoded 84/84 vectors
+go: checked 688 decoded values, malformed inputs and commands
+js: checked 688 decoded values, malformed inputs and commands
+python: checked 688 decoded values, malformed inputs and commands
+{"passed": true, "checks": 2316, "failures": 0, "result": "/workspace/scratch/e93c5d489267/lita/libs/test-results/json-examples/conformance.json"}
+
+
+STAGE conformance-v06
+go: 52/52 profile 0.6 event encodings match
+js: 52/52 profile 0.6 event encodings match
+python: 52/52 profile 0.6 event encodings match
+go: 412/412 discovery/auth/update/union/framing checks passed
+js: 412/412 discovery/auth/update/union/framing checks passed
+python: 412/412 discovery/auth/update/union/framing checks passed
+{"passed": true, "checks": 1392, "failures": 0, "result": "/workspace/scratch/e93c5d489267/lita/libs/test-results/json-examples/conformance-v06.json"}
+
+
+STAGE session-json
+go: 166/166 JSON fixture encoding, framing and session checks passed
+js: 166/166 JSON fixture encoding, framing and session checks passed
+python: 166/166 JSON fixture encoding, framing and session checks passed
+{"passed": true, "examples": 7, "checks": 498, "result": "/workspace/scratch/e93c5d489267/lita/libs/test-results/json-examples/session-json.json"}

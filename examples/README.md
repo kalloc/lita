@@ -3,10 +3,19 @@
 ## Session profile 0.6
 
 [session/](session/README.md) contains executable discovery, optional JWT authorization,
-role permissions, unary/streamed updates, ack/nack, silent replies, and named union
-examples. Each exchange includes binary captures, a manifest, and adjacent hex
-annotations. The generator and replay script validate both client and server
-sessions through the implemented SDK.
+role permissions, ordinary/streamed reads, unary/streamed updates, ack/nack,
+silent replies, and both named union variants. Each exchange includes readable
+`exchange.json` and `exchange.ndjson`, exact tagged `client.ndjson` and
+`server.ndjson`, binary captures, a manifest, and adjacent hex annotations.
+Authenticated examples also include decoded JWT headers and claims in `auth.json`.
+Start with the [incoming stock stream](session/duplex-update/exchange.json),
+[anonymous read](session/anonymous-read/exchange.json), or
+[finite read stream](session/stream-read/exchange.json).
+
+The JSON files are diagnostic views of actual profile 0.6 messages, not an
+implementation of the separate named JSON profile below. The generator validates
+both session sides, and [check_json.py](session/check_json.py) re-encodes and
+replays the committed tagged JSON through the Go, JS, and Python SDKs.
 
 ## Implemented binary profile 0.5
 

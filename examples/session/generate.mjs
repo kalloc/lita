@@ -8,6 +8,7 @@ import {
   Codec, Op, ProtocolSession, encodeFrames, fromHex, fromTagged, toHex,
 } from '../../libs/js/src/index.mjs';
 import { describeCapture, describePayload, dumpAnnotated } from '../binary/wire.mjs';
+import { jsonArtifacts } from './json.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const names = new Map(Object.entries(Op).map(([name, value]) => [value, name.toLowerCase()]));
@@ -79,6 +80,7 @@ async function build(name, fixture) {
     clock: fixture.now, descriptor: fixture.descriptor, keys: fixture.keys, expectedState: 'ready', channels, timeline };
   artifacts.set('manifest.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
   artifacts.set('wire.txt', Buffer.from(`${sections.join('\n\n')}\n`));
+  for (const [file, text] of jsonArtifacts(name, fixture)) artifacts.set(file, Buffer.from(text));
   return artifacts;
 }
 
@@ -97,7 +99,7 @@ async function main() {
       count++;
     }
   }
-  console.log(`${check ? 'Verified' : 'Generated'} ${count} files; all 5 exchanges validated by both client and server sessions.`);
+  console.log(`${check ? 'Verified' : 'Generated'} ${count} files; all ${Object.keys(corpus.examples).length} exchanges validated by both client and server sessions.`);
 }
 
 main().catch(error => { console.error(`Session example generation failed: ${error.message}`); process.exitCode = 1; });

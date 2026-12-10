@@ -1,6 +1,69 @@
 # Lita SDK: verification results
 
-## SDK 0.2.0 and session profile 0.6
+## JSON examples and expanded session coverage
+
+Verified on **2026-12-10 at 03:18 (Europe/Moscow)**. The complete standard launcher
+passed all **11 stages**, including the three language SDKs, TypeScript,
+real Chromium, both conformance corpora, and the new JSON example checks.
+
+| Scope | Result |
+| --- | --- |
+| Legacy profiles 0.4/0.5 | 2316 shared checks, zero failures |
+| Session profile 0.6 | 1392 shared checks, zero failures |
+| Binary event compatibility | 52 exact events across every Go/JS/Python producer-consumer pair |
+| Real Chromium 158.0.8127.0 | 322 assertions: 73 legacy and 249 session assertions |
+| JSON examples | 7 exchanges, 69 timeline events, 498 SDK checks, zero failures |
+| Readable JSON renderer | 7 tests passed |
+| Fixture integrity | 6 tests passed, including damaged, truncated, removed, reordered records and missing final LF |
+| Generated artifacts | All 61 JSON/binary/manifest/dump files reproduced exactly |
+
+The seven examples cover anonymous menu reads, optional JWT authorization,
+incoming stock and receipt streams, unary writes, silent anonymous writes,
+finite read streams, and both OrderLookup variants. The new read-stream cases
+also reject premature operation completion and an item after stream termination
+on both the client and server. Existing authorization tests cover optional,
+required, and disabled authentication; HS256 and Ed25519; denied roles; invalid
+tokens without anonymous fallback; and token expiration.
+
+The JSON checker reads the committed directional NDJSON files, verifies their
+event order against the shared corpus and manifests, checks exact binary
+payloads and complete framed captures, and executes each exchange as both a
+client and a server through all three SDKs. Its 498 checks are 166 per SDK:
+138 event encode/decode checks, 14 full-channel encodes, and 14 session replays.
+Readable names, exact scalar values, enum members, projection slots, union IDs,
+and JWT views are checked separately by the renderer tests and generator.
+These counts describe different scopes and include overlap; they are not a
+single additive count of independent tests.
+
+Receipts: [summary.json](verification/json-examples/summary.json),
+[test-output.txt](verification/json-examples/test-output.txt), and
+[source-sha256.json](verification/json-examples/source-sha256.json).
+The source manifest identifies the implementation, scripts, and exact fixture
+bytes exercised by this run. The original five session examples' binary
+captures, manifests, and annotated dumps remain byte-for-byte unchanged.
+
+Reproduce from the repository root:
+
+```bash
+python3 libs/run_tests.py
+```
+
+For the example checks alone:
+
+```bash
+node --test examples/session/json.test.mjs
+python3 examples/session/test_json.py
+node examples/session/generate.mjs --check
+python3 examples/session/check_json.py
+```
+
+The ordinary full launcher runs all four automatically. Language-specific runs
+check exact JSON fixtures through the selected SDK; readable generation checks
+run when JavaScript is selected. These are local protocol-core checks using
+fixture data; database execution and a production network transport are outside
+their scope. The JSON files are diagnostics for MessagePack profile 0.6.
+
+## Initial SDK 0.2.0 and session profile 0.6 snapshot
 
 Verified on **2026-12-10 (Europe/Moscow)**. All seven stages passed: Go unit tests,
 Node unit tests, TypeScript declarations, real Chromium, Python unit tests, the

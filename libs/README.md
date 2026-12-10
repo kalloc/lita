@@ -33,7 +33,7 @@ If the compiler has a different name or is not in PATH, set `LITA_GO=/absolute/p
 
 If `LITA_PYTHON` is set, bootstrap installs the Python package and its dependencies in that environment, and the tests use the same interpreter. Without this setting, a local `.venv` is created and used.
 
-The full launcher runs Go unit tests, Node unit tests, TypeScript declaration checks, real browser tests, Python unit tests, and both shared cross-language corpora in sequence. A missing runtime or a failed step produces a nonzero exit code. Languages are not skipped automatically. Output includes `test-results/summary.json`, the preserved legacy corpus report `test-results/conformance.json`, the new session report `test-results/conformance-v06.json`, and each stage's log. Running again with the same output directory updates these files; use `--output` for a separate run.
+The full launcher runs Go unit tests, Node unit tests, TypeScript declaration checks, real browser tests, Python unit tests, both shared cross-language corpora, and the [JSON session example checks](../examples/session/README.md). These example checks verify readable JSON generation, exact tagged NDJSON against the binary captures, and replay through the selected SDKs. A missing runtime or a failed step produces a nonzero exit code. Languages are not skipped automatically. Output includes `test-results/summary.json`, the preserved legacy corpus report `test-results/conformance.json`, the session report `test-results/conformance-v06.json`, the JSON example report `test-results/session-json.json`, and each stage's log. Running again with the same output directory updates these files; use `--output` for a separate run.
 
 ## Individual launcher commands
 
@@ -86,7 +86,7 @@ Every logical session starts with `discover` and `discovered`. The client recomp
 
 An update may carry one ordinary input value or accept a stream of input packets. The reply is `Data<T> | Ack | Nack`: data and settlement can arrive independently. Acknowledgment modes are none, optional, and required. Required mode settles every packet ID through the declared final range, including missing packets reported by nack. Input completion does not close output; output completion does not close input. An empty result selection suppresses application data, and ackMode 0 suppresses acknowledgments. Lifecycle control events still complete the operation.
 
-The SDK validates method/field/argument IDs, declared types, required input values, selected output slots, union variants, role grants, packet sequencing, and settlement. Application handlers decide whether a packet was durably applied and only then emit ack. See the [session examples](../examples/session/README.md) for executable exchanges and the language README files for idiomatic APIs.
+The SDK validates method/field/argument IDs, declared types, required input values, selected output slots, union variants, role grants, packet sequencing, and settlement. Application handlers decide whether a packet was durably applied and only then emit ack. See the [session examples](../examples/session/README.md) for executable exchanges, readable JSON/NDJSON, and decoded JWT claims; the language README files provide idiomatic APIs. The session examples cover incoming stock/receipt streams, anonymous reads and writes, unary updates, finite streamed reads, and both OrderLookup variants. JSON is a diagnostic view of the profile 0.6 MessagePack messages.
 
 ## Numeric query
 

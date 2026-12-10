@@ -10,7 +10,7 @@ The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER
 
 [Binary exchange examples](examples/binary/README.md) include complete order and chat requests/responses, framed byte streams, individual WebSocket payloads, hex dumps, a local reader/replayer, and verification through all three SDKs.
 
-[Session examples](examples/session/README.md) demonstrate profile 0.6 discovery, anonymous reads, signed-token authentication, duplex updates with acknowledgments, silent updates, and named unions. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
+[Session examples](examples/session/README.md) demonstrate profile 0.6 discovery, anonymous reads, signed-token authentication, finite read streams, duplex updates with acknowledgments, silent updates, and both named union variants. Start with the readable [duplex JSON exchange](examples/session/duplex-update/exchange.json) or its [NDJSON timeline](examples/session/duplex-update/exchange.ndjson); [decoded JWT claims](examples/session/duplex-update/auth.json) show the role-bearing token. Each scenario also has exact tagged JSON streams, binary captures, and cross-language replay checks. These JSON files are diagnostic views of the implemented MessagePack profile, distinct from the separate named JSON 0.3 design. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
 
 Project documentation, comments, examples, and user-facing text are in English. Intentional Unicode test values use escapes to preserve their original values and encoded bytes.
 
@@ -121,7 +121,7 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
 | [examples/binary/README.md](examples/binary/README.md) | Binary order/chat captures, framing, WebSocket payloads, regeneration, and cross-language checks |
-| [examples/session/README.md](examples/session/README.md) | Profile 0.6 discovery, authorization, update, and union exchanges |
+| [examples/session/README.md](examples/session/README.md) | Profile 0.6 JSON/NDJSON and binary examples for discovery, authorization, anonymous access, reads, updates, and unions |
 | [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
 | [examples/response.ndjson](examples/response.ndjson) | Sequential delivery of three successful results |
 | [examples/partial-error.ndjson](examples/partial-error.ndjson) | Two successful results and a slow-branch error |
