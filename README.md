@@ -4,6 +4,21 @@
 
 `Lita` is a working name that requires confirmation. This is a query library and protocol project: the client describes the required data structure and selection conditions, and the server executes the query and delivers independent ready parts of the response as they become available.
 
+## Why? Because I can.
+
+GraphQL is [transport-agnostic](https://graphql.org/learn/response/), supports [custom scalars](https://graphql.org/learn/schema/#scalar-types) and [resolvers](https://graphql.org/learn/execution/), and has implementations of incremental delivery with [`@defer` and `@stream`](https://github.com/graphql/graphql-wg/blob/main/rfcs/DeferStream.md). Its core leaves [acknowledgments, buffering, and delivery policy](https://spec.graphql.org/September2026/#sec-Subscription) to implementations. Lita brings typed, bidirectional streams and schema agreement into one protocol contract:
+
+- **Ready parts and nested streams.** Independent roots can arrive before the slowest result. Nested `Stream<T>` values have their own lifetime, errors, and cancellation.
+- **Duplex operations.** Stream input while receiving results; input and output progress and close independently.
+- **Flow control and acknowledgments.** Per-stream output credit, packet-specific ACK/NACK, and explicit completion. Handlers determine when a write is applied and durable.
+- **Exact values, two encodings.** Named JSON and numeric MessagePack share schema validation for 64-bit integers, decimals, bytes, enums, and unions.
+- **One agreed schema.** Pin the contract by content hash once per session, skip discovery when cached, and enforce explicit anonymous or authenticated role grants.
+- **Composable processing.** Selection, filtering, and transformation pipelines are a design goal; their textual DSL and executor are still planned.
+
+The Go, JavaScript/TypeScript, and Python SDKs implement the codecs and session rules. Application execution, generated adapters, and network bindings remain [next work](#next-work); the [SDK contract](libs/SDK_CONTRACT.md) defines the implemented boundary.
+
+## Protocol and SDKs
+
 The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER_ADAPTER.md), [named JSON representation](spec/JSON_0_6.md), and [binary profile without key names](spec/NUMERIC_WIRE.md) define the project. JSON uses ordinary dictionaries with schema names and projection aliases. MessagePack maps have numeric keys; names are not transmitted through a hidden dictionary. A generic binary decoder parses that structure without a model, and the [selection plan](spec/NUMERIC_PROJECTIONS.md) restores the selected data's names. The representations share value semantics, logical events, and lifecycle; [transport bindings](spec/TRANSPORTS.md) define channel behavior.
 
 [libs/](libs/README.md) contains three compatible SDKs with a standard MessagePack codec and a schema-aware `JSONSession` encoder/decoder. They preserve exact types, bind descriptors and projections, enforce roles, validate session/stream lifecycle, and provide incremental binary and NDJSON framing. Three shared cross-language corpora, individual launchers, and a unified run with real Chromium verify these paths. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). Application handlers perform reads and writes after successful validation; the database executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
