@@ -50,6 +50,11 @@
                   <div class="room-input"><span aria-hidden="true">#</span><input id="room" name="room" data-testid="room" type="text" value="lobby" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" aria-describedby="roomHelp"></div>
                   <p id="roomHelp" class="field-help">Use the same room name to meet someone.</p>
                 </div>
+                <div class="form-field">
+                  <label for="encoding">Protocol <span class="label-optional">for this connection</span></label>
+                  <div class="select-input"><select id="encoding" name="encoding" data-testid="encoding" aria-describedby="encodingHelp"><option value="json" selected>JSON</option><option value="msgpack">MessagePack (binary)</option></select><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg></div>
+                  <p id="encodingHelp" class="field-help">Both formats share the same rooms.</p>
+                </div>
                 <label class="checkbox-card" for="demoReplies">
                   <input id="demoReplies" name="demoReplies" data-testid="demoReplies" type="checkbox" checked>
                   <span><strong>Demo replies</strong><span>A local companion with canned replies, for when you’re trying things out.</span></span>
@@ -68,7 +73,7 @@
             <section class="room-summary">
               <p class="eyebrow">YOU’RE IN</p>
               <h1 id="roomTitle" class="room-title"># lobby</h1>
-              <div id="connectionStatus" class="connection-status" data-state="idle" role="status" aria-live="polite"><span class="connection-dot" aria-hidden="true"></span><span id="connectionLabel">Not connected</span></div>
+              <div id="connectionStatus" class="connection-status" data-state="idle" role="status" aria-live="polite"><span class="connection-dot" aria-hidden="true"></span><span id="connectionLabel">Not connected</span><span id="connectionEncoding" data-testid="connection-encoding" class="connection-encoding">JSON</span></div>
               <button id="leave" data-testid="leave" class="text-button leave-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4m4-10 4 4-4 4m-5-4h9"/></svg>Switch user</button>
             </section>
 

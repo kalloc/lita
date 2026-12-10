@@ -1,8 +1,8 @@
-import { JSONSession, Op, auth, branch, connect, input, inputEnd, sessionQuery, sessionUpdate, updateBranch } from '@lita/protocol';
-import { SUBPROTOCOL, chatDescriptor, map, messageSelection, normalizeName, normalizeRoom,
+import { Op, auth, branch, connect, input, inputEnd, sessionQuery, sessionUpdate, updateBranch } from '@lita/protocol';
+import { SUBPROTOCOLS, chatDescriptor, map, messageSelection, normalizeName, normalizeRoom,
   profileSelection, readMessage, readProfile, validateProfile, validateText } from './contract.mjs';
+import { WireSession } from './wire-session.mjs';
 
-const textDecoder = new TextDecoder('utf-8', { fatal: true });
 const noop = () => {};
 const deferred = () => {
   let resolve, reject;
@@ -18,7 +18,7 @@ export class ChatClient {
   #incoming = Promise.resolve(); #outgoing = Promise.resolve();
   #join; #end; #leavePromise; #joinTimer; #endTimer;
   #pending = new Map(); #profileCounter = 0; #inputSeq = 1; #packetId = 0;
-  #name; #room; #demoReplies; #expiresAt; #token; #profile;
+  #name; #room; #demoReplies; #encoding; #expiresAt; #token; #profile;
   #finished = false; #error = null;
 
   constructor({ baseURL = globalThis.location?.origin, onStatus = noop,
@@ -48,18 +48,18 @@ export class ChatClient {
       if (this.#socket?.readyState !== WebSocket.OPEN) throw new Error('The chat connection is closed.');
       if (this.#socket.bufferedAmount > 1024 * 1024) throw new Error('The connection is too slow. Join again when it recovers.');
       const event = typeof makeEvent === 'function' ? makeEvent() : makeEvent;
-      // JSONSession performs both codec validation and protocol acceptance.
-      // Do not call ProtocolSession.accept a second time for the same event.
-      const bytes = await this.#session.encodeEvent('client', event);
-      this.#socket.send(textDecoder.decode(bytes));
+      // WireSession performs the session transition exactly once per event.
+      this.#socket.send(await this.#session.encodeEvent('client', event));
     });
     this.#outgoing = operation.catch(error => this.#fail(error));
     return operation;
   }
 
-  async join({ name, room = 'lobby', demoReplies = true }) {
+  async join({ name, room = 'lobby', demoReplies = true, encoding = 'json' }) {
     if (this.#state !== 'idle') throw new Error('Create a new ChatClient for each session.');
     this.#name = normalizeName(name); this.#room = normalizeRoom(room);
+    if (!Object.hasOwn(SUBPROTOCOLS, encoding)) throw new Error('Choose JSON or MessagePack.');
+    this.#encoding = encoding;
     if (typeof demoReplies !== 'boolean') throw new Error('Invalid demo reply setting.');
     this.#demoReplies = demoReplies;
     this.#join = deferred(); this.#abort = new AbortController();
@@ -73,14 +73,17 @@ export class ChatClient {
       const credential = await response.json();
       if (!response.ok) throw new Error(credential.error || 'Could not sign in.');
       this.#name = credential.name; this.#expiresAt = credential.expiresAt; this.#token = credential.token;
-      this.#session = new JSONSession({ side: 'client', descriptor: chatDescriptor });
+      this.#session = new WireSession({ side: 'client', descriptor: chatDescriptor, encoding });
       const url = new URL('/lita', this.#baseURL); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-      const socket = this.#socket = new WebSocket(url, SUBPROTOCOL);
+      const socket = this.#socket = new WebSocket(url, SUBPROTOCOLS[encoding]);
+      socket.binaryType = 'arraybuffer';
       socket.addEventListener('message', event => {
         this.#incoming = this.#incoming.then(async () => {
           if (this.#error) return;
-          if (typeof event.data !== 'string') throw new Error('Expected a JSON text frame.');
-          const native = await this.#session.decodeEvent('server', event.data);
+          const binary = event.data instanceof ArrayBuffer;
+          if (encoding === 'msgpack' ? !binary : typeof event.data !== 'string')
+            throw new Error(`The server sent a frame that does not match ${encoding}.`);
+          const native = await this.#session.decodeEvent('server', binary ? new Uint8Array(event.data) : event.data);
           await this.#receive(native);
         }).catch(error => this.#fail(error));
       });
@@ -97,7 +100,7 @@ export class ChatClient {
         socket.addEventListener('error', () => reject(new Error('Could not open the chat connection.')), { once: true });
         socket.addEventListener('close', () => reject(new Error('The chat connection closed.')), { once: true });
       });
-      if (socket.protocol !== SUBPROTOCOL) throw new Error('The server did not select the Lita JSON protocol.');
+      if (socket.protocol !== SUBPROTOCOLS[encoding]) throw new Error('The server did not select the requested Lita protocol.');
       await this.#send(connect('control', await chatDescriptor.fingerprint()));
       return await this.#join.promise;
     } catch (error) { this.#fail(error); throw this.#error ?? error; }
@@ -157,7 +160,8 @@ export class ChatClient {
     if (op === Op.START || op === Op.STREAM_END) return;
     if (op === Op.RESULT) {
       clearTimeout(this.#joinTimer); this.#status('ready');
-      this.#join.resolve({ name: this.#name, room: this.#room, expiresAt: this.#expiresAt, profile: { ...this.#profile } });
+      this.#join.resolve({ name: this.#name, room: this.#room, encoding: this.#encoding,
+        expiresAt: this.#expiresAt, profile: { ...this.#profile } });
       return;
     }
     if (op === Op.STREAM_ITEM) { this.#callbacks.onMessage(readMessage(event.get(9))); return; }
@@ -172,8 +176,8 @@ export class ChatClient {
 
   async send(text) {
     if (this.#state !== 'ready') throw new Error('Join a room before sending a message.');
-    const value = validateText(text), clientId = crypto.randomUUID();
-    await this.#send(() => input('chat', this.#inputSeq++, ++this.#packetId, map([[1, value], [2, clientId]])));
+    const value = validateText(text);
+    await this.#send(() => input('chat', this.#inputSeq++, ++this.#packetId, map([[1, value]])));
     // This means queued to the socket, not a delivery or durability ACK.
   }
   updateProfile(value) {

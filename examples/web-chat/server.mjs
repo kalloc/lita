@@ -5,9 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { WebSocketServer, WebSocket } from 'ws';
-import { JSONSession, Op, StreamRef, authenticated, connected, discovered } from '@lita/protocol';
-import { AUDIENCE, ISSUER, SUBPROTOCOL, chatDescriptor, map, messageValue, profileValue,
+import { Op, StreamRef, authenticated, connected, discovered } from '@lita/protocol';
+import { AUDIENCE, ISSUER, SUBPROTOCOLS, chatDescriptor, map, messageValue, profileValue,
   project, normalizeName, normalizeRoom, validateProfile, validateText } from './contract.mjs';
+import { WireSession } from './wire-session.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const MAX_WIRE_BYTES = 64 * 1024, MAX_BUFFERED_BYTES = 1024 * 1024;
@@ -102,11 +103,12 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
     }
   });
   server.requestTimeout = 10000; server.headersTimeout = 10000;
+  const supportedProtocols = new Set(Object.values(SUBPROTOCOLS));
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_WIRE_BYTES, perMessageDeflate: false,
-    handleProtocols: protocols => protocols.has(SUBPROTOCOL) ? SUBPROTOCOL : false });
+    handleProtocols: protocols => [...protocols].find(protocol => supportedProtocols.has(protocol)) ?? false });
   server.on('upgrade', (request, socket, head) => {
     if (stopping || connections.size >= maxConnections || request.url !== '/lita' || !sameOrigin(request) ||
-        !(request.headers['sec-websocket-protocol'] ?? '').split(',').map(p => p.trim()).includes(SUBPROTOCOL)) {
+        !(request.headers['sec-websocket-protocol'] ?? '').split(',').some(protocol => supportedProtocols.has(protocol.trim()))) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); return;
     }
     sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws));
@@ -134,8 +136,8 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
   async function send(ctx, native) {
     if (ctx.ended || ctx.socket.readyState !== WebSocket.OPEN) throw new Error('Connection closed');
     if (ctx.socket.bufferedAmount > MAX_BUFFERED_BYTES) throw new Error('Slow consumer');
-    const bytes = await ctx.session.encodeEvent('server', native);
-    await new Promise((resolve, reject) => ctx.socket.send(encoder.decode(bytes), error => error ? reject(error) : resolve()));
+    const payload = await ctx.session.encodeEvent('server', native);
+    await new Promise((resolve, reject) => ctx.socket.send(payload, error => error ? reject(error) : resolve()));
   }
   async function reject(ctx, id, message) {
     await send(ctx, event(Op.REJECT, id, 0, [[10, fault('INVALID_REQUEST', message)]]));
@@ -157,8 +159,8 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
     await send(ctx, event(Op.COMPLETE, chat.id, chat.seq++, [[14, cancelled ? 2 : 0], [15, cancelled ? 2 : 0], [16, summary(1, cancelled)]]));
     await ctx.session.finish(); ctx.finished = true; detach(ctx); ctx.socket.close(1000, 'Chat complete.');
   }
-  function makeMessage(sender, text, clientId, kind = 'message') {
-    return { id: randomUUID(), sender, text, clientId, timestamp: Date.now(), kind,
+  function makeMessage(sender, text, kind = 'message') {
+    return { id: randomUUID(), sender, text, timestamp: Date.now(), kind,
       profile: { ...(kind === 'bot' ? botProfile : profiles.get(sender)) } };
   }
   function scheduleBot(ctx, text) {
@@ -167,7 +169,7 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
       ctx.botTimers.delete(timer);
       void queue(ctx, async () => {
         const preview = [...text].slice(0, 180).join('');
-        await emitMessage(ctx, makeMessage('Lita Bot', `You said: “${preview}”\nThis is a local demo reply. Open another tab to chat with someone else.`, '', 'bot'));
+        await emitMessage(ctx, makeMessage('Lita Bot', `You said: “${preview}”\nThis is a local demo reply. Open another tab to chat with someone else.`, 'bot'));
         chat.pendingBots--;
         if (chat.closing && chat.pendingBots === 0) await finishChat(ctx);
       });
@@ -228,9 +230,8 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
     const chat = ctx.chat;
     if (!chat || id !== chat.id) throw new Error('Unknown chat');
     if (op === Op.INPUT) {
-      const data = request.get(9), text = validateText(data.get(1)), clientId = data.get(2);
-      if (!clientId || clientId.length > 80) throw new Error('Invalid message ID');
-      const message = makeMessage(ctx.session.subject, text, clientId), room = rooms.get(chat.room);
+      const text = validateText(request.get(9).get(1));
+      const message = makeMessage(ctx.session.subject, text), room = rooms.get(chat.room);
       room.history.push(message); if (room.history.length > 50) room.history.shift();
       // Deliver the accepted input to its sender before a queued input_end can
       // complete that operation. Other connections retain their own queues.
@@ -253,12 +254,13 @@ export async function createChatServer({ port = 0, host = '127.0.0.1', tokenTtlS
     throw new Error('Unsupported chat event');
   }
   sockets.on('connection', socket => {
-    const ctx = { socket, session: new JSONSession({ side: 'server', descriptor: chatDescriptor, keys }),
+    const encoding = socket.protocol === SUBPROTOCOLS.msgpack ? 'msgpack' : 'json';
+    const ctx = { socket, session: new WireSession({ side: 'server', descriptor: chatDescriptor, keys, encoding }),
       queue: Promise.resolve(), pending: 0, ended: false, finished: false, chat: null, botTimers: new Set() };
     connections.add(ctx);
     ctx.handshakeTimer = setTimeout(() => fail(ctx, 1008, 'Sign in before starting the chat.'), 10000);
     socket.on('message', (raw, binary) => {
-      if (binary) { fail(ctx, 1003, 'Use JSON text messages.'); return; }
+      if (binary !== (encoding === 'msgpack')) { fail(ctx, 1003, 'Message type does not match the selected encoding.'); return; }
       void queue(ctx, async () => dispatch(ctx, await ctx.session.decodeEvent('client', raw)));
     });
     socket.on('error', () => fail(ctx));

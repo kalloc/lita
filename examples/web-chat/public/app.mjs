@@ -2,8 +2,8 @@ import { ChatClient } from '/client.js';
 
 const $ = id => document.getElementById(id);
 const ui = Object.fromEntries([
-  'joinView', 'chatView', 'joinForm', 'joinFields', 'name', 'room', 'demoReplies', 'join', 'joinStatus', 'joinError',
-  'roomTitle', 'connectionStatus', 'connectionLabel', 'leave', 'ownProfileOpen', 'ownAvatar', 'ownName', 'ownBio', 'ownLocation',
+  'joinView', 'chatView', 'joinForm', 'joinFields', 'name', 'room', 'encoding', 'demoReplies', 'join', 'joinStatus', 'joinError',
+  'roomTitle', 'connectionStatus', 'connectionLabel', 'connectionEncoding', 'leave', 'ownProfileOpen', 'ownAvatar', 'ownName', 'ownBio', 'ownLocation',
   'profileEdit', 'demoNote', 'demoBadge', 'openRoomLink', 'messages', 'messageList', 'emptyState', 'composerForm', 'composer',
   'send', 'chatError', 'newMessages', 'profileEditor', 'profileEditClose', 'profileForm', 'profileAvatarPreview', 'profileAvatar',
   'resetAvatar', 'avatarColors', 'profileEditName', 'profileBio', 'bioCount', 'profileLocation', 'profileError', 'profileStatus',
@@ -139,6 +139,8 @@ function receiveMessage(message) {
 function showChat() {
   clearError(ui.joinError);
   ui.roomTitle.textContent = `# ${identity.room}`;
+  ui.connectionEncoding.textContent = identity.encoding === 'msgpack' ? 'MessagePack' : 'JSON';
+  ui.connectionEncoding.title = identity.encoding === 'msgpack' ? 'MessagePack binary encoding' : 'JSON text encoding';
   ui.openRoomLink.href = `/?room=${encodeURIComponent(identity.room)}`;
   ui.demoBadge.hidden = !ui.demoReplies.checked;
   ui.demoNote.textContent = ui.demoReplies.checked
@@ -160,7 +162,7 @@ function resetConversation() {
 
 ui.joinForm.addEventListener('submit', async event => {
   event.preventDefault(); if (joining) return;
-  const name = ui.name.value.trim(), room = ui.room.value.trim() || 'lobby';
+  const name = ui.name.value.trim(), room = ui.room.value.trim() || 'lobby', encoding = ui.encoding.value;
   clearError(ui.joinError);
   if (!name) { showError(ui.joinError, null, 'Choose a display name to enter the room.'); ui.name.focus(); return; }
   joining = true; ui.joinFields.disabled = true; ui.join.setAttribute('aria-busy', 'true');
@@ -175,9 +177,9 @@ ui.joinForm.addEventListener('submit', async event => {
     },
   });
   try {
-    const joined = await client.join({ name, room, demoReplies: ui.demoReplies.checked });
+    const joined = await client.join({ name, room, demoReplies: ui.demoReplies.checked, encoding });
     if (current !== generation) return;
-    identity = { name: joined.name, room: joined.room };
+    identity = { name: joined.name, room: joined.room, encoding };
     ownProfile = rememberProfile(joined.profile ?? profiles.get(joined.name), joined.name);
     ui.name.value = joined.name; ui.room.value = joined.room; showChat();
   } catch (error) {
