@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3eb">
+    <meta name="description" content="A little room for a good conversation. Join a Lita chat room with your name.">
+    <title>Lita — Room for a conversation</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand" aria-label="Lita chat">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 6h20v15H15l-7 6v-6H6V6Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 12h8M12 16h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+          <span class="brand-name">lita<span class="brand-dot">.</span></span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-caption">a place to connect</span>
+        </div>
+        <span class="header-note"><span class="small-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg></span> A little more human.</span>
+      </header>
+
+      <main>
+        <section id="joinView" class="join-view" aria-labelledby="welcomeTitle">
+          <div class="welcome-copy">
+            <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> ROOM FOR A CONVERSATION</p>
+            <h1 id="welcomeTitle">Good company.<br><span>One message<br class="desktop-break"> away.</span></h1>
+            <p class="welcome-description">A shared room, a familiar hello. Pick a name, bring a friend, and let the conversation begin.</p>
+            <div class="welcome-details">
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>No sign-up</span>
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Your own profile</span>
+              <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Live conversation</span>
+            </div>
+            <div class="welcome-footnote"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Here on your own? Try a demo reply, or open another tab to meet yourself.</div>
+          </div>
+
+          <div class="join-card">
+            <div class="card-kicker"><span>COME ON IN</span><span aria-hidden="true">01 /</span></div>
+            <h2>Make yourself at home.</h2>
+            <p class="card-description">Choose a name so others know who’s here.</p>
+            <form id="joinForm">
+              <fieldset id="joinFields" class="form-fields">
+                <div class="form-field">
+                  <label for="name">Display name</label>
+                  <input id="name" name="name" data-testid="name" type="text" autocomplete="nickname" placeholder="e.g. Alex" maxlength="32" required>
+                </div>
+                <div class="form-field">
+                  <label for="room">Room <span class="label-optional">make it your own</span></label>
+                  <div class="room-input"><span aria-hidden="true">#</span><input id="room" name="room" data-testid="room" type="text" value="lobby" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" aria-describedby="roomHelp"></div>
+                  <p id="roomHelp" class="field-help">Use the same room name to meet someone.</p>
+                </div>
+                <label class="checkbox-card" for="demoReplies">
+                  <input id="demoReplies" name="demoReplies" data-testid="demoReplies" type="checkbox" checked>
+                  <span><strong>Demo replies</strong><span>A local companion with canned replies, for when you’re trying things out.</span></span>
+                </label>
+                <button id="join" data-testid="join" class="button button-primary join-button" type="submit"><span class="button-spinner" aria-hidden="true"></span><span>Enter chat</span><svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+              </fieldset>
+              <p id="joinStatus" class="form-status" role="status" aria-live="polite"></p>
+              <p id="joinError" class="form-error" role="alert" hidden></p>
+            </form>
+            <p class="join-card-footer"><span class="footer-dot" aria-hidden="true"></span> A name is all you need to get started.</p>
+          </div>
+        </section>
+
+        <section id="chatView" class="chat-view" aria-label="Chat room" hidden>
+          <aside class="room-sidebar" aria-label="Room and profile">
+            <section class="room-summary">
+              <p class="eyebrow">YOU’RE IN</p>
+              <h1 id="roomTitle" class="room-title"># lobby</h1>
+              <div id="connectionStatus" class="connection-status" data-state="idle" role="status" aria-live="polite"><span class="connection-dot" aria-hidden="true"></span><span id="connectionLabel">Not connected</span></div>
+              <button id="leave" data-testid="leave" class="text-button leave-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4m4-10 4 4-4 4m-5-4h9"/></svg>Switch user</button>
+            </section>
+
+            <section class="own-profile" aria-label="Your profile">
+              <div class="own-profile-heading">
+                <button id="ownProfileOpen" data-testid="profile-open" class="avatar-button" type="button" aria-label="View your profile"><span id="ownAvatar" class="avatar avatar-large" aria-hidden="true"></span></button>
+                <div class="own-profile-identity"><p class="small-label">YOUR PROFILE</p><h2 id="ownName"></h2></div>
+              </div>
+              <p id="ownBio" class="profile-bio-preview">A few words can start a conversation.</p>
+              <p id="ownLocation" class="profile-location-preview" hidden></p>
+              <button id="profileEdit" data-testid="profile-edit" class="button button-secondary edit-profile-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4.5 3 3M4 13l9-9 3 3-9 9H4v-3Z"/></svg>Edit profile</button>
+            </section>
+
+            <section class="room-tip">
+              <span class="tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg></span>
+              <h2>Good chats start with hello.</h2>
+              <p id="demoNote">Demo replies are local canned messages. Invite another person by sharing this room.</p>
+              <a id="openRoomLink" class="text-link" href="/?room=lobby" target="_blank" rel="noopener">Open another tab <svg class="link-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 12 8-8M4 4h8v8"/></svg></a>
+            </section>
+          </aside>
+
+          <section class="conversation" aria-labelledby="conversationTitle">
+            <header class="conversation-header">
+              <div><p class="small-label">THE SHARED SPACE</p><h2 id="conversationTitle">The conversation</h2></div>
+              <span id="demoBadge" class="demo-badge"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg></span> Demo replies on</span>
+            </header>
+            <div id="messages" data-testid="messages" class="messages" role="log" aria-label="Messages" aria-live="polite" aria-relevant="additions" tabindex="0">
+              <div id="emptyState" class="empty-state">
+                <span class="empty-illustration" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="M17 20h42v29H36L22 61V49h-5V20Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M29 30h19M29 38h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m64 13 3-6m2 14 7-1M11 59l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <h3>A fresh start.</h3>
+                <p>Every good conversation starts with one message.<br>Say hello to your room.</p>
+              </div>
+              <div id="messageList" class="message-list"></div>
+            </div>
+            <div class="composer-area">
+              <button id="newMessages" class="new-messages" type="button" hidden>New messages <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m-4-4 4 4 4-4"/></svg></button>
+              <p id="chatError" class="form-error chat-error" role="alert" hidden></p>
+              <form id="composerForm" class="composer-form">
+                <label class="sr-only" for="composer">Your message</label>
+                <textarea id="composer" data-testid="composer" name="message" placeholder="Say something good…" rows="1" maxlength="2000" aria-describedby="composerHint" disabled></textarea>
+                <button id="send" data-testid="send" class="send-button" type="submit" aria-label="Send message" disabled><span class="button-spinner" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-5 14-3-6-6-1Zm6 1 8-8"/></svg></button>
+              </form>
+              <div id="composerHint" class="composer-hint"><span>Enter to send <span aria-hidden="true">·</span> Shift + Enter for a new line</span><span class="received-note">A little kindness goes a long way.</span></div>
+            </div>
+          </section>
+        </section>
+      </main>
+      <footer class="site-footer"><span>A small space for real conversation.</span><span>Lita chat <span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 12 8-8M4 4h8v8"/></svg></span></span></footer>
+    </div>
+
+    <dialog id="profileEditor" class="profile-dialog" aria-labelledby="profileEditTitle">
+      <div class="dialog-panel">
+        <button id="profileEditClose" class="icon-button dialog-close" type="button" aria-label="Close profile editor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+        <p class="eyebrow">MAKE IT YOURS</p><h2 id="profileEditTitle">A little about you.</h2>
+        <p class="dialog-description">Your profile travels with your messages.</p>
+        <form id="profileForm">
+          <div class="avatar-editor">
+            <span id="profileAvatarPreview" data-testid="profile-avatar-preview" class="avatar avatar-extra-large" aria-hidden="true"></span>
+            <div class="avatar-controls">
+              <span class="form-label">Your avatar</span>
+              <div class="avatar-actions"><input id="profileAvatar" data-testid="profile-avatar" class="sr-only avatar-file" type="file" accept="image/png,image/jpeg,image/webp"><label for="profileAvatar" class="text-link file-label">Choose a photo</label><span aria-hidden="true">·</span><button id="resetAvatar" class="text-link" type="button">Use initials</button></div>
+              <div id="avatarColors" class="avatar-colors" aria-label="Initials avatar colors">
+                <button type="button" class="avatar-color peach" data-color="#f3a286" aria-label="Use peach initials avatar" aria-pressed="false"></button>
+                <button type="button" class="avatar-color sage" data-color="#c6d6be" aria-label="Use sage initials avatar" aria-pressed="false"></button>
+                <button type="button" class="avatar-color blue" data-color="#b9cddd" aria-label="Use blue initials avatar" aria-pressed="false"></button>
+                <button type="button" class="avatar-color lilac" data-color="#d4c3df" aria-label="Use lilac initials avatar" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+          <div class="form-field"><span class="form-label">Display name</span><p id="profileEditName" class="profile-name-readonly"></p><p class="field-help">Switch user to choose a different name.</p></div>
+          <div class="form-field"><label for="profileBio">About you <span id="bioCount" class="label-optional">0 / 160</span></label><textarea id="profileBio" data-testid="profile-bio" name="bio" maxlength="160" rows="3" placeholder="A few words, a favorite thing, a good conversation starter."></textarea></div>
+          <div class="form-field"><label for="profileLocation">Location <span class="label-optional">optional</span></label><input id="profileLocation" data-testid="profile-location" name="location" type="text" maxlength="60" autocomplete="off" placeholder="Somewhere you call home"></div>
+          <p id="profileError" class="form-error" role="alert" hidden></p>
+          <p id="profileStatus" class="form-status" role="status" aria-live="polite"></p>
+          <button id="profileSave" data-testid="profile-save" class="button button-primary profile-save" type="submit"><span class="button-spinner" aria-hidden="true"></span><span>Save profile</span><svg class="button-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg></button>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog id="profileViewer" class="profile-dialog profile-viewer" aria-labelledby="profileViewName">
+      <div class="dialog-panel">
+        <button id="profileViewClose" class="icon-button dialog-close" type="button" aria-label="Close profile"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+        <p class="eyebrow">NICE TO MEET YOU</p>
+        <span id="profileViewAvatar" class="avatar avatar-extra-large" aria-hidden="true"></span>
+        <h2 id="profileViewName" data-testid="profile-view-name"></h2>
+        <p id="profileViewBio" data-testid="profile-view-bio" class="profile-view-bio"></p>
+        <p id="profileViewLocation" data-testid="profile-view-location" class="profile-view-location" hidden></p>
+        <button id="profileViewEdit" class="button button-secondary" type="button" hidden>Edit your profile</button>
+      </div>
+    </dialog>
+  </body>
+</html>
