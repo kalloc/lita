@@ -1,0 +1,23 @@
+{
+  "name": "@lita/web-chat-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A real authenticated Lita duplex web chat with profiles and no acknowledgments",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "@lita/protocol": "file:../../libs/js",
+    "esbuild": "0.28.2",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "playwright": "1.65.2"
+  }
+}

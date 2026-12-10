@@ -1,5 +1,15 @@
 # Exchange examples
 
+## Runnable web chat
+
+[web-chat/](web-chat/README.md) is a real browser application using the JavaScript
+SDK over a JSON WebSocket. Sign in with a display name to receive a signed token,
+join a room, and send/receive messages through one duplex update with
+`ackMode: "none"`. Profiles include an avatar, name, bio, and location; reads and
+edits also use Lita. It includes a local optional responder, multiple-user room
+exchange, real socket tests, and Chromium checks. Start with `npm ci && npm start`
+in that directory.
+
 ## Session profile 0.6
 
 [session/](session/README.md) contains ten executable examples of schema selection

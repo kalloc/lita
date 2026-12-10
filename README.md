@@ -15,13 +15,15 @@ GraphQL is [transport-agnostic](https://graphql.org/learn/response/), supports [
 - **One agreed schema.** Pin the contract by content hash once per session, skip discovery when cached, and enforce explicit anonymous or authenticated role grants.
 - **Composable processing.** Selection, filtering, and transformation pipelines are a design goal; their textual DSL and executor are still planned.
 
-The Go, JavaScript/TypeScript, and Python SDKs implement the codecs and session rules. Application execution, generated adapters, and network bindings remain [next work](#next-work); the [SDK contract](libs/SDK_CONTRACT.md) defines the implemented boundary.
+The Go, JavaScript/TypeScript, and Python SDKs implement the codecs and session rules. The [web chat](examples/web-chat/README.md) connects the JavaScript SDK to real application handlers through a small WebSocket adapter. General-purpose execution, generated adapters, and reusable network bindings remain [next work](#next-work); the [SDK contract](libs/SDK_CONTRACT.md) defines the implemented core boundary.
 
 ## Protocol and SDKs
 
 The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER_ADAPTER.md), [named JSON representation](spec/JSON_0_6.md), and [binary profile without key names](spec/NUMERIC_WIRE.md) define the project. JSON uses ordinary dictionaries with schema names and projection aliases. MessagePack maps have numeric keys; names are not transmitted through a hidden dictionary. A generic binary decoder parses that structure without a model, and the [selection plan](spec/NUMERIC_PROJECTIONS.md) restores the selected data's names. The representations share value semantics, logical events, and lifecycle; [transport bindings](spec/TRANSPORTS.md) define channel behavior.
 
-[libs/](libs/README.md) contains three compatible SDKs with a standard MessagePack codec and a schema-aware `JSONSession` encoder/decoder. They preserve exact types, bind descriptors and projections, enforce roles, validate session/stream lifecycle, and provide incremental binary and NDJSON framing. Three shared cross-language corpora, individual launchers, and a unified run with real Chromium verify these paths. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). Application handlers perform reads and writes after successful validation; the database executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
+[libs/](libs/README.md) contains three compatible SDKs with a standard MessagePack codec and a schema-aware `JSONSession` encoder/decoder. They preserve exact types, bind descriptors and projections, enforce roles, validate session/stream lifecycle, and provide incremental binary and NDJSON framing. Three shared cross-language corpora, individual launchers, and a unified run with real Chromium verify these paths. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). Application handlers perform reads and writes after successful validation; the database executor, DSL parser, server adapter generator, and general-purpose network bindings are not yet implemented.
+
+The runnable [web chat example](examples/web-chat/README.md) provides name-based token issuance, an authenticated duplex message stream without ACK/NACK, shared rooms, optional local replies, and profiles with avatars, bios, and locations. Profile reads and edits travel over the same Lita connection. It includes real socket integration tests and desktop/mobile Chromium checks. Run `npm ci && npm start` in `examples/web-chat`.
 
 [Binary exchange examples](examples/binary/README.md) include complete order and chat requests/responses, framed byte streams, individual WebSocket payloads, hex dumps, a local reader/replayer, and verification through all three SDKs.
 
@@ -141,6 +143,7 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
 | [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
+| [examples/web-chat/README.md](examples/web-chat/README.md) | Runnable authenticated duplex chat, profiles with avatars, startup instructions, and real socket/browser tests |
 | [examples/binary/README.md](examples/binary/README.md) | Binary order/chat captures, framing, WebSocket payloads, regeneration, and cross-language checks |
 | [examples/session/README.md](examples/session/README.md) | Profile 0.6 JSON/NDJSON and binary examples for discovery, authorization, anonymous access, reads, updates, and unions |
 | [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
