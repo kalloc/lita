@@ -10,7 +10,10 @@ from .session import Operation, OperationTracker
 from .auth import JWTVerifier, Principal, TrustedKey
 from .schema import Descriptor
 from .protocol import ProtocolSession
-from .events_v06 import discover, discovered, auth, authenticated, auth_error, update, input_packet, input_end, ack, nack, variant
+from .events_v06 import (
+    discover, discovered, connect, connected, session_query, session_update,
+    auth, authenticated, auth_error, update, input_packet, input_end, ack, nack, variant,
+)
 
 encode = encode_value
 decode = decode_value
@@ -24,6 +27,7 @@ __all__ = [
     "field", "branch", "query", "source_query", "FrameDecoder", "encode_frame", "encode_frames",
     "iter_frames", "Operation", "OperationTracker",
     "Descriptor", "ProtocolSession", "TrustedKey", "Principal", "JWTVerifier",
-    "discover", "discovered", "auth", "authenticated", "auth_error", "update",
+    "discover", "discovered", "connect", "connected", "session_query", "session_update",
+    "auth", "authenticated", "auth_error", "update",
     "input_packet", "input_end", "ack", "nack", "variant",
 ]

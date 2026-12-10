@@ -125,11 +125,12 @@ class SessionOperation {
   }
 }
 
-/** Transport-neutral discovery/auth gate and multiplexed profile 0.6 tracker. */
+/** Transport-neutral schema negotiation/auth gate and profile 0.6 tracker. */
 export class ProtocolSession {
   #queue = Promise.resolve(); #operations = new Map(); #used = new Set(); #verifier;
   #controlId; #contract; #authAttempted = false; #dataStarted = false; #pendingPrincipal = null; #principal = null;
-  #roles = []; #now; #packetCount = 0; #descriptor; #state = 'new';
+  #connectionHash; #pendingDiscovery = null; #discoveryIds = new Set();
+  #roles = []; #now; #packetCount = 0; #descriptor; #state = 'new'; #finished = false;
   constructor({ profile = '0.6', side = 'server', descriptor, keys = [], now = () => Math.floor(Date.now() / 1000), leeway = 0 } = {}) {
     ensure(profile === '0.6', 'ProtocolSession requires profile 0.6');
     ensure(side === 'server' || side === 'client', 'session side must be server or client'); this.side = side;
@@ -140,7 +141,7 @@ export class ProtocolSession {
     if (side === 'server' && this.#descriptor.auth.algorithms.length) {
       this.#verifier = new JwtVerifier({ ...this.#descriptor.auth, keys, roles: this.#descriptor.roleNames, leeway });
       ensure(this.#descriptor.auth.algorithms.every(algorithm => this.#verifier.algorithms.includes(algorithm)) &&
-        this.#verifier.algorithms.every(algorithm => this.#descriptor.auth.algorithms.includes(algorithm)), 'trusted key algorithms do not match discovery');
+        this.#verifier.algorithms.every(algorithm => this.#descriptor.auth.algorithms.includes(algorithm)), 'trusted key algorithms do not match the configured schema');
     }
   }
   get state() { return this.#state; }
@@ -151,11 +152,11 @@ export class ProtocolSession {
   get activeOperations() { return this.#operations.size; }
   get contract() { return this.#contract && Uint8Array.from(this.#contract); }
   reservePacket() { ensure(this.#packetCount < 100000, 'session input packet budget exceeded'); this.#packetCount++; }
-  validNow() {
+  validNow(principal = this.#principal) {
     const now = this.#now(); integer(now, 0, MAX_SAFE, 'current time');
-    if (this.#principal) {
-      if (this.#verifier) this.#verifier.validAt(this.#principal, now);
-      else ensure(now < this.#principal.expiresAt + this.leeway, 'authenticated session has expired');
+    if (principal) {
+      if (this.#verifier) this.#verifier.validAt(principal, now);
+      else ensure(now < principal.expiresAt + this.leeway, 'authenticated session has expired');
     }
     return now;
   }
@@ -165,6 +166,7 @@ export class ProtocolSession {
     try { bytes = this.codec.encode(event); } catch (error) { snapshotError = error; }
     const pending = this.#queue.then(async () => {
       ensure(this.#state !== 'failed', 'session has failed');
+      ensure(!this.#finished, 'session is finished');
       if (snapshotError) throw snapshotError;
       const owned = this.codec.decodeEvent(bytes, direction);
       ensure(direction === 'client' || direction === 'server', 'invalid event direction');
@@ -172,24 +174,73 @@ export class ProtocolSession {
     }).catch(error => { this.#state = 'failed'; throw error; });
     this.#queue = pending.catch(() => {}); return pending;
   }
+  bindContract(controlId, requestedHash, acceptedHash) {
+    // Transport headers record a completed negotiation. Own both values before
+    // awaiting the queue, then apply both halves as one queued transaction.
+    let requestBytes, responseBytes, snapshotError;
+    try {
+      requestBytes = this.codec.encode(new Map([[1, Op.CONNECT], [2, controlId], [3, 0], [24, requestedHash]]));
+      responseBytes = this.codec.encode(new Map([[1, Op.CONNECTED], [2, controlId], [3, 0], [24, acceptedHash]]));
+    } catch (error) { snapshotError = error; }
+    const pending = this.#queue.then(async () => {
+      ensure(this.#state !== 'failed', 'session has failed');
+      ensure(!this.#finished, 'session is finished');
+      if (snapshotError) throw snapshotError;
+      const request = this.codec.decodeEvent(requestBytes, 'client');
+      const response = this.codec.decodeEvent(responseBytes, 'server');
+      await this.#accept('client', request);
+      return this.#accept('server', response);
+    }).catch(error => { this.#state = 'failed'; throw error; });
+    this.#queue = pending.catch(() => {}); return pending;
+  }
+  async #validateContract(requested) {
+    ensure(this.#descriptor, 'schema negotiation requires a local descriptor');
+    const fingerprint = await this.#descriptor.fingerprint();
+    ensure(sameBytes(fingerprint, requested), 'requested schema differs from the local descriptor');
+    return fingerprint;
+  }
   async #accept(direction, event) {
     const op = event.get(1), id = event.get(2);
     if (op === Op.DISCOVER) {
-      ensure(this.#state === 'new', 'discovery must be the first event'); this.#controlId = id; this.#state = 'discovering'; return this.#state;
+      ensure(['new', 'negotiated', 'ready'].includes(this.#state) && !this.#pendingDiscovery, 'discovery is not allowed now');
+      ensure(id !== this.#controlId && !this.#used.has(id) && !this.#discoveryIds.has(id), 'discovery ID was already used');
+      ensure(this.#discoveryIds.size < 64, 'session discovery budget exceeded');
+      this.#discoveryIds.add(id); this.#pendingDiscovery = { id, requested: event.get(24) };
+      if (this.#state === 'new') this.#state = 'discovering';
+      if (this.side === 'server' && event.has(24)) await this.#validateContract(event.get(24));
+      return this.#state;
     }
     if (op === Op.DISCOVERED) {
-      ensure(this.#state === 'discovering' && id === this.#controlId, 'unexpected discovery response');
+      ensure(this.#pendingDiscovery?.id === id, 'unexpected discovery response');
       const discovered = new Descriptor(event.get(19)), fingerprint = await discovered.fingerprint();
       ensure(sameBytes(fingerprint, event.get(24)), 'discovery fingerprint mismatch');
-      if (this.#descriptor) ensure(sameBytes(await this.#descriptor.fingerprint(), fingerprint), 'discovery differs from configured descriptor');
-      if (this.side === 'client') this.#descriptor = discovered;
-      this.#contract = fingerprint; this.#roles = [...this.#descriptor.auth.anonymousRoles];
-      this.#state = this.#descriptor.auth.required ? 'discovered' : 'ready'; return this.#state;
+      if (this.#pendingDiscovery.requested) ensure(sameBytes(this.#pendingDiscovery.requested, fingerprint), 'discovery differs from the requested schema');
+      if (this.side === 'server') ensure(sameBytes(await this.#descriptor.fingerprint(), fingerprint), 'discovery differs from configured descriptor');
+      if (this.side === 'client' && !this.#contract) this.#descriptor = discovered;
+      this.#pendingDiscovery = null;
+      if (!this.#contract) this.#state = 'new';
+      return this.#state;
+    }
+    if (op === Op.CONNECT) {
+      ensure(this.#state === 'new' && !this.#pendingDiscovery, 'connection negotiation is not allowed now');
+      ensure(!this.#discoveryIds.has(id) && !this.#used.has(id), 'connection control ID was already used');
+      this.#controlId = id; this.#connectionHash = event.get(24); this.#state = 'connecting';
+      await this.#validateContract(this.#connectionHash);
+      return this.#state;
+    }
+    if (op === Op.CONNECTED) {
+      ensure(this.#state === 'connecting' && id === this.#controlId, 'unexpected connection response');
+      ensure(sameBytes(this.#connectionHash, event.get(24)), 'accepted schema differs from the requested schema');
+      this.#contract = await this.#validateContract(event.get(24));
+      this.#connectionHash = undefined;
+      this.#roles = [...this.#descriptor.auth.anonymousRoles];
+      this.#state = this.#descriptor.auth.required ? 'negotiated' : 'ready';
+      return this.#state;
     }
     if ([Op.AUTH, Op.AUTHENTICATED, Op.AUTH_ERROR].includes(op)) {
-      ensure(id === this.#controlId, 'authentication must use the discovery control ID');
+      ensure(id === this.#controlId, 'authentication must use the connection control ID');
       if (op === Op.AUTH) {
-        ensure((this.#state === 'discovered' || this.#state === 'ready') && !this.#authAttempted && !this.#dataStarted, 'authentication is not allowed now');
+        ensure((this.#state === 'negotiated' || this.#state === 'ready') && !this.#pendingDiscovery && !this.#authAttempted && !this.#dataStarted, 'authentication is not allowed now');
         ensure(this.#descriptor.auth.algorithms.length > 0, 'authorization is disabled'); this.#authAttempted = true; this.#state = 'authenticating';
         if (this.side === 'server') this.#pendingPrincipal = await this.#verifier.verify(event.get(20), this.#now());
       } else {
@@ -200,18 +251,22 @@ export class ProtocolSession {
         if (this.side === 'server') {
           ensure(principal.subject === this.#pendingPrincipal.subject && principal.expiresAt === this.#pendingPrincipal.expiresAt &&
             JSON.stringify(principal.roles) === JSON.stringify(this.#pendingPrincipal.roles), 'principal differs from the verified JWT');
+          this.validNow(this.#pendingPrincipal);
           this.#principal = this.#pendingPrincipal;
-        } else this.#principal = Object.freeze({ ...principal, roles: Object.freeze(principal.roles) });
+        } else {
+          this.validNow(principal);
+          this.#principal = Object.freeze({ ...principal, roles: Object.freeze(principal.roles) });
+        }
         this.#pendingPrincipal = null; this.#roles = [...principal.roles]; this.#state = 'ready';
       }
       return this.#state;
     }
-    ensure(this.#state === 'ready', 'data operations require completed discovery and configured authorization');
-    ensure(id !== this.#controlId, 'control ID cannot identify a data operation');
+    ensure(this.#state === 'ready', 'data operations require completed schema negotiation and configured authorization');
+    ensure(id !== this.#controlId && !this.#discoveryIds.has(id), 'control or discovery ID cannot identify a data operation');
     if (op === Op.QUERY || op === Op.UPDATE) {
       this.validNow(); ensure(!this.#used.has(id), 'operation IDs cannot be reused');
       ensure(this.#used.size < 4096 && this.#operations.size < 64, 'session operation budget exceeded');
-      ensure(sameBytes(event.get(4).get(2), this.#contract), 'operation contract fingerprint mismatch');
+      if (event.get(4).has(2)) ensure(sameBytes(event.get(4).get(2), this.#contract), 'operation contract fingerprint mismatch');
       const plans = this.#descriptor.bind(event, this.#roles), operation = new SessionOperation(event, plans, this);
       this.#operations.set(id, operation); this.#used.add(id); this.#dataStarted = true;
     } else {
@@ -229,9 +284,19 @@ export class ProtocolSession {
   activeDescendants(requestId, streamId) {
     const operation = this.#operations.get(requestId); ensure(operation, 'unknown active operation'); return operation.activeDescendants(streamId);
   }
-  async finish() {
-    await this.#queue;
-    if (this.#state !== 'ready' || this.#operations.size !== 0) { this.#state = 'failed'; fail('incomplete', 'session ended before discovery/authentication or operations completed'); }
-    return this.#state;
+  finish() {
+    // EOF is a queued operation too: earlier accepts must finish, and later
+    // accepts/header bindings must observe the closed session.
+    const pending = this.#queue.then(() => {
+      ensure(this.#state !== 'failed', 'session has failed');
+      ensure(!this.#finished, 'session is already finished');
+      const metadataOnly = this.#state === 'new' && this.#discoveryIds.size > 0;
+      if ((!metadataOnly && this.#state !== 'ready') || this.#operations.size !== 0 || this.#pendingDiscovery) {
+        fail('incomplete', 'session ended before schema negotiation, authentication, discovery or operations completed');
+      }
+      this.#finished = true;
+      return this.#state;
+    }).catch(error => { this.#state = 'failed'; throw error; });
+    this.#queue = pending.catch(() => {}); return pending;
   }
 }

@@ -35,22 +35,45 @@ test('duplex view separates input field IDs from projected output slots', () => 
 });
 
 test('readable discovery explains anonymous and disabled policies with explicit grants', () => {
-  const anonymous = exchange('anonymous-read').timeline;
-  const descriptor = anonymous.find(row => row.op === 23).descriptor;
+  const anonymousExchange = exchange('anonymous-read'), anonymous = anonymousExchange.timeline;
+  const descriptor = anonymousExchange.schema.descriptor;
   assert.equal(descriptor.auth.required, false);
   assert.deepEqual(descriptor.auth.anonymousRoles, ['guest']);
+  assert.equal(anonymousExchange.schema.source, 'client-cache');
+  assert.equal(anonymous.some(row => row.op === 2 || row.op === 23), false);
+  assert(anonymous.filter(row => row.op === 5 || row.op === 28).every(row => !Object.hasOwn(row, 'descriptor')));
   assert.equal(anonymous.some(row => row.op === 3), false);
   assert.deepEqual(descriptor.roles.find(role => role.name === 'admin').grants,
     [{ entityId: 0, entity: '*', modeCodes: [0], modes: ['*'] }]);
   const menu = anonymous.find(row => row.op === 17).data;
   assert.deepEqual(menu, [{ id: 'margherita', name: 'Margherita', price_minor: { $type: 'i64', value: '99000' } }]);
-  const silent = exchange('silent-update').timeline;
-  const disabled = silent.find(row => row.op === 23).descriptor;
+  const silentExchange = exchange('silent-update'), silent = silentExchange.timeline;
+  const disabled = silentExchange.schema.descriptor;
   assert.deepEqual(disabled.auth.algorithms, []);
   assert.deepEqual(disabled.auth.anonymousRoles, ['ingest']);
   assert.equal(silent.find(row => row.op === 4).ackMode, 'none');
   assert.equal(silent.find(row => row.op === 17).data, null);
   assert.equal(silent.some(row => [3, 26, 27].includes(row.op)), false);
+});
+
+test('cold discovery and header selection are separate from compact application requests', () => {
+  const cold = exchange('discovery-read');
+  assert.equal(cold.schema.source, 'discovery');
+  assert.equal(cold.schema.selection, 'connect');
+  assert.deepEqual(cold.timeline.slice(0, 4).map(row => row.op), [2, 23, 5, 28]);
+  assert.equal(cold.timeline[1].contractHex, cold.schema.hash);
+  assert.notEqual(cold.timeline[0].requestId, cold.timeline[2].requestId);
+  const header = exchange('header-read');
+  assert.equal(header.schema.source, 'client-cache');
+  assert.equal(header.schema.selection, 'transport-headers');
+  assert.equal(header.binding.requested, header.schema.hash);
+  assert.equal(header.binding.accepted, header.schema.hash);
+  assert.equal(header.timeline.some(row => [2, 23, 5, 28].includes(row.op)), false);
+  for (const name of Object.keys(corpus.examples)) {
+    for (const row of exchange(name).timeline.filter(item => item.op === 1 || item.op === 4)) {
+      assert.equal(Object.hasOwn(row.select, 'contractHex'), false, `${name} repeats its schema hash`);
+    }
+  }
 });
 
 test('JWT view preserves roles while unary results recover enums and selected field names', () => {

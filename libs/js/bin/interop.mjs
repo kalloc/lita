@@ -20,6 +20,7 @@ async function execute(command) {
       const session = new ProtocolSession({ profile: command.profile ?? '0.6', side: command.side ?? 'server',
         descriptor: command.descriptor === undefined ? undefined : fromTagged(command.descriptor),
         keys: (command.keys ?? []).map(key => ({ ...key, key: fromHex(key.key) })), now: () => now, leeway: command.leeway ?? 0 });
+      if (command.binding) await session.bindContract(command.binding.control_id, fromHex(command.binding.requested), fromHex(command.binding.accepted));
       for (const step of command.steps) { if (step.now !== undefined) now = step.now; await session.accept(step.direction, fromTagged(step.event)); }
       if (command.finish ?? true) await session.finish();
       return { ok: true, state: session.state, active_operations: session.activeOperations, subject: session.subject, roles: session.roles };

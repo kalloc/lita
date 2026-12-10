@@ -24,7 +24,14 @@ async function main() {
   }
   const server = new ProtocolSession({ side: 'server', descriptor: fromTagged(manifest.descriptor),
     keys: manifest.keys.map(key => ({ ...key, key: fromHex(key.key) })), now: () => manifest.clock });
-  const client = new ProtocolSession({ side: 'client', now: () => manifest.clock });
+  if (typeof manifest.clientCached !== 'boolean') throw new Error('Manifest must declare whether the client has a cached schema');
+  const client = new ProtocolSession({ side: 'client', now: () => manifest.clock,
+    ...(manifest.clientCached ? { descriptor: fromTagged(manifest.descriptor) } : {}) });
+  if (manifest.binding) {
+    const { control_id: id, requested, accepted } = manifest.binding;
+    await server.bindContract(id, fromHex(requested), fromHex(accepted));
+    await client.bindContract(id, fromHex(requested), fromHex(accepted));
+  }
   const offsets = { client: 8, server: 8 }, counts = { client: 0, server: 0 };
   for (const entry of manifest.timeline) {
     const bytes = captures[entry.direction];

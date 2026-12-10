@@ -2,6 +2,13 @@
 
 **Status:** numeric AST format `1` is implemented in the [SDKs for Go, JavaScript/TypeScript, and Python](../libs/README.md), 2026-12-09. The SDKs default to MessagePack wire **0.5**; source profile **0.4** is selected explicitly. The exact prefix, WebSocket subprotocol, media type, and validation rules are specified in [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md). The historical `lita/query-ast/0.5` experiment and its limited measurement adapter are preserved separately; the executor is not implemented.
 
+This document describes standalone **0.5** ASTs and their historical measurements.
+New [0.6 sessions](PROTOCOL_0_6.md) select a descriptor by hash at connection
+establishment, bind IDs and values against that descriptor, and may omit the
+repeated AST hash. Discovery is optional when a client already has the descriptor;
+[SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines that revised session contract.
+The 0.5 encoding and measured sizes below remain unchanged.
+
 ## What Changes
 
 A binary query transmits the numbers of APIs, methods, arguments, and selected fields. It contains no DSL source string. The generic SDK accepts a numeric tree and provides helpers to construct it. The historical measurement adapter additionally accepts a named tree and converts it to a numeric tree using its descriptor; this model binding is not part of the generic SDK.

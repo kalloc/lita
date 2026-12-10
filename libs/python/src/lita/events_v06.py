@@ -3,10 +3,11 @@ from .codec import validate_value
 from .events import _REQUEST_ID, _error, _query_select, _record, _uint, stream_references, validate_event
 from .types import LitaError
 
-_FIELDS = {2: (set(), set()), 23: ({19, 24}, set()), 3: ({20}, set()),
+_FIELDS = {1: ({4}, {5}), 2: (set(), {24}), 23: ({19, 24}, set()), 3: ({20}, set()),
            24: ({21}, set()), 25: ({10}, set()), 4: ({4, 22}, {5, 9}),
+           5: ({24}, set()), 28: ({24}, set()),
            34: ({23, 9}, set()), 35: ({23}, set()), 26: ({23}, set()), 27: ({23, 10}, set())}
-_CLIENT = {2, 3, 4, 34, 35}
+_CLIENT = {1, 2, 3, 4, 5, 34, 35}
 _MISSING = object()
 
 
@@ -18,6 +19,12 @@ def string(value, label):
 def string_array(value, label):
     if type(value) is not list or any(type(item) is not str or not item for item in value) or len(set(value)) != len(value):
         raise LitaError(f"invalid {label}")
+
+
+def contract_hash(value):
+    if not isinstance(value, (bytes, bytearray, memoryview)) or len(bytes(value)) != 32:
+        raise LitaError("contract must be bin32")
+    return bytes(value)
 
 
 def validate_event_v06(event, direction=None):
@@ -32,8 +39,8 @@ def validate_event_v06(event, direction=None):
     if type(event[2]) is not str or not _REQUEST_ID.fullmatch(event[2]):
         raise LitaError("invalid requestId")
     _uint(event[3], name="seq")
-    if op in (2, 23, 4) and event[3] != 0:
-        raise LitaError("discover/discovered/update require seq0")
+    if op in (1, 2, 23, 4, 5, 28) and event[3] != 0:
+        raise LitaError("query/update/discovery/connection events require seq0")
     if op in (3, 24, 25) and event[3] != 1:
         raise LitaError("authentication control events require seq1")
     if direction is not None and (direction not in ("client", "server") or (op in _CLIENT) != (direction == "client")):
@@ -42,11 +49,11 @@ def validate_event_v06(event, direction=None):
         raise LitaError("meta must be a numeric map")
     if any(stream_references(event)):
         raise LitaError("StreamRef is allowed only in result/item data")
+    if 24 in event:
+        contract_hash(event[24])
     if op == 23:
         if type(event[19]) is not dict:
             raise LitaError("descriptor must be a numeric map")
-        if not isinstance(event[24], (bytes, bytearray, memoryview)) or len(event[24]) != 32:
-            raise LitaError("contract must be bin32")
     elif op == 3:
         string(event[20], "token")
         if len(event[20]) > 16384 or not event[20].isascii():
@@ -58,11 +65,16 @@ def validate_event_v06(event, direction=None):
         _uint(event[21][3], name="expiresAt")
     elif op in (25, 27):
         _error(event[10])
-    if op == 4:
-        _query_select(event[4], "0.5", allow_empty=True)
-        if len(event[4][3]) != 1:
-            raise LitaError("update requires exactly one branch")
-        _uint(event[22], 2, name="ackMode")
+    if op in (1, 4):
+        _record(event[4], {1, 3}, {2}, "session AST select")
+        # Profile 0.6 pins the contract during negotiation. Reuse the legacy
+        # structural validator without inserting the hash into the wire value.
+        selected = {2: bytes(32), **event[4]}
+        _query_select(selected, "0.5", allow_empty=op == 4)
+        if op == 4:
+            if len(event[4][3]) != 1:
+                raise LitaError("update requires exactly one branch")
+            _uint(event[22], 2, name="ackMode")
         if 5 in event:
             _record(event[5], set(), {1}, "options")
             if 1 in event[5]:
@@ -76,14 +88,36 @@ def _event(op, request_id, seq, fields=None):
     return validate_event({1: op, 2: request_id, 3: seq, **(fields or {})}, "0.6")
 
 
-def discover(request_id="discovery"):
-    return _event(2, request_id, 0)
+def discover(request_id="discovery", requested_hash=None):
+    return _event(2, request_id, 0, {} if requested_hash is None else {24: contract_hash(requested_hash)})
 
 
 def discovered(request_id, descriptor):
     from .schema import Descriptor
     model = descriptor if isinstance(descriptor, Descriptor) else Descriptor(descriptor)
     return _event(23, request_id, 0, {19: model.document, 24: model.contract})
+
+
+def connect(request_id, requested_hash):
+    return _event(5, request_id, 0, {24: contract_hash(requested_hash)})
+
+
+def connected(request_id, accepted_hash):
+    return _event(28, request_id, 0, {24: contract_hash(accepted_hash)})
+
+
+def session_query(request_id, branches, flow=0):
+    value = {4: {1: 1, 3: branches}}
+    if flow != 0 or type(flow) is not int:
+        value[5] = {1: flow}
+    return _event(1, request_id, 0, value)
+
+
+def session_update(request_id, selected_branch, ack_mode=0, data=_MISSING, flow=0):
+    value = {4: {1: 1, 3: [selected_branch]}, 22: ack_mode, 5: {1: flow}}
+    if data is not _MISSING:
+        value[9] = data
+    return _event(4, request_id, 0, value)
 
 
 def auth(request_id, token):
@@ -100,6 +134,8 @@ def auth_error(request_id, error):
 
 
 def update(request_id, contract_hash, selected_branch, ack_mode=0, data=_MISSING, flow=0):
+    if not isinstance(contract_hash, (bytes, bytearray, memoryview)):
+        raise LitaError("contract_hash must be bytes-like")
     value = {4: {1: 1, 2: bytes(contract_hash), 3: [selected_branch]}, 22: ack_mode, 5: {1: flow}}
     if data is not _MISSING:
         value[9] = data

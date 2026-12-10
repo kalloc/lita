@@ -14,7 +14,7 @@ export class U64 { readonly value: bigint; constructor(value: number | bigint); 
 export class BigInteger { readonly value: bigint; constructor(value: number | bigint); }
 export class Decimal { readonly exponent: number; readonly coefficient: bigint; constructor(exponent: number, coefficient: number | bigint); }
 export class Float64 { readonly value: number; constructor(value: number); }
-export const Op: Readonly<{ QUERY: 1; DISCOVER: 2; AUTH: 3; UPDATE: 4; START: 16; RESULT: 17; ERROR: 18; STREAM_ITEM: 19; STREAM_END: 20; COMPLETE: 21; REJECT: 22; DISCOVERED: 23; AUTHENTICATED: 24; AUTH_ERROR: 25; ACK: 26; NACK: 27; CREDIT: 32; CANCEL: 33; INPUT: 34; INPUT_END: 35 }>;
+export const Op: Readonly<{ QUERY: 1; DISCOVER: 2; AUTH: 3; UPDATE: 4; CONNECT: 5; START: 16; RESULT: 17; ERROR: 18; STREAM_ITEM: 19; STREAM_END: 20; COMPLETE: 21; REJECT: 22; DISCOVERED: 23; AUTHENTICATED: 24; AUTH_ERROR: 25; ACK: 26; NACK: 27; CONNECTED: 28; CREDIT: 32; CANCEL: 33; INPUT: 34; INPUT_END: 35 }>;
 export function profileInfo(profile?: Profile): Readonly<{ profile: Profile; prefix: Uint8Array; subprotocol: string; mediaType: string }>;
 export class Codec {
   readonly profile: Profile;
@@ -76,8 +76,14 @@ export class Descriptor {
   authorize(roles: readonly string[], entity: number, mode: 1 | 2): void;
 }
 export function variant(id: number, value: Value): Map<number, Value>;
-export function discover(id: string): Event;
+export function discover(id: string, contractHash?: Uint8Array): Event;
 export function discovered(id: string, descriptor: Descriptor | Map<number, Value>): Promise<Event>;
+export function connect(id: string, contractHash: Uint8Array): Event;
+export function connected(id: string, contractHash: Uint8Array): Event;
+/** Profile 0.6 query using the schema already selected by ProtocolSession. */
+export function sessionQuery(requestId: string, branches: Map<number, Value>[], options?: { flow?: 0 | 1 }): Event;
+/** Profile 0.6 update using the schema already selected by ProtocolSession. */
+export function sessionUpdate(requestId: string, branches: Map<number, Value>[], options?: { flow?: 0 | 1; ackMode?: 0 | 1 | 2; data?: Value }): Event;
 export function auth(id: string, token: string): Event;
 export function authenticated(id: string, principal: Principal): Event;
 export function updateBranch(api: number, method: number, args: Map<number, Value>, selection?: Selection): Map<number, Value>;
@@ -86,7 +92,7 @@ export function input(id: string, seq: number, packetId: number, data: Value): E
 export function inputEnd(id: string, seq: number, lastPacketId: number): Event;
 export function ack(id: string, seq: number, packetId: number): Event;
 export function nack(id: string, seq: number, packetId: number, code: string, message: string, retryable?: boolean): Event;
-export type ProtocolState = 'new' | 'discovering' | 'discovered' | 'authenticating' | 'ready' | 'failed';
+export type ProtocolState = 'new' | 'discovering' | 'connecting' | 'negotiated' | 'authenticating' | 'ready' | 'failed';
 export type ProtocolSessionOptions = {
   profile?: '0.6'; keys?: readonly TrustedKey[]; now?: () => number; leeway?: number;
 } & ({ side?: 'server'; descriptor: Descriptor | Map<number, Value> } | { side: 'client'; descriptor?: Descriptor | Map<number, Value> });
@@ -103,7 +109,9 @@ export class ProtocolSession {
   readonly activeOperations: number;
   constructor(options: ProtocolSessionOptions);
   accept(direction: Direction, event: Event): Promise<ProtocolState>;
+  /** Record a completed transport-header negotiation; neither hash grants authorization. */
+  bindContract(controlId: string, requestedHash: Uint8Array, acceptedHash: Uint8Array): Promise<ProtocolState>;
   summary(requestId: string): Map<number, Value>;
   activeDescendants(requestId: string, streamId: number): number[];
-  finish(): Promise<'ready'>;
+  finish(): Promise<'new' | 'ready'>;
 }

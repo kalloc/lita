@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate deterministic discovery/auth/update fixtures using independent primitives."""
+"""Generate deterministic schema-selection/auth/update fixtures with independent primitives."""
 import argparse
 import base64
 import copy
@@ -138,16 +138,24 @@ def s(value, **extra): return step('server', value, **extra)
 def fingerprint(desc): return hashlib.sha256(pack(desc)).digest()
 
 
+def discovery(desc, requested=False, request='schema'):
+    fields = {'24': fingerprint(desc)} if requested else {}
+    return [c(event(2, request, 0, **fields)),
+            s(event(23, request, 0, **{'19': desc, '24': fingerprint(desc)}))]
+
+
 def handshake(desc, roles=None, alg='HS256'):
-    steps = [c(event(2, 'control', 0)), s(event(23, 'control', 0, **{'19': desc, '24': fingerprint(desc)}))]
+    steps = [c(event(5, 'control', 0, **{'24': fingerprint(desc)})),
+             s(event(28, 'control', 0, **{'24': fingerprint(desc)}))]
     if roles is not None:
         steps += [c(event(3, 'control', 1, **{'20': token(claims(roles), alg)})),
                   s(event(24, 'control', 1, **{'21': {1: 'user-42', 2: roles, 3: NOW + 3600}}))]
     return steps
 
 
-def call(desc, request, method, args, selection, ack=None, data=None, unary=False, flow=0):
-    selected = {1: 1, 2: fingerprint(desc), 3: [{1: 1, 2: method, 3: args, 4: selection}]}
+def call(desc, request, method, args, selection, ack=None, data=None, unary=False, flow=0, with_contract=False):
+    selected = {1: 1, 3: [{1: 1, 2: method, 3: args, 4: selection}]}
+    if with_contract: selected[2] = fingerprint(desc)
     result = event(1 if ack is None else 4, request, 0, **{'4': selected, '5': {1: flow}})
     if ack is not None: result[22] = ack
     if unary: result[9] = data
@@ -170,12 +178,17 @@ def build():
     def command(name, request, ok=True, **expect):
         commands.append({'id': name, 'request': request, 'expect': {'ok': ok, **expect}})
 
-    def session(name, steps, schema=desc, roles=None, ok=True, side='server', finish=True, state='ready', active=0, keys=None):
+    def session(name, steps, schema=desc, roles=None, ok=True, side='server', finish=True, state='ready', active=0, keys=None,
+                client_cached=True, binding=None, expected_roles=None):
         request = {'op': 'protocol_session', 'profile': '0.6', 'side': side, 'descriptor': tag(schema),
                    'keys': (KEYS if schema[5][4] else []) if keys is None else keys, 'now': NOW,
-                   'steps': [{**entry, 'event': tag(entry['event'])} for entry in steps], 'finish': finish}
+                   'steps': [{**entry, 'event': tag(entry['event'])} for entry in steps], 'finish': finish,
+                   'client_cached': client_cached}
+        if side == 'client' and not client_cached: request.pop('descriptor')
+        if binding is not None: request['binding'] = binding
         expect = {'state': state, 'active_operations': active, 'subject': 'user-42' if roles is not None else None,
                   'roles': roles if roles is not None else schema[5][5]} if ok else {}
+        if ok and expected_roles is not None: expect['roles'] = expected_roles
         command('session/' + name, request, ok, **expect)
         return request
 
@@ -248,23 +261,28 @@ def build():
     command('jwt/invalid-leeway', {**jwt_config, 'token': token(), 'leeway': 61}, False)
     command('jwt/short-hmac-key', {**jwt_config, 'token': token(), 'keys': [{'kid': 'hmac-fixture', 'alg': 'HS256', 'key': '01'}]}, False)
 
-    session('anonymous-discovery', handshake(desc))
-    session('required-discovery-pending', handshake(required), schema=required, finish=False, state='discovered')
-    session('required-discovery-eof', handshake(required), schema=required, ok=False)
+    session('anonymous-connect', handshake(desc))
+    session('required-connect-pending', handshake(required), schema=required, finish=False, state='negotiated')
+    session('required-connect-eof', handshake(required), schema=required, ok=False)
     session('required-auth', handshake(required, ['operator']), schema=required, roles=['operator'])
     session('optional-auth', handshake(desc, ['operator']), roles=['operator'])
     session('ed25519-auth', handshake(desc, ['admin'], 'Ed25519'), roles=['admin'])
+    for side in ('server', 'client'):
+        late_auth = handshake(desc, ['operator']); late_auth[-1]['now'] = NOW + 3600
+        session('expired-at-authentication-ack-' + side, late_auth, roles=['operator'], side=side, ok=False)
+        live_auth = handshake(desc, ['operator']); live_auth[-1]['now'] = NOW + 3599
+        session('live-at-authentication-ack-' + side, live_auth, roles=['operator'], side=side)
     session('disabled-auth', handshake(disabled), schema=disabled)
-    bad = handshake(desc); bad[1]['event'][24] = bytes(32)
+    bad = discovery(desc); bad[1]['event'][24] = bytes(32)
     session('wrong-discovery-fingerprint', bad, ok=False)
-    bad = handshake(desc); bad[1]['event'][19] = disabled; bad[1]['event'][24] = fingerprint(disabled)
+    bad = discovery(desc); bad[1]['event'][19] = disabled; bad[1]['event'][24] = fingerprint(disabled)
     session('peer-policy-substitution', bad, ok=False)
     bad = handshake(desc, ['operator']); bad[2]['event'][20] = bad_tokens['signature']
     session('invalid-optional-token-no-fallback', bad, roles=['operator'], ok=False)
     bad = handshake(desc, ['operator']); bad[3]['event'][21][2] = ['admin']
     session('principal-escalation', bad, roles=['operator'], ok=False)
     session('auth-disabled-rejects-token', handshake(disabled) + [c(event(3, 'control', 1, **{'20': token()}))], schema=disabled, ok=False)
-    session('no-discovery', [c(call(desc, 'r', 4, {1: 'kitchen-1', 2: 30}, [1]))], ok=False)
+    session('no-negotiation', [c(call(desc, 'r', 4, {1: 'kitchen-1', 2: 30}, [1]))], ok=False)
     session('required-auth-missing', handshake(required) + [c(call(required, 'r', 4, {1: 'kitchen-1', 2: 30}, [1]))], schema=required, ok=False)
 
     menu = handshake(desc) + [
@@ -450,6 +468,90 @@ def build():
     example('union-payment-read', 'named-union-payment', union_payment, roles=['reader'])
     session('named-union-payment-client', union_payment, roles=['reader'], side='client')
 
+    # Discovery is a reserved metadata method, independent of connection binding.
+    # The client can retrieve a particular content-addressed schema before it
+    # explicitly chooses that version for the connection.
+    cold = discovery(desc) + menu
+    example('discovery-read', 'discovery-then-connect', cold, client_cached=False)
+    session('discovery-then-connect-client', cold, side='client', client_cached=False)
+    by_hash = discovery(desc, requested=True) + menu
+    example('discovery-by-hash', 'discovery-version-then-connect', by_hash, client_cached=False)
+    session('discovery-version-then-connect-client', by_hash, side='client', client_cached=False)
+    header_binding = {'control_id': 'control', 'requested': fingerprint(desc).hex(),
+                      'accepted': fingerprint(desc).hex()}
+    example('header-read', 'header-selected-read', menu[2:], binding=header_binding)
+    session('header-selected-read-client', menu[2:], side='client', binding=header_binding)
+
+    for side in ['server', 'client']:
+        for requested in [False, True]:
+            session(f'discovery-only-{requested}-{side}', discovery(desc, requested=requested), side=side,
+                    client_cached=False, state='new', expected_roles=[])
+        session('discovery-does-not-authorize-' + side, discovery(desc) + menu[2:], side=side,
+                client_cached=False, ok=False)
+        session('no-schema-negotiation-' + side, menu[2:], side=side, ok=False)
+        bad = handshake(desc); bad[0]['event'][24] = bytes(32)
+        session('unknown-schema-hash-' + side, bad, side=side, ok=False)
+        bad = handshake(desc); bad[1]['event'][24] = bytes(32)
+        session('connection-hash-not-echoed-' + side, bad, side=side, ok=False)
+        session('connection-ack-required-' + side, handshake(desc)[:1] + menu[2:], side=side, ok=False)
+        session('connection-incomplete-' + side, handshake(desc)[:1], side=side, ok=False)
+        session('schema-cannot-renegotiate-' + side, menu + handshake(desc), side=side, ok=False)
+        session('discovery-response-unsolicited-' + side, discovery(desc)[1:], side=side, ok=False)
+        session('discovery-overlap-' + side, discovery(desc)[:1] + discovery(desc, request='schema-2')[:1],
+                side=side, ok=False)
+        session('discovery-incomplete-' + side, discovery(desc)[:1], side=side, ok=False)
+        session('connection-during-discovery-' + side, discovery(desc)[:1] + handshake(desc), side=side, ok=False)
+        session('discovery-id-reuse-' + side, discovery(desc) + discovery(desc), side=side, ok=False)
+        session('discovery-connection-id-collision-' + side, handshake(desc) + discovery(desc, request='control'),
+                side=side, ok=False)
+        session('discovery-operation-id-collision-' + side, menu + discovery(desc, request='menu'), side=side, ok=False)
+        session('operation-discovery-id-collision-' + side, discovery(desc) + handshake(desc) + [
+            c(call(desc, 'schema', 4, {1: 'kitchen-1', 2: 30}, [1]))], side=side, ok=False)
+        bad = discovery(desc, requested=True); bad[0]['event'][24] = bytes(32)
+        session('discovery-requested-hash-mismatch-' + side, bad, side=side, ok=False)
+
+        # Metadata calls do not interrupt active data or erase authentication.
+        interleaved = menu[:4] + discovery(desc, requested=True)[:1] + menu[4:] + discovery(desc, requested=True)[1:]
+        session('discovery-during-operation-' + side, interleaved, side=side)
+        session('discovery-preserves-auth-' + side, handshake(desc, ['operator']) + discovery(desc) + unary[4:],
+                side=side, roles=['operator'])
+        session('auth-during-discovery-' + side, handshake(desc) + discovery(desc)[:1] + handshake(desc, ['operator'])[2:],
+                side=side, ok=False)
+        session('bound-discovery-incomplete-' + side, menu + discovery(desc)[:1], side=side, ok=False)
+        session('header-auth-required-' + side, [], schema=required, side=side, finish=False, state='negotiated',
+                binding={**header_binding, 'requested': fingerprint(required).hex(), 'accepted': fingerprint(required).hex()})
+        session('header-does-not-bypass-auth-' + side, menu[2:], schema=required, side=side, ok=False,
+                binding={**header_binding, 'requested': fingerprint(required).hex(), 'accepted': fingerprint(required).hex()})
+        session('header-authenticated-' + side, handshake(required, ['operator'])[2:] + unary[4:], schema=required,
+                side=side, roles=['operator'],
+                binding={**header_binding, 'requested': fingerprint(required).hex(), 'accepted': fingerprint(required).hex()})
+        for key in ['requested', 'accepted']:
+            session('header-mismatch-' + key + '-' + side, menu[2:], side=side, ok=False,
+                    binding={**header_binding, key: bytes(32).hex()})
+        session('header-both-unknown-' + side, menu[2:], side=side, ok=False,
+                binding={**header_binding, 'requested': bytes(32).hex(), 'accepted': bytes(32).hex()})
+        session('header-invalid-control-id-' + side, menu[2:], side=side, ok=False,
+                binding={**header_binding, 'control_id': 'invalid id'})
+        session('header-short-hash-' + side, menu[2:], side=side, ok=False,
+                binding={**header_binding, 'requested': bytes(31).hex()})
+        session('header-cannot-renegotiate-' + side, handshake(desc), side=side, ok=False, binding=header_binding)
+        explicit = copy.deepcopy(menu); explicit[2]['event'][4][2] = fingerprint(desc)
+        session('matching-request-hash-still-accepted-' + side, explicit, side=side)
+
+    session('cached-client-needs-descriptor', menu, side='client', client_cached=False, ok=False)
+    session('cached-client-wrong-descriptor', menu, side='client', schema=disabled, ok=False)
+    session('header-client-needs-descriptor', menu[2:], side='client', client_cached=False,
+            binding=header_binding, ok=False)
+    session('cold-client-can-replace-stale-cache', cold, side='client', schema=disabled, expected_roles=['guest'])
+    # Another valid descriptor can be inspected without changing the selected
+    # schema. The one-schema server rejects that lookup; client metadata parsing
+    # is intentionally independent of future registry support on the server.
+    inspection = copy.deepcopy(handshake(desc) + discovery(disabled, requested=True) + menu[2:])
+    inspection[-4]['event'][4][2] = fingerprint(desc)
+    session('client-metadata-does-not-switch-schema', inspection, side='client')
+    command('legacy/reject-compact-query', {'op': 'encode_event', 'profile': '0.5', 'direction': 'client',
+            'value': tag(call(desc, 'legacy', 4, {1: 'kitchen-1', 2: 30}, [1]))}, False)
+
     # Use all event kinds from real positive transcripts as exact wire fixtures.
     seen = set()
     for example_name, request in examples.items():
@@ -467,11 +569,18 @@ def build():
             command('event/' + entry['id'] + '/' + direction,
                     {'op': 'decode_event', 'profile': '0.6', 'direction': direction, 'hex': entry['hex']},
                     direction == entry['direction'], **({'value': entry['value']} if direction == entry['direction'] else {}))
-    for op, direction in [(2, 'client'), (3, 'client'), (4, 'client'), (23, 'server'), (24, 'server'), (25, 'server'),
-                          (26, 'server'), (27, 'server'), (34, 'client'), (35, 'client')]:
+    for op, direction in [(2, 'client'), (3, 'client'), (4, 'client'), (5, 'client'), (23, 'server'), (24, 'server'), (25, 'server'),
+                          (26, 'server'), (27, 'server'), (28, 'server'), (34, 'client'), (35, 'client')]:
         command(f'legacy/reject-op-{op}', {'op': 'encode_event', 'profile': '0.5', 'direction': direction, 'value': tag(event(op, 'r', 0))}, False)
     for label, value, direction in [
         ('discover-extra-key', event(2, 'r', 0, **{'19': desc}), 'client'),
+        ('discover-short-hash', event(2, 'r', 0, **{'24': bytes(31)}), 'client'),
+        ('connect-missing-hash', event(5, 'r', 0), 'client'),
+        ('connect-short-hash', event(5, 'r', 0, **{'24': bytes(31)}), 'client'),
+        ('connect-string-hash', event(5, 'r', 0, **{'24': fingerprint(desc).hex()}), 'client'),
+        ('connect-extra-descriptor', event(5, 'r', 0, **{'24': fingerprint(desc), '19': desc}), 'client'),
+        ('connected-missing-hash', event(28, 'r', 0), 'server'),
+        ('connected-wrong-seq', event(28, 'r', 1, **{'24': fingerprint(desc)}), 'server'),
         ('auth-wrong-seq', event(3, 'r', 0, **{'20': token()}), 'client'),
         ('ack-extra-data', event(26, 'r', 1, **{'23': 1, '9': None}), 'server'),
         ('nack-without-error', event(27, 'r', 1, **{'23': 1}), 'server'),

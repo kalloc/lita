@@ -1,6 +1,6 @@
 # Lita — data selection with results delivered as they become ready
 
-**Status:** protocol-core SDK `0.2.0` is implemented for Go, JavaScript/TypeScript, and Python. Session wire `0.6` adds mandatory discovery, optional JWT authorization, roles, duplex updates, and unions. Legacy numeric AST `0.5` and explicit source profile `0.4` remain available. **Updated:** 2026-12-10.
+**Status:** protocol-core SDK `0.2.0` is implemented for Go, JavaScript/TypeScript, and Python. Session wire `0.6` adds built-in discovery, connection-scoped schema selection by content hash, optional JWT authorization, roles, duplex updates, and unions. Legacy numeric AST `0.5` and explicit source profile `0.4` remain available. **Updated:** 2026-12-10.
 
 `Lita` is a working name that requires confirmation. This is a query library and protocol project: the client describes the required data structure and selection conditions, and the server executes the query and delivers independent ready parts of the response as they become available.
 
@@ -10,7 +10,7 @@ The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER
 
 [Binary exchange examples](examples/binary/README.md) include complete order and chat requests/responses, framed byte streams, individual WebSocket payloads, hex dumps, a local reader/replayer, and verification through all three SDKs.
 
-[Session examples](examples/session/README.md) demonstrate profile 0.6 discovery, anonymous reads, signed-token authentication, finite read streams, duplex updates with acknowledgments, silent updates, and both named union variants. Start with the readable [duplex JSON exchange](examples/session/duplex-update/exchange.json) or its [NDJSON timeline](examples/session/duplex-update/exchange.ndjson); [decoded JWT claims](examples/session/duplex-update/auth.json) show the role-bearing token. Each scenario also has exact tagged JSON streams, binary captures, and cross-language replay checks. These JSON files are diagnostic views of the implemented MessagePack profile, distinct from the separate named JSON 0.3 design. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
+[Ten session examples](examples/session/README.md) demonstrate profile 0.6 cached-schema connections, discovery of the current schema or a particular hash, header binding, anonymous reads, signed-token authentication, finite read streams, duplex updates with acknowledgments, silent updates, and both named union variants. Start with the readable [duplex JSON exchange](examples/session/duplex-update/exchange.json) or its [NDJSON timeline](examples/session/duplex-update/exchange.ndjson); [decoded JWT claims](examples/session/duplex-update/auth.json) show the role-bearing token. Each scenario also has exact tagged JSON streams, binary captures, and cross-language replay checks. These JSON files are diagnostic views of the implemented MessagePack profile, distinct from the separate named JSON 0.3 design. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
 
 Project documentation, comments, examples, and user-facing text are in English. Intentional Unicode test values use escapes to preserve their original values and encoded bytes.
 
@@ -24,7 +24,8 @@ python3 bootstrap.py
 
 | Capability | Behavior |
 | --- | --- |
-| Mandatory discovery | Every logical session exchanges the numeric descriptor and verifies its SHA-256 fingerprint before data operations |
+| Built-in discovery | Every server supports this predefined metadata method; clients can fetch the current schema or request a particular hash, and cached clients can omit discovery |
+| Schema selection | `connect` / `connected`, or completed transport-header negotiation, pins one SHA-256 schema version; subsequent compact queries and updates omit the repeated hash |
 | Optional authorization | The descriptor can permit configured anonymous roles, require a JWT, or disable authentication; a supplied invalid token never silently falls back to anonymous access |
 | Roles | Signed role names select server-configured grants for entities and read/update modes; explicit wildcards permit any entity or mode |
 | Duplex updates | Input packets and output data streams progress and close independently; empty result selections suppress application data |
@@ -33,7 +34,7 @@ python3 bootstrap.py
 
 JWT verification supports Ed25519 and HS256 with pinned trusted keys, issuer/audience checks, expiry, and bounded strict JSON parsing. Discovery publishes policy metadata; it never supplies verification secrets or grants access by itself. Field and argument types, required values, selected output slots, and role permissions are checked before application dispatch. Row ownership, transaction semantics, durable deduplication, and transport security belong to the application/binding.
 
-The new session API defaults to 0.6. Legacy standalone codecs and operation trackers keep their 0.5 defaults for source compatibility; a 0.6 operation must use the discovery/authorization session gate. The complete wire contract and acknowledgment semantics are in [PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md).
+The new session API defaults to 0.6. Legacy standalone codecs and operation trackers keep their 0.5 defaults for source compatibility; a 0.6 operation must use the negotiation/authorization session gate. Discovery retrieves a descriptor independently and does not bind a connection. A cached client negotiates only its hash, while a cold client discovers metadata before selecting it. Schema versions are content hashes, separate from the wire-profile version; hashes imply neither an ordering nor compatibility. Selection remains fixed for the logical connection. A registry of multiple versions is future work; the current server session uses one configured descriptor. The complete rules are in [SCHEMA_NEGOTIATION.md](spec/SCHEMA_NEGOTIATION.md), with authorization, updates, and acknowledgment semantics in [PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md).
 
 The [named JSON profile](spec/JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](benchmarks/reports/BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
 
@@ -95,7 +96,8 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | --- | --- |
 | [libs/README.md](libs/README.md) | Completed Go / JS / Python SDKs, installation, and shared test launcher |
 | [libs/SDK_CONTRACT.md](libs/SDK_CONTRACT.md) | SDK 0.2 contract: sessions 0.6, legacy AST 0.5/source 0.4, types, framing, lifecycle |
-| [spec/PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md) | Mandatory discovery, optional JWT authorization, role grants, duplex updates, acknowledgment policies, and unions |
+| [spec/PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md) | Built-in discovery, schema negotiation, optional JWT authorization, role grants, duplex updates, acknowledgment policies, and unions |
+| [spec/SCHEMA_NEGOTIATION.md](spec/SCHEMA_NEGOTIATION.md) | Independent current/by-hash discovery, cached-schema connect, header binding, and compact requests |
 | [libs/contracts/pizza-session.json](libs/contracts/pizza-session.json) | Exported numeric pizza descriptor and its MessagePack fingerprint |
 | [libs/TEST_RESULTS.md](libs/TEST_RESULTS.md) | Final run, cross-language matrix, and verified packages |
 | [benchmarks/reports/WASM_FAST_BENCHMARKS.md](benchmarks/reports/WASM_FAST_BENCHMARKS.md) | Measured direct writer and materializer, old/new WASM and msgpackr, initialization outside the timer |

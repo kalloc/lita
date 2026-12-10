@@ -4,7 +4,7 @@
 
 Lita is an independent language: `model`, `enum`, and `union` describe data; `api` declares `read` and `update` operations; `role` defines access; and `request` describes a specific client query. Explicit declaration of typed fields is the reference point for the model. Nested selections use `{ ... }` blocks; this project defines filter, stream, and execution behavior.
 
-The description language and binary representation are considered separately. This document takes precedence for the current textual notation proposal. [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented session profile: mandatory discovery, optional JWT authorization, model binding, and duplex updates. It extends the numeric AST from [BINARY_QUERY.md](BINARY_QUERY.md) and the types, numeric maps, and base lifecycle from [NUMERIC_WIRE.md](NUMERIC_WIRE.md). Source profile 0.4 and AST profile 0.5 remain explicit compatibility profiles; a 0.6 session does not execute textual source.
+The description language and binary representation are considered separately. This document takes precedence for the current textual notation proposal. [PROTOCOL_0_6.md](PROTOCOL_0_6.md) defines the implemented session profile: schema selection, built-in discovery, optional JWT authorization, model binding, and duplex updates. It extends the numeric AST from [BINARY_QUERY.md](BINARY_QUERY.md) and the types, numeric maps, and base lifecycle from [NUMERIC_WIRE.md](NUMERIC_WIRE.md). Source profile 0.4 and AST profile 0.5 remain explicit compatibility profiles; a 0.6 session does not execute textual source.
 
 The protocol is transport-independent. One operation and event contract can be carried over HTTP, WebSocket, TCP, or a pipe. The implemented codec is MessagePack; named JSON remains the separate historical 0.3 representation. RPC calls and HTTP routes can normalize to one plan; proposed channel and format-selection rules are in [TRANSPORTS.md](TRANSPORTS.md).
 
@@ -14,6 +14,7 @@ Version 0.4 replaced `pick(...)` with a terminal selection block `{ ... }`, reta
 
 - [pizza-model.lita](../pizza-model.lita) — pizzeria models, unions, read/update operations, and roles.
 - [PROTOCOL_0_6.md](PROTOCOL_0_6.md) — implemented discovery, authorization, updates, and exact numeric descriptor rules.
+- [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) — content-hash schema versions, cached clients, connection selection, and transport headers.
 - [pizza-session.json](../libs/contracts/pizza-session.json) — the exported numeric example descriptor and fingerprint.
 - [SERVER_ADAPTER.md](SERVER_ADAPTER.md) — server adapter generation for application types and handlers.
 - [TRANSPORTS.md](TRANSPORTS.md) — the universal protocol, RPC/HTTP and pipes, and response-format negotiation.
@@ -162,9 +163,11 @@ role admin {
 }
 ```
 
-Every 0.6 logical session starts with `discover` and `discovered`, even when authentication is disabled. The numeric descriptor contains model, API, union, enum, role, and auth metadata; the returned fingerprint binds subsequent queries to that descriptor. Discovery names are string values in numeric records, not string keys attached to application data.
+The predefined `discover` method is supported by every 0.6 implementation and is not declared as an application API method. Without a hash it returns the current schema; with a hash it requests the exact schema version. Its numeric descriptor contains model, API, union, enum, role, and auth metadata. Clients that already have that descriptor can skip discovery. Discovery names are string values in numeric records, not string keys attached to application data.
 
-JWT authorization is optional. With `required = false`, the configured anonymous roles apply after discovery. With `required = true`, the session waits for a verified token. An optional upgrade is allowed only before the first data operation. Invalid supplied credentials fail the session without anonymous fallback. JWT role names select definitions from the trusted server descriptor; tokens cannot define grants. Issuer, audience, algorithms, anonymous roles, and trusted verification keys are deployment/export settings, not inferred from `role` declarations. Keys never appear in discovery.
+Every data session selects one descriptor hash through `connect` / `connected` or equivalent transport headers. Both sides validate their local descriptor against that hash; discovery itself does not establish the binding. Connection messages contain no descriptor, and subsequent ASTs may omit the repeated hash. The selected schema and policy remain fixed until the logical session ends. Hash-addressed versions are independent of the wire-profile version; a registry serving multiple schemas will be added later. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines the exact rules.
+
+JWT authorization is optional. With `required = false`, the configured anonymous roles apply after schema selection. With `required = true`, the session waits for a verified token. An optional upgrade is allowed only before the first data operation. Invalid supplied credentials fail the session without anonymous fallback. JWT role names select definitions from the trusted server descriptor; tokens cannot define grants. Issuer, audience, algorithms, anonymous roles, and trusted verification keys are deployment/export settings, not inferred from `role` declarations. Keys never appear in discovery.
 
 `*` in the entity position means any model; `*` in the mode position means any supported mode. Missing grants deny access, and grants from assigned roles combine. Reads require `read` on the method's declared entity and every selected result model. Updates require `update` on the method's entity and `read` on selected application result models; input DTO names do not add unrelated permissions. The method-to-entity binding is explicit in the exported descriptor. Row ownership and business constraints remain handler checks. The complete JWT profile and validation rules are in [PROTOCOL_0_6.md](PROTOCOL_0_6.md).
 
@@ -439,7 +442,7 @@ A generic binary decoder parses types, values, and container boundaries without 
 
 A computed model field ID identifies the source field in a specific model version and is used by generated dispatch. Response slots allow that field to be selected multiple times under different aliases without duplicate map keys. Binary-profile root branches receive indices 1..N in declaration order; the branch name remains in the local plan. These rules do not change the model-numbering algorithm or claim compatibility with the Protobuf format.
 
-In the historical [JSON profile lita-0.3](JSON_STREAM.md), output keys remain names and aliases. Converting a numeric response into that representation requires its plan and an application adapter; the SDK does not implement a 0.6 JSON binding. Source profile 0.4 retains DSL text as a string and introduced neither a numeric AST nor API method and argument identifiers. Profiles 0.5 and 0.6 use numeric API, method, argument, and field IDs; 0.6 obtains the descriptor through discovery. [SERVER_ADAPTER.md](SERVER_ADAPTER.md) describes the still-unimplemented generation and execution stages.
+In the historical [JSON profile lita-0.3](JSON_STREAM.md), output keys remain names and aliases. Converting a numeric response into that representation requires its plan and an application adapter; the SDK does not implement a 0.6 JSON binding. Source profile 0.4 retains DSL text as a string and introduced neither a numeric AST nor API method and argument identifiers. Profiles 0.5 and 0.6 use numeric API, method, argument, and field IDs; 0.6 selects a descriptor from the client's cache or obtained through discovery by its hash. [SERVER_ADAPTER.md](SERVER_ADAPTER.md) describes the still-unimplemented generation and execution stages.
 
 ## Reference Sources
 

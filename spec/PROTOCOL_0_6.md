@@ -1,4 +1,4 @@
-# Lita 0.6: discovery, optional authorization, and updates
+# Lita 0.6: schema negotiation, discovery, authorization, and updates
 
 This document defines the shared implementation contract for the Go, JavaScript,
 and Python SDKs. It extends the numeric MessagePack protocol. A logical session
@@ -17,28 +17,51 @@ APIs use 0.6. Legacy operation-only APIs and the old conformance CLI keep their
 0.5 default for source compatibility; using the new profile requires the session
 gate described here. Generic MessagePack decoding is still schema-independent.
 
-## Discovery is mandatory
+## Built-in discovery and schema negotiation
 
-Every logical session starts with client `discover`, followed by server
-`discovered`. This must complete before any data operation. The discovery ID
-belongs only to control messages and cannot be reused for a data operation.
-Control sequence numbers are independent in each direction and start at zero.
+Every implementation provides the predefined `discover` protocol method. It is
+independent of application methods and requires no knowledge of their schema.
+Calling it in each session is optional: a client that already has the descriptor
+can select it directly by hash. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md)
+defines the complete selection, caching, header-binding, and migration rules.
 
-| Opcode | Direction | Name | Additional required keys |
-| --- | --- | --- | --- |
-| 2 | Client | discover | None |
-| 23 | Server | discovered | 19: descriptor, 24: contract |
-| 3 | Client | auth | 20: token |
-| 24 | Server | authenticated | 21: principal |
-| 25 | Server | auth_error | 10: error |
+| Opcode | Direction | Name | Additional required keys | Additional optional keys |
+| --- | --- | --- | --- | --- |
+| 2 | Client | discover | None | 24: requested contract hash |
+| 23 | Server | discovered | 19: descriptor, 24: contract hash | None |
+| 5 | Client | connect | 24: requested contract hash | None |
+| 28 | Server | connected | 24: accepted contract hash | None |
+| 3 | Client | auth | 20: token | None |
+| 24 | Server | authenticated | 21: principal | None |
+| 25 | Server | auth_error | 10: error | None |
 
-All events still contain keys 1:op, 2:requestId, 3:seq and optionally 255:meta.
-`discover`/`discovered` have seq=0; `auth`/`authenticated`/`auth_error` have seq=1.
+All events contain keys 1:op, 2:requestId, 3:seq and optionally 255:meta.
+Discovery and connection events have seq=0. Authentication uses seq=1 and the
+connection control ID. Each discovery call has its own ID, distinct from the
+connection control ID and all operation IDs. IDs cannot be reused.
+
 `contract` is SHA-256 of the descriptor's deterministic SDK MessagePack encoding,
-as a 32-byte bin. The client recomputes it. Every subsequent query or update must
-carry this fingerprint in its numeric AST. The server compares discovery output
-with its configured descriptor; a client cannot install permissions by sending
-a different descriptor. Discovery is metadata, not permission to access data.
+as a 32-byte bin. It identifies a schema version independently of the wire
+profile. `discover` without a hash returns the server's **current** descriptor
+and hash; a supplied hash requests that exact version. Clients verify the
+returned descriptor and any requested hash. Discovery can populate an unbound
+client's cache, but does not bind a connection, assign roles, or permit data.
+The server validates its response against its authoritative descriptor.
+
+`connect` / `connected` select one exact hash. Each side must have its own
+matching descriptor and validate both hashes. These events carry no descriptor.
+Alternatively, an adapter can complete the equivalent exchange in transport
+headers and call the SDK's `bindContract` / `BindContract` / `bind_contract`
+method. No data operation is accepted before binding and any required auth.
+Unknown or mismatched hashes fail; selecting the current schema silently is
+not allowed. A selected schema remains fixed for the logical connection.
+
+Profile 0.6 query/update AST maps require keys 1:format and 3:branches. Key
+2:contract may be omitted after binding; when supplied, it must equal the
+selected hash. SDK `sessionQuery` / `sessionUpdate` helpers (and language
+equivalents) create compact requests. Standalone profile 0.5 still requires a
+hash in every AST. The current SDK instance has one configured descriptor;
+a registry serving multiple schema versions is future work.
 
 ### Numeric descriptor
 
@@ -92,7 +115,7 @@ streams are not supported. Input elements cannot contain StreamRef values.
 
 ## Authorization is optional
 
-If auth.required=false, discovery makes the session ready with exactly the
+If auth.required=false, schema negotiation makes the session ready with exactly the
 configured anonymous roles. Empty anonymous roles permit no data access. If
 auth.required=true, anonymous roles must be empty and the session waits for auth.
 An optional auth exchange can upgrade an anonymous session only before its first
@@ -134,6 +157,8 @@ untrusted input. Errors must not include tokens or keys.
 verified token on the server. Client-side session tracking accepts this server
 assertion without needing a signing secret. Transport authentication and
 confidentiality are responsibilities of the binding (for example TLS).
+Both sides check that the principal is still valid when accepting the
+authentication acknowledgment, before entering `ready`.
 
 The server checks token validity before every subsequent data operation, input
 packet, or application output. Expiration never permits further data delivery.
@@ -211,9 +236,21 @@ Complete summaries count root/stream outcomes as before; individual packet
 outcomes are established by ack/nack. Request cancellation permits completion
 with unacknowledged packets; those outcomes remain unknown.
 
-Session states are `new`, `discovering`, `discovered` (authentication required),
-`authenticating`, `ready`, and `failed`. finish succeeds only in ready with no
-active operations. After expiry, cancel, input_end, stream_end, ack, nack,
+Session states are `new`, `discovering`, `connecting`, `negotiated`
+(authentication required), `authenticating`, `ready`, and `failed`.
+Pre-connection discovery returns to `new` after verifying its response.
+Post-connection discovery preserves the selected descriptor, roles, principal,
+state, and active operations. Discovery is permitted in `new`, `negotiated`,
+and `ready`; a pending discovery blocks connection negotiation, authentication,
+and session finish, but not already-authorized data operations.
+
+Finish succeeds in `ready` with no active operations or pending discovery.
+A metadata-only exchange may also finish in `new` after a completed discovery
+call; this grants no application access. Untouched sessions and incomplete
+discovery or connection exchanges cannot finish successfully.
+Successful finish closes the session permanently; later events, header binding,
+and repeated finish calls are rejected.
+After expiry, cancel, input_end, stream_end, ack, nack,
 reject, complete, and a suppressed update's null root may perform housekeeping;
 they do not authorize any additional input or application output.
 
@@ -232,7 +269,9 @@ readable notation for a union, with IDs fixed by the exported descriptor.
 
 The existing byte/depth/value limits still apply. A session permits at most 64
 simultaneous operations and 4096 operation IDs during its lifetime; IDs cannot
-be reused. Input packet IDs and lastPacketId are limited to 0..100000 per update,
+be reused. Discovery has a separate limit of 64 invocations per session and at
+most one pending response; its IDs cannot collide with operation/control IDs.
+Input packet IDs and lastPacketId are limited to 0..100000 per update,
 and at most 100000 tracked input packets are retained across active updates in a
 session. Applications split larger uploads into subsequent operations. Completed
 operation state is discarded except for bounded ID tombstones. Limits are checked

@@ -2,15 +2,27 @@
 
 ## Session profile 0.6
 
-[session/](session/README.md) contains executable discovery, optional JWT authorization,
-role permissions, ordinary/streamed reads, unary/streamed updates, ack/nack,
-silent replies, and both named union variants. Each exchange includes readable
+[session/](session/README.md) contains ten executable examples of schema selection
+by content hash, optional discovery and JWT authorization, role permissions,
+ordinary/streamed reads, unary/streamed updates, ack/nack, silent replies, and
+both named union variants. Each exchange includes readable
 `exchange.json` and `exchange.ndjson`, exact tagged `client.ndjson` and
 `server.ndjson`, binary captures, a manifest, and adjacent hex annotations.
 Authenticated examples also include decoded JWT headers and claims in `auth.json`.
-Start with the [incoming stock stream](session/duplex-update/exchange.json),
-[anonymous read](session/anonymous-read/exchange.json), or
-[finite read stream](session/stream-read/exchange.json).
+Start with the [cached anonymous read](session/anonymous-read/exchange.json),
+[discovery of the current schema](session/discovery-read/exchange.json),
+[discovery by exact hash](session/discovery-by-hash/exchange.json), or
+[selection through headers](session/header-read/exchange.json). The
+[incoming stock stream](session/duplex-update/exchange.json) and
+[finite read stream](session/stream-read/exchange.json) show both data directions.
+
+Discovery is a predefined method supported by every server. A hashless call
+retrieves the current schema; a call with a hash retrieves that exact version.
+It returns metadata without binding the connection. Cached clients select their
+schema through hash-only `connect`/`connected` messages or transport headers.
+Application requests then use the selected schema without repeating its hash.
+The readable JSON's top-level `schema` is fixture context, including a descriptor
+for inspection; it is not part of connect messages or application requests.
 
 The JSON files are diagnostic views of actual profile 0.6 messages, not an
 implementation of the separate named JSON profile below. The generator validates

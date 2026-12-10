@@ -22,6 +22,7 @@ export async function runV06Smoke(corpus) {
           let now = command.now;
           const session = new ProtocolSession({ side: command.side ?? 'server', descriptor: command.descriptor && fromTagged(command.descriptor),
             keys: (command.keys ?? []).map(key => ({ ...key, key: fromHex(key.key) })), leeway: command.leeway ?? 0, now: () => now });
+          if (command.binding) await session.bindContract(command.binding.control_id, fromHex(command.binding.requested), fromHex(command.binding.accepted));
           for (const step of command.steps) { if (step.now !== undefined) now = step.now; await session.accept(step.direction, fromTagged(step.event)); }
           if (command.finish ?? true) await session.finish();
           actual = { ok: true, state: session.state, active_operations: session.activeOperations, subject: session.subject, roles: session.roles }; break;
@@ -34,5 +35,5 @@ export async function runV06Smoke(corpus) {
     }
     assertions++;
   }
-  return { passed: true, assertions, discovery: true, authorization: true, nativeWebCrypto: true, duplex: true, unions: true };
+  return { passed: true, assertions, discovery: true, schemaNegotiation: true, headerBinding: true, authorization: true, nativeWebCrypto: true, duplex: true, unions: true };
 }

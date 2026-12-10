@@ -1,6 +1,65 @@
 # Lita SDK: verification results
 
-## JSON examples and expanded session coverage
+## Schema selection and independent discovery
+
+Verified on **2026-12-10 at 03:59 (Europe/Moscow)**. The complete standard launcher
+passed all **11 stages** after revising draft profile 0.6 to separate schema
+discovery from connection selection.
+
+| Scope | Result |
+| --- | --- |
+| Legacy profiles 0.4/0.5 | 2316 shared checks, zero failures |
+| Session profile 0.6 | 1731 shared checks, zero failures; 346 commands |
+| Binary event compatibility | 56 exact events across every Go/JS/Python producer-consumer pair |
+| Real Chromium 158.0.8127.0 | 419 assertions: 73 legacy and 346 session assertions |
+| Language units and types | Go suite passed; 25 Node tests; 61 Python tests; TypeScript passed |
+| JSON examples | 10 exchanges, 89 timeline events, 654 SDK checks, zero failures |
+| Readable JSON renderer | 8 tests passed |
+| Fixture integrity | 8 tests passed |
+| Generated artifacts | All 85 JSON/binary/manifest/dump files reproduced exactly |
+
+The new cases cover current-schema and exact-hash discovery, metadata-only
+completion, cached clients that skip discovery, cold clients that explicitly
+connect after discovery, and header binding. They verify that discovery alone
+does not permit data, a cached descriptor is actually required, unknown or
+mismatched hashes fail, authentication requirements survive header binding,
+and compact requests cannot switch schemas. Post-connection discovery preserves
+the selected descriptor, permissions, principal, and active operations. Unit
+tests also cover input ownership, JavaScript queue ordering, unique discovery
+IDs, and the separate discovery budget. Additional regression tests reject reuse
+after finish, preserve JavaScript EOF ordering, and reject authentication
+acknowledgments received at token expiration on both session sides.
+
+The ten [session examples](../examples/session/README.md) include all prior
+authorization, anonymous read/write, input-stream, unary update, read-stream,
+and union cases, plus current-schema discovery, discovery by hash, and a
+header-bound read. Their JSON checker performs 218 checks per SDK: 178 event
+encode/decode checks, 20 complete channel encodes, and 20 client/server replays.
+Readable names, exact values, projections, and fixture-only schema context are
+checked separately. These counts overlap and are not an additive count of
+independent tests.
+
+Receipts: [summary.json](verification/schema-negotiation/summary.json),
+[test-output.txt](verification/schema-negotiation/test-output.txt), and
+[source-sha256.json](verification/schema-negotiation/source-sha256.json).
+The source manifest identifies the exact implementation and fixture bytes used
+by this run. Historical receipts below retain their original semantics. Current
+0.6 captures were intentionally regenerated for explicit connection selection
+and compact ASTs; the legacy 0.4/0.5 corpus and example artifacts are unchanged.
+
+Reproduce from the repository root:
+
+```bash
+python3 libs/run_tests.py
+```
+
+Set `LITA_GO` when the Go compiler is outside `PATH`. These checks exercise the
+protocol core and deterministic fixtures. A production HTTP/WebSocket adapter,
+multi-schema registry, and application database execution remain outside their
+scope. The header example records completed transport negotiation through the
+SDK API; it does not start an HTTP server.
+
+## Historical JSON examples and expanded session coverage
 
 Verified on **2026-12-10 at 03:18 (Europe/Moscow)**. The complete standard launcher
 passed all **11 stages**, including the three language SDKs, TypeScript,
@@ -39,8 +98,10 @@ Receipts: [summary.json](verification/json-examples/summary.json),
 [test-output.txt](verification/json-examples/test-output.txt), and
 [source-sha256.json](verification/json-examples/source-sha256.json).
 The source manifest identifies the implementation, scripts, and exact fixture
-bytes exercised by this run. The original five session examples' binary
-captures, manifests, and annotated dumps remain byte-for-byte unchanged.
+bytes exercised by this run. At that snapshot, the original five session
+examples' binary captures, manifests, and annotated dumps were byte-for-byte
+unchanged. The later schema-selection revision above intentionally replaces
+their initial handshake and removes repeated hashes from application ASTs.
 
 Reproduce from the repository root:
 

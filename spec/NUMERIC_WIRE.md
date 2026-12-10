@@ -8,6 +8,12 @@ This document defines the numeric binary representation, common value types, eve
 
 [SDK 0.1 for Go, JavaScript, and Python](../libs/README.md) defaults to the **AST profile 0.5** from [BINARY_QUERY.md](BINARY_QUERY.md). It inherits this document's numeric envelopes and responses, but replaces source in `query.select` with a numeric query tree. The source profile 0.4 described here is available through a separate explicit setting. [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) defines the implemented SDK's exact rules, including limits and version bindings. CBOR remains a design profile and is not implemented in SDK 0.1.
 
+SDK 0.2 additionally provides [session profile 0.6](PROTOCOL_0_6.md), which extends
+these common types and lifecycle with schema selection, built-in discovery,
+authorization, and updates. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines
+connection/header binding by hash and compact application requests. Those session
+rules do not change the standalone 0.4/0.5 encodings described here.
+
 ## 1. What Can Be Read Without a Schema
 
 A generic MessagePack/CBOR decoder reads a tree of `Map<integer, Value>`, arrays, strings, numbers, bool, null, and extensions. A model description is not required to determine value types and boundaries. MessagePack permits objects as map keys; Lita itself imposes the restriction to positive integers [1].

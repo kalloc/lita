@@ -1,5 +1,6 @@
 // Human-readable views of validated session fixtures; these are not a wire codec.
-import { Descriptor, Op, StreamRef, fromTagged, toTagged, toHex } from '../../libs/js/src/index.mjs';
+import { createHash } from 'node:crypto';
+import { Codec, Descriptor, Op, StreamRef, fromTagged, toTagged, toHex } from '../../libs/js/src/index.mjs';
 
 const names = new Map(Object.entries(Op).map(([name, value]) => [value, name.toLowerCase()]));
 const modes = ['*', 'read', 'update'];
@@ -139,7 +140,7 @@ export function readableExchange(name, fixture) {
     for (const [key, value] of event) {
       switch (key) {
         case 1: case 2: case 3: break;
-        case 4: row.select = { format: value.get(1), contractHex: toHex(value.get(2)), branches: value.get(3).map((branch, index) => {
+        case 4: row.select = { format: value.get(1), ...(value.has(2) ? { contractHex: toHex(value.get(2)) } : {}), branches: value.get(3).map((branch, index) => {
           const bound = operation.branches[index], args = {};
           for (const [id, arg] of branch.get(3)) {
             const field = bound.method.args.get(id);
@@ -192,7 +193,10 @@ export function readableExchange(name, fixture) {
   }
   return { format: 'lita-session-readable/1', profile: '0.6', representation: 'diagnostic-not-wire', scenario: name,
     fixtureOnly: true, clock: fixture.now,
-    note: 'Names are restored from the discovery descriptor and selection. MessagePack is the wire format; client.ndjson and server.ndjson preserve exact numeric records and types.',
+    note: 'Schema metadata below is fixture context, not transmitted by connect or application requests. Names are restored from the selected descriptor and projection. MessagePack is the wire format; client.ndjson and server.ndjson preserve exact numeric records and types.',
+    schema: { hash: createHash('sha256').update(new Codec({ profile: '0.6' }).encode(raw)).digest('hex'),
+      source: fixture.client_cached ? 'client-cache' : 'discovery', selection: fixture.binding ? 'transport-headers' : 'connect', descriptor: readableDescriptor(raw) },
+    ...(fixture.binding ? { binding: fixture.binding } : {}),
     timeline };
 }
 

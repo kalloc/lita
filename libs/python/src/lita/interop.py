@@ -150,6 +150,9 @@ def dispatch(command):
         session = ProtocolSession(from_tag(command["descriptor"]) if "descriptor" in command else None,
                                   keys=keys, side=command.get("side", "server"), clock=lambda: now[0],
                                   leeway=command.get("leeway", 0))
+        if "binding" in command:
+            binding = command["binding"]
+            session.bind_contract(binding["control_id"], _hex(binding["requested"]), _hex(binding["accepted"]))
         for step in command["steps"]:
             if "now" in step:
                 now[0] = step["now"]

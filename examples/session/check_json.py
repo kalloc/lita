@@ -69,6 +69,7 @@ def load_example(directory):
     same(manifest['fixtureOnly'], True, 'expected a fixture-only manifest')
     same(manifest['scenario'], directory.name, 'scenario name differs from directory')
     same(manifest['expectedState'], 'ready', 'unexpected final session state')
+    require(type(manifest['clientCached']) is bool, 'clientCached must state whether the client owns a cached descriptor')
     same(sorted(manifest['channels']), ['client', 'server'], 'unexpected channel directions')
     require(isinstance(manifest['timeline'], list) and manifest['timeline'], 'missing event timeline')
 
@@ -150,8 +151,12 @@ def tasks_for(example):
     for side in ['client', 'server']:
         command = {'op': 'protocol_session', 'side': side, 'now': manifest['clock'],
                    'steps': example['steps'], 'finish': True}
+        if side == 'server' or manifest['clientCached'] or 'binding' in manifest:
+            command['descriptor'] = manifest['descriptor']
         if side == 'server':
-            command.update(descriptor=manifest['descriptor'], keys=manifest['keys'])
+            command['keys'] = manifest['keys']
+        if 'binding' in manifest:
+            command['binding'] = manifest['binding']
         add(f'session/{side}', command, expected)
     return tasks
 
@@ -177,6 +182,8 @@ def main():
             same(example['steps'], fixture['steps'], f'{directory.name}: JSON exchange differs from shared scenario')
             for key, source in [('descriptor', 'descriptor'), ('keys', 'keys'), ('clock', 'now')]:
                 same(example['manifest'][key], fixture[source], f'{directory.name}: fixture {key} differs')
+            same(example['manifest']['clientCached'], fixture['client_cached'], f'{directory.name}: client cache metadata differs')
+            same(example['manifest'].get('binding'), fixture.get('binding'), f'{directory.name}: header binding metadata differs')
             report['examples'].append({'name': example['name'], 'events': len(example['steps']),
                                        'channels': {side: len(events) for side, events in example['records'].items()},
                                        'sha256': example['sha256']})

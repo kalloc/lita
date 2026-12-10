@@ -62,8 +62,8 @@ class ProtocolTests(unittest.TestCase):
     def ready(self, roles=None, **options):
         model = lita.Descriptor(descriptor(**options))
         session = lita.ProtocolSession(model, keys=KEYS, clock=lambda: 100)
-        session.accept("client", lita.discover("control"))
-        session.accept("server", lita.discovered("control", model))
+        session.accept("client", lita.connect("control", model.contract))
+        session.accept("server", lita.connected("control", model.contract))
         if roles is not None:
             session.accept("client", lita.auth("control", token(roles)))
             session.accept("server", lita.authenticated("control", lita.Principal("user-1", tuple(roles), 200)))
@@ -93,7 +93,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(model.document[2][0][2], "Item")
         self.assertEqual(model.contract, hashlib.sha256(lita.encode(model.document)).digest())
 
-    def test_discovery_required_and_ids_cannot_be_reused(self):
+    def test_negotiation_required_and_ids_cannot_be_reused(self):
         session, model = self.ready()
         query = lita.query("operation", model.contract, [lita.branch(1, 1, {1: "a"}, [1, 100])])
         fresh = lita.ProtocolSession(model, keys=KEYS, clock=lambda: 100)
@@ -119,7 +119,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_required_auth_and_verified_principal_match(self):
         session, model = self.ready(required=True, anonymous=())
-        self.assertEqual(session.state, "discovered")
+        self.assertEqual(session.state, "negotiated")
         session.accept("client", lita.auth("control", token()))
         with self.assertRaises(lita.LitaError):
             session.accept("server", lita.authenticated("control", lita.Principal("another", ("writer",), 200)))
@@ -211,6 +211,225 @@ class ProtocolTests(unittest.TestCase):
             session.accept("client", lita.update("operation", model.contract, lita.branch(1, 3, {}, []), data={1: "a"}))
 
 
+class NegotiationTests(unittest.TestCase):
+    def fresh(self, side="server", **options):
+        model = lita.Descriptor(descriptor(**options))
+        return lita.ProtocolSession(model, keys=KEYS, side=side, clock=lambda: 100), model
+
+    def read(self, request_id="operation"):
+        return lita.session_query(request_id, [lita.branch(1, 1, {1: "a"}, [1])])
+
+    def finish_read(self, session):
+        session.accept("server", event(16, 0, {6: [1], 7: 0}))
+        session.accept("server", event(17, 1, {8: 1, 9: {1: "a"}}))
+        session.accept("server", complete(2))
+
+    def test_cold_discovery_then_explicit_connection_on_both_sides(self):
+        server, model = self.fresh()
+        client = lita.ProtocolSession(side="client", clock=lambda: 100)
+        for direction, message in [("client", lita.discover("schema", model.contract)),
+                                   ("server", lita.discovered("schema", model))]:
+            server.accept(direction, message)
+            client.accept(direction, message)
+        for session in [client, server]:
+            self.assertEqual(session.state, "new")
+            self.assertEqual(session.roles, ())
+        self.assertEqual(client.descriptor.contract, model.contract)
+        for direction, message in [("client", lita.connect("control", model.contract)),
+                                   ("server", lita.connected("control", model.contract))]:
+            server.accept(direction, message)
+            client.accept(direction, message)
+        for session in [client, server]:
+            session.accept("client", self.read())
+            self.finish_read(session)
+            self.assertEqual(session.finish(), "ready")
+
+    def test_metadata_only_discovery_can_finish_without_connecting(self):
+        server, model = self.fresh()
+        client = lita.ProtocolSession(side="client", clock=lambda: 100)
+        for session in [server, client]:
+            session.accept("client", lita.discover("schema"))
+            session.accept("server", lita.discovered("schema", model))
+            self.assertEqual(session.finish(), "new")
+            self.assertEqual(session.roles, ())
+        empty, _ = self.fresh()
+        with self.assertRaises(lita.LitaError):
+            empty.finish()
+
+    def test_no_application_access_before_connection_acknowledgment(self):
+        for phase in ["new", "discovered", "connecting"]:
+            with self.subTest(phase=phase):
+                session, model = self.fresh()
+                if phase == "discovered":
+                    session.accept("client", lita.discover("schema"))
+                    session.accept("server", lita.discovered("schema", model))
+                elif phase == "connecting":
+                    session.accept("client", lita.connect("control", model.contract))
+                with self.assertRaisesRegex(lita.LitaError, "negotiation"):
+                    session.accept("client", self.read())
+                self.assertEqual(session.state, "failed")
+
+    def test_cached_descriptor_and_connection_bytes_are_owned(self):
+        session, model = self.fresh(side="client")
+        digest = model.contract
+        model.auth[5].clear()
+        model.contract = bytes(32)
+        requested = bytearray(digest)
+        session.accept("client", {1: 5, 2: "control", 3: 0, 24: memoryview(requested)})
+        requested[:] = bytes(32)
+        session.accept("server", lita.connected("control", digest))
+        exposed = session.descriptor
+        exposed.auth[5].clear()
+        exposed.contract = bytes(32)
+        self.assertEqual(session.descriptor.contract, digest)
+        self.assertEqual(session.roles, ("reader",))
+        request = self.read()
+        session.accept("client", request)
+        self.assertNotIn(2, request[4])
+        request[4][3][0][4].append(100)
+        self.finish_read(session)
+        session.finish()
+
+    def test_missing_stale_or_mismatched_cached_contract_is_rejected(self):
+        model = lita.Descriptor(descriptor())
+        for side in ["client", "server"]:
+            with self.subTest(side=side):
+                session, _ = self.fresh(side=side)
+                with self.assertRaisesRegex(lita.LitaError, "fingerprint"):
+                    session.accept("client", lita.connect("control", bytes(32)))
+                session, _ = self.fresh(side=side)
+                session.accept("client", lita.connect("control", model.contract))
+                with self.assertRaisesRegex(lita.LitaError, "fingerprint"):
+                    session.accept("server", lita.connected("control", bytes(32)))
+        client = lita.ProtocolSession(side="client")
+        with self.assertRaisesRegex(lita.LitaError, "local descriptor"):
+            client.accept("client", lita.connect("control", model.contract))
+
+    def test_transport_binding_keeps_authentication_gate_and_is_not_reusable(self):
+        session, model = self.fresh(required=True, anonymous=())
+        self.assertEqual(session.bind_contract("control", model.contract, model.contract), "negotiated")
+        session.accept("client", lita.auth("control", token()))
+        session.accept("server", lita.authenticated("control", session.pending_principal))
+        self.assertEqual(session.state, "ready")
+        with self.assertRaises(lita.LitaError):
+            session.bind_contract("other", model.contract, model.contract)
+        self.assertEqual(session.state, "failed")
+        for requested, accepted in [(bytes(32), model.contract), (model.contract, bytes(32)), (32, model.contract)]:
+            session, _ = self.fresh()
+            with self.assertRaises(lita.LitaError):
+                session.bind_contract("control", requested, accepted)
+            self.assertEqual(session.state, "failed")
+
+    def test_compact_builders_preserve_legacy_contract_validation(self):
+        session, model = self.fresh()
+        session.bind_contract("control", model.contract, model.contract)
+        request = self.read()
+        self.assertNotIn(2, request[4])
+        self.assertEqual(lita.decode_event(lita.encode_event(request, "0.6"), "0.6"), request)
+        with self.assertRaises(lita.LitaError):
+            lita.encode_event(request, "0.5")
+        explicit = lita.query("operation", model.contract, request[4][3])
+        session.accept("client", explicit)
+        self.finish_read(session)
+        session.finish()
+        bad, _ = self.fresh()
+        bad.bind_contract("control", model.contract, model.contract)
+        with self.assertRaisesRegex(lita.LitaError, "fingerprint"):
+            bad.accept("client", lita.query("operation", bytes(32), request[4][3]))
+        update = lita.session_update("write", lita.branch(1, 3, {}, []), data={1: "a", 2: 5})
+        self.assertNotIn(2, update[4])
+        writer, write_model = self.fresh(enabled=False, anonymous=("writer",))
+        writer.bind_contract("control", write_model.contract, write_model.contract)
+        writer.accept("client", update)
+        self.assertEqual(writer.active_operations, 1)
+
+    def test_post_connection_discovery_keeps_live_operation_and_pinned_policy(self):
+        client, model = self.fresh(side="client")
+        client.bind_contract("control", model.contract, model.contract)
+        client.accept("client", self.read())
+        other = lita.Descriptor(descriptor(anonymous=("writer",)))
+        client.accept("client", lita.discover("metadata", other.contract))
+        self.assertEqual(client.state, "ready")
+        self.finish_read(client)
+        client.accept("server", lita.discovered("metadata", other))
+        self.assertEqual(client.descriptor.contract, model.contract)
+        self.assertEqual(client.roles, ("reader",))
+        self.assertIsNone(client.principal)
+        client.finish()
+
+    def test_discovery_validates_requested_hash_and_server_policy(self):
+        for side in ["client", "server"]:
+            session, model = self.fresh(side=side)
+            session.accept("client", lita.discover("schema", model.contract))
+            reply = lita.discovered("schema", model)
+            reply[24] = bytes(32)
+            with self.assertRaisesRegex(lita.LitaError, "fingerprint"):
+                session.accept("server", reply)
+        client, model = self.fresh(side="client")
+        other = lita.Descriptor(descriptor(anonymous=("writer",)))
+        client.accept("client", lita.discover("schema", other.contract))
+        with self.assertRaisesRegex(lita.LitaError, "requested contract"):
+            client.accept("server", lita.discovered("schema", model))
+        server, _ = self.fresh()
+        server.accept("client", lita.discover("schema"))
+        with self.assertRaisesRegex(lita.LitaError, "configured descriptor"):
+            server.accept("server", lita.discovered("schema", other))
+
+    def test_pending_discovery_blocks_auth_binding_and_finish(self):
+        for action in ["auth", "connect", "header", "finish"]:
+            with self.subTest(action=action):
+                session, model = self.fresh()
+                if action in ("auth", "finish"):
+                    session.bind_contract("control", model.contract, model.contract)
+                session.accept("client", lita.discover("schema"))
+                with self.assertRaises(lita.LitaError):
+                    if action == "auth":
+                        session.accept("client", lita.auth("control", token()))
+                    elif action == "connect":
+                        session.accept("client", lita.connect("control", model.contract))
+                    elif action == "header":
+                        session.bind_contract("control", model.contract, model.contract)
+                    else:
+                        session.finish()
+
+    def test_discovery_ids_do_not_overlap_connection_or_data_ids(self):
+        for target in ["discovery", "connect", "query"]:
+            session, model = self.fresh()
+            session.accept("client", lita.discover("schema"))
+            session.accept("server", lita.discovered("schema", model))
+            if target == "query":
+                session.bind_contract("control", model.contract, model.contract)
+            with self.assertRaises(lita.LitaError):
+                if target == "discovery":
+                    session.accept("client", lita.discover("schema"))
+                elif target == "connect":
+                    session.accept("client", lita.connect("schema", model.contract))
+                else:
+                    session.accept("client", self.read("schema"))
+        session, model = self.fresh()
+        session.bind_contract("control", model.contract, model.contract)
+        session.accept("client", self.read())
+        self.finish_read(session)
+        with self.assertRaises(lita.LitaError):
+            session.accept("client", lita.discover("operation"))
+        session, model = self.fresh()
+        session.bind_contract("control", model.contract, model.contract)
+        with self.assertRaises(lita.LitaError):
+            session.accept("client", lita.discover("control"))
+
+    def test_discovery_invocations_are_bounded_and_only_one_can_be_pending(self):
+        session, model = self.fresh()
+        for index in range(64):
+            session.accept("client", lita.discover(f"schema-{index}"))
+            session.accept("server", lita.discovered(f"schema-{index}", model))
+        with self.assertRaisesRegex(lita.LitaError, "budget"):
+            session.accept("client", lita.discover("overflow"))
+        session, _ = self.fresh()
+        session.accept("client", lita.discover("schema-1"))
+        with self.assertRaises(lita.LitaError):
+            session.accept("client", lita.discover("schema-2"))
+
+
 class JWTTests(unittest.TestCase):
     def verifier(self):
         return lita.JWTVerifier("issuer", "lita:test", KEYS, ("reader", "writer"), clock=lambda: 100)
@@ -244,7 +463,7 @@ class JWTTests(unittest.TestCase):
         now = [100]
         model = lita.Descriptor(descriptor())
         session = lita.ProtocolSession(model, keys=KEYS, clock=lambda: now[0])
-        for direction, value in [("client", lita.discover("control")), ("server", lita.discovered("control", model)),
+        for direction, value in [("client", lita.connect("control", model.contract)), ("server", lita.connected("control", model.contract)),
                                  ("client", lita.auth("control", token())),
                                  ("server", lita.authenticated("control", lita.Principal("user-1", ("writer",), 200)))]:
             session.accept(direction, value)

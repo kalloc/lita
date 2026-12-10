@@ -29,7 +29,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	update, err := lita.Update("write-1", descriptor.Contract(), branch, lita.AckRequired)
+	update, err := lita.SessionUpdate("write-1", branch, lita.AckRequired)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -44,8 +44,10 @@ func main() {
 		direction lita.Direction
 		event     lita.Map
 	}{
-		{lita.ClientToServer, lita.Discover("control")},
-		{lita.ServerToClient, lita.Discovered("control", descriptor)},
+		// Both peers already have the descriptor: only its hash is negotiated.
+		// A cold client can first invoke Discover("schema") / Discovered("schema", descriptor).
+		{lita.ClientToServer, lita.Connect("control", descriptor.Contract())},
+		{lita.ServerToClient, lita.Connected("control", descriptor.Contract())},
 		{lita.ClientToServer, update},
 		{lita.ServerToClient, event(lita.OpStart, 0, lita.Map{6: []any{1}, 7: 0})},
 		{lita.ServerToClient, event(lita.OpResult, 1, lita.Map{8: 1, 9: lita.StreamRef{ID: 7}})},

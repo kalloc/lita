@@ -24,9 +24,24 @@ class JSONFixtureTests(unittest.TestCase):
         example = load_example(self.directory)
         sessions = [command for _, command, _ in tasks_for(example) if command['op'] == 'protocol_session']
         self.assertEqual([command['side'] for command in sessions], ['client', 'server'])
-        self.assertNotIn('descriptor', sessions[0])
+        self.assertIn('descriptor', sessions[0])
         self.assertIn('keys', sessions[1])
         self.assertEqual(sessions[0]['steps'], example['steps'])
+
+    def test_cold_client_replay_does_not_inherit_the_server_descriptor(self):
+        example = load_example(self.directory)
+        example['manifest']['clientCached'] = False
+        sessions = [command for _, command, _ in tasks_for(example) if command['op'] == 'protocol_session']
+        self.assertNotIn('descriptor', sessions[0])
+        self.assertIn('descriptor', sessions[1])
+
+    def test_transport_binding_is_supplied_to_both_replays(self):
+        example = load_example(self.directory)
+        example['manifest']['binding'] = {'control_id': 'headers', 'requested': '00' * 32, 'accepted': '00' * 32}
+        sessions = [command for _, command, _ in tasks_for(example) if command['op'] == 'protocol_session']
+        for command in sessions:
+            self.assertEqual(command['binding'], example['manifest']['binding'])
+            self.assertIn('descriptor', command)
 
     def test_corrupted_event_is_rejected(self):
         lines = self.path.read_text().splitlines()

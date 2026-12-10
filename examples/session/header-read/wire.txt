@@ -1,0 +1,119 @@
+Lita 0.6 session: schema selection by hash, optional discovery and authorization, typed operations.
+
+Fixture keys and tokens are public test data; the fixed clock makes replay deterministic.
+
+Offsets and annotations identify the exact encoded bytes. Frame t values are illustrative row indices.
+
+client.bin (58 bytes, SHA-256 d1b1e775a4fe212622901a6dcebd3ff6d244cabb6064f6b28af2401d71b699e3)
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 06                                               |.               |  # minor = 6
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 2e                                      |....            |  # frame[0].length = 46 (u32be; client query, seq=0, illustrative t=0 ms)
+0000000c: 85                                               |.               |  # event = map(5) (query)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 01                                               |.               |  # op = 1 (query)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: a4 6d 65 6e 75                                   |.menu           |  # requestId = "menu"
+00000015: 03                                               |.               |  # key 3 -> seq
+00000016: 00                                               |.               |  # seq = 0
+00000017: 04                                               |.               |  # key 4 -> select
+00000018: 82                                               |.               |  # select = map(2)
+00000019: 01                                               |.               |  # key 1 -> select.format
+0000001a: 01                                               |.               |  # select.format = 1
+0000001b: 03                                               |.               |  # key 3 -> select.branches
+0000001c: 91                                               |.               |  # select.branches = array(1)
+0000001d: 84                                               |.               |  # select.branches[0] = map(4)
+0000001e: 01                                               |.               |  # key 1 -> select.branches[0][1]
+0000001f: 01                                               |.               |  # select.branches[0][1] = 1
+00000020: 02                                               |.               |  # key 2 -> select.branches[0][2]
+00000021: 04                                               |.               |  # select.branches[0][2] = 4
+00000022: 03                                               |.               |  # key 3 -> select.branches[0][3]
+00000023: 82                                               |.               |  # select.branches[0][3] = map(2)
+00000024: 01                                               |.               |  # key 1 -> select.branches[0][3][1]
+00000025: a9 6b 69 74 63 68 65 6e 2d 31                    |.kitchen-1      |  # select.branches[0][3][1] = "kitchen-1"
+0000002f: 02                                               |.               |  # key 2 -> select.branches[0][3][2]
+00000030: 1e                                               |.               |  # select.branches[0][3][2] = 30
+00000031: 04                                               |.               |  # key 4 -> select.branches[0][4]
+00000032: 93                                               |.               |  # select.branches[0][4] = array(3)
+00000033: 01                                               |.               |  # select.branches[0][4][0] = 1
+00000034: 02                                               |.               |  # select.branches[0][4][1] = 2
+00000035: 04                                               |.               |  # select.branches[0][4][2] = 4
+00000036: 05                                               |.               |  # key 5 -> options
+00000037: 81                                               |.               |  # options = map(1)
+00000038: 01                                               |.               |  # key 1 -> options[1]
+00000039: 00                                               |.               |  # options[1] = 0
+
+server.bin (124 bytes, SHA-256 e4f398b83e26c635ee676b904f979d8b6ab658b3d1b8f03d21b0eb32a581ae57)
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 06                                               |.               |  # minor = 6
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 10                                      |....            |  # frame[0].length = 16 (u32be; server start, seq=0, illustrative t=1 ms)
+0000000c: 85                                               |.               |  # event = map(5) (start)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 10                                               |.               |  # op = 16 (start)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: a4 6d 65 6e 75                                   |.menu           |  # requestId = "menu"
+00000015: 03                                               |.               |  # key 3 -> seq
+00000016: 00                                               |.               |  # seq = 0
+00000017: 06                                               |.               |  # key 6 -> branches
+00000018: 91                                               |.               |  # branches = array(1)
+00000019: 01                                               |.               |  # branches[0] = 1
+0000001a: 07                                               |.               |  # key 7 -> flow
+0000001b: 00                                               |.               |  # flow = 0
+0000001c: 00 00 00 33                                      |...3            |  # frame[1].length = 51 (u32be; server result, seq=1, illustrative t=2 ms)
+00000020: 85                                               |.               |  # event = map(5) (result)
+00000021: 01                                               |.               |  # key 1 -> op
+00000022: 11                                               |.               |  # op = 17 (result)
+00000023: 02                                               |.               |  # key 2 -> requestId
+00000024: a4 6d 65 6e 75                                   |.menu           |  # requestId = "menu"
+00000029: 03                                               |.               |  # key 3 -> seq
+0000002a: 01                                               |.               |  # seq = 1
+0000002b: 08                                               |.               |  # key 8 -> branchId
+0000002c: 01                                               |.               |  # branchId = 1
+0000002d: 09                                               |.               |  # key 9 -> data
+0000002e: 91                                               |.               |  # data = array(1)
+0000002f: 83                                               |.               |  # data[0] = map(3)
+00000030: 01                                               |.               |  # key 1 -> data[0][1]
+00000031: aa 6d 61 72 67 68 65 72 69 74 61                 |.margherita     |  # data[0][1] = "margherita"
+0000003c: 02                                               |.               |  # key 2 -> data[0][2]
+0000003d: aa 4d 61 72 67 68 65 72 69 74 61                 |.Margherita     |  # data[0][2] = "Margherita"
+00000048: 03                                               |.               |  # key 3 -> data[0][3]
+00000049: d7 04 00 00 00 00 00 01 82 b8                    |..........      |  # data[0][3] = I64(99000; ext=4)
+00000053: 00 00 00 25                                      |...%            |  # frame[2].length = 37 (u32be; server complete, seq=2, illustrative t=3 ms)
+00000057: 86                                               |.               |  # event = map(6) (complete)
+00000058: 01                                               |.               |  # key 1 -> op
+00000059: 15                                               |.               |  # op = 21 (complete)
+0000005a: 02                                               |.               |  # key 2 -> requestId
+0000005b: a4 6d 65 6e 75                                   |.menu           |  # requestId = "menu"
+00000060: 03                                               |.               |  # key 3 -> seq
+00000061: 02                                               |.               |  # seq = 2
+00000062: 0e                                               |.               |  # key 14 -> status
+00000063: 00                                               |.               |  # status = 0
+00000064: 0f                                               |.               |  # key 15 -> reason
+00000065: 00                                               |.               |  # reason = 0
+00000066: 10                                               |.               |  # key 16 -> summary
+00000067: 82                                               |.               |  # summary = map(2)
+00000068: 01                                               |.               |  # key 1 -> summary[1]
+00000069: 84                                               |.               |  # summary[1] = map(4)
+0000006a: 01                                               |.               |  # key 1 -> summary[1][1]
+0000006b: 01                                               |.               |  # summary[1][1] = 1
+0000006c: 02                                               |.               |  # key 2 -> summary[1][2]
+0000006d: 01                                               |.               |  # summary[1][2] = 1
+0000006e: 03                                               |.               |  # key 3 -> summary[1][3]
+0000006f: 00                                               |.               |  # summary[1][3] = 0
+00000070: 04                                               |.               |  # key 4 -> summary[1][4]
+00000071: 00                                               |.               |  # summary[1][4] = 0
+00000072: 02                                               |.               |  # key 2 -> summary[2]
+00000073: 84                                               |.               |  # summary[2] = map(4)
+00000074: 01                                               |.               |  # key 1 -> summary[2][1]
+00000075: 00                                               |.               |  # summary[2][1] = 0
+00000076: 02                                               |.               |  # key 2 -> summary[2][2]
+00000077: 00                                               |.               |  # summary[2][2] = 0
+00000078: 03                                               |.               |  # key 3 -> summary[2][3]
+00000079: 00                                               |.               |  # summary[2][3] = 0
+0000007a: 04                                               |.               |  # key 4 -> summary[2][4]
+0000007b: 00                                               |.               |  # summary[2][4] = 0
