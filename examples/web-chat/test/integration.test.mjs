@@ -23,31 +23,79 @@ test('real sockets bind JWT identities, isolate rooms, and stream without ACK/NA
   const alice = await member(t, app, { name: 'Alice', room: 'shared' });
   const bob = await member(t, app, { name: 'Bob', room: 'shared' });
   const other = await member(t, app, { name: 'Other', room: 'separate' });
-  await alice.input('hello from Alice', 'alice-1');
+  await alice.input('hello from Alice');
+  assert.deepEqual(alice.sent.find(frame => frame.op === 34).data, { text: 'hello from Alice' });
+  const broadcastIds = [];
   for (const peer of [alice, bob]) {
-    const frame = await peer.wait(frame => frame.op === 19 && frame.data.clientId === 'alice-1', 'Alice message');
-    assert.equal(frame.data.sender, 'Alice');
+    const frame = await peer.wait(frame => frame.op === 19 && frame.data.text === 'hello from Alice', 'Alice message');
+    assert.equal(frame.data.sender, alice.codec.subject, 'the sender comes from the authenticated session');
     assert.equal(frame.data.text, 'hello from Alice');
     assert.equal(frame.data.kind, 'message');
     assert.equal(frame.data.profile.name, 'Alice');
+    assert.equal(Object.hasOwn(frame.data, 'clientId'), false);
+    assert.equal(typeof frame.data.id, 'string');
+    assert(frame.data.id.length > 0);
+    broadcastIds.push(frame.data.id);
     assert.match(frame.data.timestamp, /^(0|[1-9][0-9]*)$/);
     assert(Number(frame.data.timestamp) > 0);
   }
-  await other.input('separate room message', 'other-1');
-  await other.wait(frame => frame.op === 19 && frame.data.clientId === 'other-1', 'separate-room echo');
+  assert.equal(broadcastIds[0], broadcastIds[1], 'both peers receive the same server-assigned message ID');
+  await other.input('separate room message');
+  const otherFrame = await other.wait(frame => frame.op === 19 && frame.data.text === 'separate room message', 'separate-room echo');
   await delay(60); // More than the configured bot delay; all three socket queues have a delivery barrier.
-  assert(!other.frames.some(frame => frame.op === 19 && frame.data.clientId === 'alice-1'));
-  assert(!alice.frames.some(frame => frame.op === 19 && frame.data.clientId === 'other-1'));
-  assert(!bob.frames.some(frame => frame.op === 19 && frame.data.clientId === 'other-1'));
+  assert(!other.frames.some(frame => frame.op === 19 && frame.data.id === broadcastIds[0]));
+  assert(!alice.frames.some(frame => frame.op === 19 && frame.data.id === otherFrame.data.id));
+  assert(!bob.frames.some(frame => frame.op === 19 && frame.data.id === otherFrame.data.id));
   for (const peer of [alice, bob, other]) assert(!peer.frames.some(frame => frame.op === 19 && frame.data.kind === 'bot'));
   assertNoAcknowledgments([alice, bob, other]);
   await Promise.all([alice.end(), bob.end(), other.end()]);
 });
 
+test('JSON and MessagePack peers share authenticated messages and profiles using their negotiated frame types', { timeout: 10000 }, async t => {
+  const app = await server(t);
+  const json = await member(t, app, { name: 'JSON Alice', room: 'mixed', encoding: 'json' });
+  const binary = await member(t, app, { name: 'Binary Bob', room: 'mixed', encoding: 'msgpack', discovery: true });
+  assert.equal((await readProfile(json)).name, 'JSON Alice');
+  assert.equal((await readProfile(binary)).name, 'Binary Bob');
+  const updated = await saveProfile(binary, { avatar: PIXEL_AVATAR, bio: 'A binary profile', location: 'Same room' });
+  await binary.input('MessagePack to JSON');
+  const first = await json.wait(frame => frame.op === 19 && frame.data.text === 'MessagePack to JSON', 'binary sender on JSON peer');
+  const echo = await binary.wait(frame => frame.op === 19 && frame.data.text === 'MessagePack to JSON', 'binary sender echo');
+  assert.equal(first.data.id, echo.data.id);
+  assert.equal(first.data.sender, binary.codec.subject);
+  assert.deepEqual(first.data.profile, updated);
+  assert.deepEqual(echo.data.profile, updated);
+  await json.input('JSON to MessagePack');
+  const second = await binary.wait(frame => frame.op === 19 && frame.data.text === 'JSON to MessagePack', 'JSON sender on binary peer');
+  assert.equal(second.data.sender, json.codec.subject);
+  assert.equal(second.data.profile.name, 'JSON Alice');
+  for (const wire of [json, binary]) {
+    assert(wire.sent.filter(frame => frame.op === 34).every(frame => Object.keys(frame.data).join() === 'text'));
+    assert(wire.frames.filter(frame => frame.op === 19).every(frame => !Object.hasOwn(frame.data, 'clientId')));
+  }
+  await Promise.all([json.end(), binary.end()]);
+  assertNoAcknowledgments([json, binary]);
+  assert(json.sentKinds.length > 0 && json.sentKinds.every(kind => kind === 'text'));
+  assert(json.receivedKinds.length > 0 && json.receivedKinds.every(kind => kind === 'text'));
+  assert(binary.sentKinds.length > 0 && binary.sentKinds.every(kind => kind === 'binary'));
+  assert(binary.receivedKinds.length > 0 && binary.receivedKinds.every(kind => kind === 'binary'));
+});
+
+test('a WebSocket frame type that disagrees with the negotiated encoding closes with 1003', { timeout: 10000 }, async t => {
+  const app = await server(t);
+  for (const encoding of ['json', 'msgpack']) {
+    const wire = await openWire(app, { encoding }); t.after(() => wire.close());
+    wire.socket.send(encoding === 'json' ? Uint8Array.of(0x80) : '{"op":2,"requestId":"schema","seq":0}');
+    await wire.waitClosed();
+    assert.equal(wire.closed.code, 1003, `${encoding} rejects the other WebSocket frame type`);
+    assert.deepEqual(wire.frames, []);
+  }
+});
+
 test('cold discovery works; input_end drains the pending reply before graceful termination', { timeout: 10000 }, async t => {
   const app = await server(t, { demoDelayMs: 150 }), wire = await member(t, app, { name: 'Cold', discovery: true, demoReplies: true });
-  await wire.input('show a demo reply', 'cold-1');
-  await wire.wait(frame => frame.op === 19 && frame.data.clientId === 'cold-1' && frame.data.kind === 'message', 'input echo');
+  await wire.input('show a demo reply');
+  await wire.wait(frame => frame.op === 19 && frame.data.text === 'show a demo reply' && frame.data.kind === 'message', 'input echo');
   await wire.end();
   assert(wire.frames.some(frame => frame.op === 19 && frame.data.kind === 'bot'), 'the input half-close preserves its pending output reply');
   const end = wire.frames.find(frame => frame.op === 20), complete = wire.frames.find(frame => frame.op === 21 && frame.requestId === 'chat');
@@ -63,10 +111,10 @@ test('cold discovery works; input_end drains the pending reply before graceful t
 
 test('an immediate INPUT then INPUT_END preserves the final echo before stream completion', { timeout: 10000 }, async t => {
   const app = await server(t), wire = await member(t, app, { name: 'Final Message', demoReplies: false });
-  await wire.input('last message before leaving', 'last-before-eof');
+  await wire.input('last message before leaving');
   // Deliberately do not wait for any server echo before half-closing the input.
   await wire.end();
-  const echoes = wire.frames.filter(frame => frame.op === 19 && frame.data.clientId === 'last-before-eof');
+  const echoes = wire.frames.filter(frame => frame.op === 19 && frame.data.text === 'last message before leaving');
   assert.equal(echoes.length, 1);
   assert.equal(echoes[0].data.text, 'last message before leaving');
   const echoed = wire.frames.indexOf(echoes[0]), ended = wire.frames.findIndex(frame => frame.op === 20);
@@ -85,8 +133,8 @@ test('profiles read and update through Lita and appear in subsequent broadcasts'
   assert.deepEqual(updated, { name: 'Profile Alice', avatar: PIXEL_AVATAR, bio: 'Cryptography researcher', location: 'Moscow' });
   assert.deepEqual(await readProfile(alice, 'profile-read-after-save'), updated);
   assert.equal((await readProfile(bob, 'profile-read-bob')).name, 'Profile Bob');
-  await alice.input('my updated profile', 'profile-message');
-  const delivered = await bob.wait(frame => frame.op === 19 && frame.data.clientId === 'profile-message', 'profile-bearing broadcast');
+  await alice.input('my updated profile');
+  const delivered = await bob.wait(frame => frame.op === 19 && frame.data.text === 'my updated profile', 'profile-bearing broadcast');
   assert.deepEqual(delivered.data.profile, updated);
   assert.equal(delivered.data.sender, 'Profile Alice');
   assertNoAcknowledgments([alice, bob]);
@@ -95,19 +143,22 @@ test('profiles read and update through Lita and appear in subsequent broadcasts'
 
 test('missing authentication and an invalid JWT cannot open a chat operation', { timeout: 10000 }, async t => {
   const app = await server(t);
-  const unauthenticated = await openWire(app); t.after(() => unauthenticated.close());
-  await connectWire(unauthenticated);
-  unauthenticated.sendInvalid(joinDocument('lobby', false));
-  await unauthenticated.waitClosed();
-  assert(!unauthenticated.frames.some(frame => frame.op === 16 || frame.op === 17 || frame.op === 19));
+  for (const encoding of ['json', 'msgpack']) {
+    const unauthenticated = await openWire(app, { encoding }); t.after(() => unauthenticated.close());
+    await connectWire(unauthenticated);
+    unauthenticated.sendInvalid(joinDocument('lobby', false));
+    await unauthenticated.waitClosed();
+    assert(!unauthenticated.frames.some(frame => frame.op === 16 || frame.op === 17 || frame.op === 19));
 
-  const credential = await token(app, 'Invalid Signature'), invalid = await openWire(app); t.after(() => invalid.close());
-  await connectWire(invalid);
-  const parts = credential.token.split('.');
-  parts[2] = (parts[2][0] === 'A' ? 'B' : 'A') + parts[2].slice(1);
-  await invalid.send({ op: 3, requestId: 'control', seq: 1, token: parts.join('.') });
-  await invalid.waitClosed();
-  assert(!invalid.frames.some(frame => frame.op === 24 || frame.op === 19));
+    const credential = await token(app, `Invalid Signature ${encoding}`), invalid = await openWire(app, { encoding });
+    t.after(() => invalid.close());
+    await connectWire(invalid);
+    const parts = credential.token.split('.');
+    parts[2] = (parts[2][0] === 'A' ? 'B' : 'A') + parts[2].slice(1);
+    await invalid.send({ op: 3, requestId: 'control', seq: 1, token: parts.join('.') });
+    await invalid.waitClosed();
+    assert(!invalid.frames.some(frame => frame.op === 24 || frame.op === 19));
+  }
 });
 
 test('an expired minted JWT is rejected before authorization acknowledgment', { timeout: 10000 }, async t => {
@@ -159,17 +210,17 @@ test('active token expiry closes with 4001 and fails ChatClient without a false 
 test('unknown input members and wrong sequence numbers terminate the socket without broadcasting', { timeout: 10000 }, async t => {
   const app = await server(t), observer = await member(t, app, { name: 'Observer' });
   for (const [name, seq, data] of [
-    ['Spoof attempt', 1, { text: 'forged sender', clientId: 'spoof', sender: 'Administrator' }],
-    ['Sequence attempt', 2, { text: 'wrong sequence', clientId: 'wrong-sequence' }],
+    ['Spoof attempt', 1, { text: 'forged sender', sender: 'Administrator' }],
+    ['Sequence attempt', 2, { text: 'wrong sequence' }],
   ]) {
     const attacker = await member(t, app, { name });
     attacker.sendInvalid({ op: 34, requestId: 'chat', seq, packetId: 1, data });
     await attacker.waitClosed();
-    assert(!observer.frames.some(frame => frame.op === 19 && frame.data.clientId === data.clientId));
+    assert(!observer.frames.some(frame => frame.op === 19 && frame.data.text === data.text));
     assertNoAcknowledgments([attacker]);
   }
-  await observer.input('still healthy', 'healthy');
-  await observer.wait(frame => frame.op === 19 && frame.data.clientId === 'healthy', 'unaffected observer session');
+  await observer.input('still healthy');
+  await observer.wait(frame => frame.op === 19 && frame.data.text === 'still healthy', 'unaffected observer session');
   await observer.end();
 });
 
@@ -219,7 +270,8 @@ test('ChatClient joins, sends, edits a profile, and leaves against a real server
   let firstLeft = false, secondLeft = false;
   t.after(async () => { if (!firstLeft) await first.leave(); if (!secondLeft) await second.leave(); });
   await first.join({ name: 'Client Alice', room: 'client-api', demoReplies: false });
-  await second.join({ name: 'Client Bob', room: 'client-api', demoReplies: false });
+  const joined = await second.join({ name: 'Client Bob', room: 'client-api', demoReplies: false, encoding: 'msgpack' });
+  assert.equal(joined.encoding, 'msgpack');
   const profile = await first.updateProfile({ avatar: '', bio: 'Client API profile', location: 'Online' });
   assert.equal(profile.name, 'Client Alice');
   await first.send('through ChatClient');

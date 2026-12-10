@@ -1,12 +1,74 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Descriptor, JSONSession } from '@lita/protocol';
+import { Codec, Descriptor, JSONSession, ProtocolSession, StreamRef } from '@lita/protocol';
 import { chatDescriptor } from '../contract.mjs';
 
 export const descriptor = chatDescriptor instanceof Descriptor ? chatDescriptor : new Descriptor(chatDescriptor);
 export const profileSelection = { name: true, avatar: true, bio: true, location: true };
 export const messageSelection = { id: true, sender: true, text: true, timestamp: true, kind: true,
-  clientId: true, profile: { select: profileSelection } };
+  profile: { select: profileSelection } };
+const map = entries => new Map(entries);
+const metadata = descriptor.value;
+
+// Test-owned native construction keeps the MessagePack checks independent of
+// the application's WireSession adapter and its DTO conversion helpers.
+function nativeSelection(modelName, selection) {
+  const fields = metadata.get(2).find(model => model.get(2) === modelName).get(3);
+  return Object.entries(selection).map(([name, selector]) => {
+    const field = fields.find(field => field.get(2) === name);
+    assert(field, `unknown test projection field ${name}`);
+    return selector === true ? field.get(1) : map([[1, field.get(1)], [2, nativeSelection(field.get(3), selector.select)]]);
+  });
+}
+
+function nativeClient(document) {
+  const value = map([[1, document.op], [2, document.requestId], [3, document.seq]]);
+  if ('contract' in document) value.set(24, Uint8Array.from(Buffer.from(document.contract, 'hex')));
+  if ('token' in document) value.set(20, document.token);
+  if ('packetId' in document || 'lastPacketId' in document) value.set(23, document.packetId ?? document.lastPacketId);
+  if ('ackMode' in document) value.set(22, ['none', 'optional', 'required'].indexOf(document.ackMode));
+  if ('options' in document) value.set(5, map([[1, ['transport', 'credit'].indexOf(document.options.flow)]]));
+  if ('select' in document) value.set(4, map([[1, document.select.format], [3, document.select.branches.map(branch => {
+    const api = metadata.get(3).find(api => api.get(2) === branch.api);
+    const method = api.get(3).find(method => method.get(2) === branch.method);
+    const args = map(method.get(5).map(arg => [arg.get(1), branch.args[arg.get(2)]]));
+    return map([[1, api.get(1)], [2, method.get(1)], [3, args],
+      [4, nativeSelection(branch.api === 'Chat' ? 'ChatMessage' : 'Profile', branch.select)]]);
+  })]]));
+  if ('data' in document) {
+    const modelName = document.op === 34 ? 'ChatInput' : 'ProfileUpdate';
+    const fields = metadata.get(2).find(model => model.get(2) === modelName).get(3);
+    assert.deepEqual(Object.keys(document.data).sort(), fields.map(field => field.get(2)).sort());
+    value.set(9, map(fields.map(field => [field.get(1), document.data[field.get(2)]])));
+  }
+  return value;
+}
+
+const profileData = value => ({ name: value.get(1), avatar: value.get(2), bio: value.get(3), location: value.get(4) });
+const messageData = value => ({ id: value.get(1), sender: value.get(2), text: value.get(3),
+  timestamp: String(value.get(4).value), kind: ['message', 'bot', 'notice'][value.get(5) - 1], profile: profileData(value.get(6)) });
+const summaryData = value => ({ roots: Object.fromEntries(['total', 'succeeded', 'failed', 'cancelled'].map((name, i) => [name, value.get(1).get(i + 1)])),
+  streams: Object.fromEntries(['opened', 'succeeded', 'failed', 'cancelled'].map((name, i) => [name, value.get(2).get(i + 1)])) });
+
+function serverDocument(native) {
+  const op = native.get(1), result = { op, requestId: native.get(2), seq: native.get(3) };
+  for (const [key, name] of [[6, 'branches'], [8, 'branchId'], [11, 'streamId'], [12, 'itemSeq'], [23, 'packetId']])
+    if (native.has(key)) result[name] = native.get(key);
+  if (native.has(7)) result.flow = ['transport', 'credit'][native.get(7)];
+  if (native.has(24)) result.contract = Buffer.from(native.get(24)).toString('hex');
+  if (native.has(19)) result.descriptor = { apis: native.get(19).get(3).map(api => ({ id: api.get(1), name: api.get(2) })) };
+  if (native.has(21)) result.principal = { subject: native.get(21).get(1), roles: native.get(21).get(2), expiresAt: native.get(21).get(3) };
+  if (native.has(9)) {
+    const data = native.get(9);
+    result.data = data instanceof StreamRef ? { streamId: data.streamId, mode: ['finite', 'open'][data.mode], order: ['source', 'readiness'][data.order] }
+      : op === 19 ? messageData(data) : profileData(data);
+  }
+  if (native.has(14)) result.status = (op === 20 ? ['success', 'error', 'cancelled'] : ['success', 'failed', 'cancelled', 'partial'])[native.get(14)];
+  if (native.has(15)) result.reason = ['finished', 'deadline', 'cancelled'][native.get(15)];
+  if (native.has(16)) result.summary = summaryData(native.get(16));
+  if (native.has(10)) result.error = { code: native.get(10).get(1), message: native.get(10).get(2) };
+  return result;
+}
 
 export async function until(read, label, timeout = 4000) {
   const end = Date.now() + timeout;
@@ -30,17 +92,30 @@ export async function token(app, name) {
   return result;
 }
 
-export async function openWire(app, { cold = false } = {}) {
+export async function openWire(app, { cold = false, encoding = 'json' } = {}) {
   const url = new URL('/lita', app.url); url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socket = new WebSocket(url, 'lita.v0.6.json');
-  const codec = new JSONSession({ side: 'client', ...(cold ? {} : { descriptor }) });
-  const wire = { socket, codec, frames: [], error: null, closed: null, nextSeq: 1, packetId: 0 };
+  const protocol = `lita.v0.6.${encoding}`, socket = new WebSocket(url, protocol);
+  socket.binaryType = 'arraybuffer';
+  const Session = encoding === 'json' ? JSONSession : ProtocolSession;
+  const codec = new Session({ side: 'client', ...(cold ? {} : { descriptor }) });
+  const binary = new Codec({ profile: '0.6' });
+  const wire = { socket, codec, encoding, frames: [], sent: [], receivedKinds: [], sentKinds: [],
+    error: null, closed: null, nextSeq: 1, packetId: 0 };
   let queue = Promise.resolve();
   socket.addEventListener('message', event => {
     queue = queue.then(async () => {
-      assert.equal(typeof event.data, 'string', 'the JSON WebSocket subprotocol sends text frames');
-      const frame = JSON.parse(event.data);
-      await codec.decodeEvent('server', event.data);
+      let frame;
+      if (encoding === 'json') {
+        assert.equal(typeof event.data, 'string', 'the JSON WebSocket subprotocol sends text frames');
+        frame = JSON.parse(event.data);
+        await codec.decodeEvent('server', event.data);
+      } else {
+        assert(event.data instanceof ArrayBuffer, 'the MessagePack subprotocol sends binary frames');
+        const native = binary.decodeEvent(new Uint8Array(event.data), 'server');
+        await codec.accept('server', native);
+        frame = serverDocument(native);
+      }
+      wire.receivedKinds.push(typeof event.data === 'string' ? 'text' : 'binary');
       wire.frames.push(frame);
     }).catch(error => { wire.error = error; socket.close(); });
   });
@@ -55,12 +130,25 @@ export async function openWire(app, { cold = false } = {}) {
   wire.waitClosed = timeout => until(() => wire.closed, 'WebSocket close', timeout);
   wire.send = async document => {
     const text = JSON.stringify(document);
-    await codec.decodeEvent('client', text);
-    socket.send(text);
+    let payload = text;
+    if (encoding === 'json') await codec.decodeEvent('client', text);
+    else {
+      const native = nativeClient(document);
+      payload = binary.encodeEvent(native, 'client');
+      await codec.accept('client', native);
+    }
+    wire.sent.push(JSON.parse(text));
+    wire.sentKinds.push(typeof payload === 'string' ? 'text' : 'binary');
+    socket.send(payload);
   };
-  wire.sendInvalid = document => socket.send(typeof document === 'string' ? document : JSON.stringify(document));
-  wire.input = (text, clientId = `client-${wire.packetId + 1}`) => wire.send({ op: 34, requestId: 'chat',
-    seq: wire.nextSeq++, packetId: ++wire.packetId, data: { text, clientId } });
+  wire.sendInvalid = document => {
+    const payload = encoding === 'json' ? (typeof document === 'string' ? document : JSON.stringify(document))
+      : document instanceof Uint8Array ? document
+      : binary.encodeEvent(document instanceof Map ? document : nativeClient(document), 'client');
+    socket.send(payload); // Deliberately bypass this test peer's session gate.
+  };
+  wire.input = text => wire.send({ op: 34, requestId: 'chat',
+    seq: wire.nextSeq++, packetId: ++wire.packetId, data: { text } });
   wire.end = async () => {
     await wire.send({ op: 35, requestId: 'chat', seq: wire.nextSeq++, lastPacketId: wire.packetId });
     await wire.wait(frame => frame.op === 21 && frame.requestId === 'chat', 'chat completion');
@@ -75,7 +163,7 @@ export async function openWire(app, { cold = false } = {}) {
     if (wire.error) throw wire.error;
     return socket.readyState === WebSocket.OPEN;
   }, 'WebSocket open');
-  assert.equal(socket.protocol, 'lita.v0.6.json');
+  assert.equal(socket.protocol, protocol);
   return wire;
 }
 
@@ -107,8 +195,8 @@ export function joinDocument(room, demoReplies) {
     select: { format: 1, branches: [{ api: 'Chat', method: 'join', args: { room, demoReplies }, select: messageSelection }] } };
 }
 
-export async function joinWire(app, { name, room = 'lobby', demoReplies = false, discovery = false }) {
-  const credential = await token(app, name), wire = await openWire(app, { cold: discovery });
+export async function joinWire(app, { name, room = 'lobby', demoReplies = false, discovery = false, encoding = 'json' }) {
+  const credential = await token(app, name), wire = await openWire(app, { cold: discovery, encoding });
   await connectWire(wire, { discovery });
   await authenticateWire(wire, credential);
   await wire.send(joinDocument(room, demoReplies));

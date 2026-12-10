@@ -1,6 +1,6 @@
 import { Descriptor, U64, field } from '@lita/protocol';
 
-export const SUBPROTOCOL = 'lita.v0.6.json';
+export const SUBPROTOCOLS = Object.freeze({ json: 'lita.v0.6.json', msgpack: 'lita.v0.6.msgpack' });
 export const ISSUER = 'lita:web-chat';
 export const AUDIENCE = 'lita:web-chat';
 export const LIMITS = Object.freeze({ name: 32, text: 2000, avatar: 32768, bio: 160, location: 60 });
@@ -17,8 +17,8 @@ export const chatDescriptor = new Descriptor(map([
   [2, [
     model(1, 'ChatMessage', [member(1, 'id', 'string'), member(2, 'sender', 'string'),
       member(3, 'text', 'string'), member(4, 'timestamp', 'u64'), member(5, 'kind', 'MessageKind'),
-      member(6, 'clientId', 'string'), member(7, 'profile', 'Profile')]),
-    model(2, 'ChatInput', [member(1, 'text', 'string'), member(2, 'clientId', 'string')]),
+      member(7, 'profile', 'Profile')]),
+    model(2, 'ChatInput', [member(1, 'text', 'string')]),
     model(3, 'Profile', [member(1, 'name', 'string'), member(2, 'avatar', 'string'),
       member(3, 'bio', 'string'), member(4, 'location', 'string')]),
     model(4, 'ProfileUpdate', [member(1, 'avatar', 'string'), member(2, 'bio', 'string'), member(3, 'location', 'string')]),
@@ -40,11 +40,11 @@ export const chatDescriptor = new Descriptor(map([
 ]));
 
 export const profileSelection = () => [1, 2, 3, 4];
-export const messageSelection = () => [1, 2, 3, 4, 5, 6, field(7, profileSelection())];
+export const messageSelection = () => [1, 2, 3, 4, 5, field(7, profileSelection())];
 export const profileValue = profile => map([[1, profile.name], [2, profile.avatar], [3, profile.bio], [4, profile.location]]);
 export const messageValue = message => map([[1, message.id], [2, message.sender], [3, message.text],
   [4, new U64(BigInt(message.timestamp))], [5, { message: 1, bot: 2, notice: 3 }[message.kind]],
-  [6, message.clientId], [7, profileValue(message.profile)]]);
+  [7, profileValue(message.profile)]]);
 
 // The server's decoded JSON projection can use a different local slot order
 // from the native client request. Always project through the accepted plan.
@@ -58,7 +58,7 @@ export function project(value, selection) {
 export const readProfile = value => ({ name: value.get(1), avatar: value.get(2), bio: value.get(3), location: value.get(4) });
 export const readMessage = value => ({ id: value.get(1), sender: value.get(2), text: value.get(3),
   timestamp: Number(value.get(4).value), kind: { 1: 'message', 2: 'bot', 3: 'notice' }[value.get(5)],
-  clientId: value.get(6), profile: readProfile(value.get(7)) });
+  profile: readProfile(value.get(6)) });
 
 export function normalizeName(value) {
   if (typeof value !== 'string') throw new Error('Enter a display name.');

@@ -1,9 +1,10 @@
 # Lita web chat
 
 A runnable browser application using the JavaScript Lita SDK over real WebSockets.
-Enter a display name to receive a signed token, join a room, and send and receive
-messages through one duplex operation. Profiles have an avatar, name, bio, and
-location. Both profile reads and edits also use Lita.
+Choose JSON or binary MessagePack at login, enter a display name to receive a
+signed token, and send and receive room messages through one duplex operation.
+Profiles have an avatar, name, bio, and location. Both profile reads and edits
+also use Lita.
 
 ## Run
 
@@ -15,8 +16,10 @@ npm ci
 npm start
 ```
 
-Open **http://localhost:3000**. Open a second tab with a different name in the same
-room to chat between users. The **Open another tab** link preserves the room.
+Open **http://localhost:3000**. Select **JSON** or **MessagePack (binary)** in the
+login form. Open a second tab with a different name in the same room to chat
+between users; participants can use different encodings. The **Open another tab**
+link preserves the room.
 The optional **Demo replies** setting enables a local deterministic responder
 for that participant; no external service or API key is needed.
 
@@ -35,7 +38,7 @@ trusted origin.
 | Step | Exchange | Purpose |
 | --- | --- | --- |
 | Login | HTTP `POST /api/token` with `{ "name": "Alice" }` | Issue an Ed25519-signed `lita+jwt` with the name as `sub` and the `member` role |
-| Connect | JSON WebSocket `/lita`, subprotocol `lita.v0.6.json`; `connect` / `connected` | Agree on the bundled descriptor's content hash once |
+| Connect | WebSocket `/lita`, selected JSON or MessagePack subprotocol; `connect` / `connected` | Agree on the bundled descriptor's content hash once |
 | Authorize | `auth` / `authenticated` | Verify the token on the server and bind the subject to the session |
 | Read profile | `Profile.me` query | Load the signed-in user's name, avatar, bio, and location |
 | Join | `Chat.join` update | Open `stream<ChatInput,open>` input and `stream<ChatMessage,open>` output |
@@ -49,6 +52,24 @@ implements the predefined `discover` method: without a hash it returns the
 current descriptor; a supplied hash must match this example's one supported
 schema. Application calls do not repeat the schema or its hash.
 
+### Choose the encoding at login
+
+| Choice | WebSocket subprotocol | Application messages |
+| --- | --- | --- |
+| JSON (default) | `lita.v0.6.json` | Text messages containing named JSON objects |
+| MessagePack (binary) | `lita.v0.6.msgpack` | Binary messages containing numeric-key MessagePack events |
+
+The choice applies to both directions for the entire connection, including
+schema negotiation, authentication, chat input/output, and profile calls.
+Switch user to reconnect with another encoding. Both encodings share the same
+descriptor, authorization, handlers, and room state. Each WebSocket message
+contains one event; WebSocket supplies the boundary, so MessagePack events do
+not include the byte-stream LITA prefix or a separate length header.
+
+The HTTP token bootstrap accepts a JSON display name for both choices. The
+subsequent Lita session uses the selected encoding. Programmatic clients pass
+`encoding: 'json'` or `encoding: 'msgpack'` to `ChatClient.join()`.
+
 Every update uses **`ackMode: "none"`**. There are no ACK or NACK records.
 `send()` finishing means the frame was queued to the socket. The UI displays
 messages when they arrive in the server stream; it does not claim delivery,
@@ -56,7 +77,9 @@ read status, or durable storage. An interrupted connection is incomplete, and
 the client does not automatically replay uncertain sends.
 
 The server derives authorship from the verified JWT subject. `ChatInput` has
-only `text` and `clientId`; a client cannot override the sender in a packet.
+only `text`; a client cannot override the sender in a packet. The server assigns
+the resulting message ID. The protocol envelope still carries its operation ID,
+event sequence, and input packet sequence; no extra client ID is needed.
 `Profile.save` cannot change the name or select another user's profile.
 
 ### Actual named JSON shapes
@@ -82,7 +105,6 @@ After connection and authorization, the chat update looks like this:
         "text": true,
         "timestamp": true,
         "kind": true,
-        "clientId": true,
         "profile": {
           "select": { "name": true, "avatar": true, "bio": true, "location": true }
         }
@@ -101,15 +123,17 @@ request. `seq` and `packetId` increase for each subsequent input:
   "requestId": "chat",
   "seq": 1,
   "packetId": 1,
-  "data": { "text": "Hello!", "clientId": "message-1" }
+  "data": { "text": "Hello!" }
 }
 ```
 
-Message output is an ordinary object with a nested profile. `timestamp` is a
-decimal string on the wire because the schema declares `u64`; the application
-converts its millisecond value to a JavaScript number after SDK validation.
-Projection aliases and local slot ordering are resolved by `JSONSession` and
-the server's accepted selection plan.
+In JSON, message output is an ordinary object with a nested profile. `timestamp`
+is a decimal string because the schema declares `u64`; in MessagePack it retains
+its native unsigned integer representation. The application converts its
+millisecond value to a JavaScript number after SDK validation. `JSONSession`
+resolves names, aliases, and local slots for JSON. MessagePack carries numeric
+keys directly. The server projects output through each participant's accepted
+selection plan in both modes.
 
 ## Files
 
@@ -118,8 +142,9 @@ the server's accepted selection plan.
 | [contract.mjs](contract.mjs) | Descriptor, model conversions, projection, and application limits |
 | [server.mjs](server.mjs) | HTTP token issuer, WebSocket adapter, room handlers, profile storage, and local responder |
 | [client.mjs](client.mjs) | Browser/Node `ChatClient`, handshake, profile calls, duplex input/output, and graceful shutdown |
+| [wire-session.mjs](wire-session.mjs) | JSON/MessagePack WebSocket payloads with one serialized session transition per event |
 | [public/app.mjs](public/app.mjs) | UI, message rendering, avatar resizing, and profile dialogs |
-| [test/integration.test.mjs](test/integration.test.mjs) | Real socket tests using an independent validating `JSONSession` |
+| [test/integration.test.mjs](test/integration.test.mjs) | Real JSON/MessagePack socket tests with independent SDK validation |
 | [test/browser.mjs](test/browser.mjs) | Real Chromium tests and desktop/mobile screenshots |
 
 The server bundles the browser SDK with esbuild at startup. The local
@@ -144,9 +169,10 @@ npm run test:browser
 
 `LITA_CHROMIUM_EXECUTABLE` can select an existing compatible Chromium binary.
 Browser reports and screenshots are written to ignored `test-results/`.
-The tests inspect actual socket frames, check absence of both ACK and NACK,
-exercise profile reads/edits, and verify terminal events rather than treating
-a WebSocket close as successful operation completion.
+The tests inspect actual text and binary socket messages, exercise mixed-encoding
+participants and profile reads/edits, reject a mismatched message type, and check
+the absence of both ACK and NACK. They verify terminal events rather than
+treating a WebSocket close as successful operation completion.
 
 ## Demo boundaries
 

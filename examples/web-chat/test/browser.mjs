@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { Codec } from '@lita/protocol';
 import { createChatServer } from '../server.mjs';
 import { PIXEL_PNG } from './helpers.mjs';
 
@@ -11,32 +12,47 @@ const started = performance.now();
 const report = { format: 'lita-web-chat-browser/1', recordedAt: new Date().toISOString(), passed: false,
   runtime: process.version, checks: [], screenshots: [], pageErrors: [], frames: {} };
 const pages = [];
+const traceCodec = new Codec({ profile: '0.6' });
 let app, browser;
 
-function observe(page, name) {
-  pages.push({ page, name }); report.frames[name] = [];
+function observe(page, name, encoding = 'json') {
+  pages.push({ page, name, encoding }); report.frames[name] = [];
   page.on('pageerror', error => report.pageErrors.push({ page: name, message: error.message }));
   page.on('websocket', socket => {
     for (const [event, direction] of [['framesent', 'client'], ['framereceived', 'server']]) {
       socket.on(event, frame => {
         try {
-          const value = JSON.parse(typeof frame.payload === 'string' ? frame.payload : frame.payload.toString('utf8'));
-          const branch = value.select?.branches?.[0];
+          const wireType = typeof frame.payload === 'string' ? 'text' : 'binary';
+          let value, branch;
+          if (wireType === 'text') {
+            value = JSON.parse(frame.payload);
+            branch = value.select?.branches?.[0];
+            if (value.op === 34) assert.deepEqual(Object.keys(value.data), ['text']);
+            if (value.op === 19) assert.equal(Object.hasOwn(value.data, 'clientId'), false);
+          } else {
+            const native = traceCodec.decodeEvent(new Uint8Array(frame.payload), direction);
+            value = { op: native.get(1), requestId: native.get(2) };
+            const selected = native.get(4)?.get(3)?.[0];
+            if (selected) branch = { api: selected.get(1) === 1 ? 'Chat' : 'Profile',
+              method: selected.get(1) === 1 ? 'join' : selected.get(2) === 1 ? 'me' : 'save' };
+            if (value.op === 34) assert.deepEqual([...native.get(9).keys()], [1]);
+          }
           // Keep the receipt useful without persisting JWTs, personal messages, or avatar bytes.
-          report.frames[name].push({ direction, op: value.op, requestId: value.requestId,
+          report.frames[name].push({ direction, wireType, op: value.op, requestId: value.requestId,
             ...(branch ? { api: branch.api, method: branch.method } : {}) });
-        } catch { report.pageErrors.push({ page: name, message: 'A WebSocket frame was not named JSON' }); }
+        } catch (error) { report.pageErrors.push({ page: name, message: `Invalid protocol frame: ${error.message}` }); }
       });
     }
   });
 }
 
-async function join(page, name, room = 'browser-room') {
+async function join(page, name, room = 'browser-room', encoding = 'json') {
   const url = new URL(app.url); url.searchParams.set('room', room);
   await page.goto(url.href);
   assert.equal(await page.getByTestId('room').inputValue(), room, 'a shared room URL pre-fills the login form');
   await page.getByTestId('name').fill(name);
   await page.getByTestId('room').fill(room);
+  await page.getByTestId('encoding').selectOption(encoding);
   await page.getByTestId('demoReplies').uncheck();
   await page.getByTestId('join').click();
   await page.getByTestId('composer').waitFor({ state: 'visible' });
@@ -44,6 +60,7 @@ async function join(page, name, room = 'browser-room') {
     const composer = document.querySelector('[data-testid="composer"]');
     return composer && !composer.disabled;
   });
+  assert.equal(await page.getByTestId('connection-encoding').textContent(), encoding === 'json' ? 'JSON' : 'MessagePack');
 }
 
 async function received(page, text) {
@@ -77,11 +94,11 @@ try {
   browser = await chromium.launch(launch);
   report.browserVersion = browser.version();
   const alice = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); observe(alice, 'alice');
-  const bob = await browser.newPage({ viewport: { width: 1280, height: 900 } }); observe(bob, 'bob');
+  const bob = await browser.newPage({ viewport: { width: 1280, height: 900 } }); observe(bob, 'bob', 'msgpack');
   for (const page of [alice, bob]) page.setDefaultTimeout(10000);
   await join(alice, 'Alice Browser');
-  await join(bob, 'Bob Browser');
-  report.checks.push('two independent pages authenticate and join the same room');
+  await join(bob, 'Bob Browser', 'browser-room', 'msgpack');
+  report.checks.push('independent JSON and MessagePack pages authenticate and join the same room');
 
   const greeting = 'Hello Bob — Привет 🧀';
   await alice.getByTestId('composer').fill(greeting);
@@ -132,8 +149,8 @@ try {
   await screenshot(alice, 'desktop');
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
-  observe(mobile, 'mobile'); mobile.setDefaultTimeout(10000);
-  await join(mobile, 'Mobile Browser');
+  observe(mobile, 'mobile', 'msgpack'); mobile.setDefaultTimeout(10000);
+  await join(mobile, 'Mobile Browser', 'browser-room', 'msgpack');
   const longMessage = 'mobile-' + 'x'.repeat(220);
   await mobile.getByTestId('composer').fill(longMessage);
   await mobile.getByTestId('composer').press('Enter');
@@ -144,7 +161,7 @@ try {
   await noOverflow(mobile, '390px mobile profile editor has no horizontal overflow');
   await mobile.keyboard.press('Escape');
 
-  for (const { page, name } of pages) {
+  for (const { page, name, encoding } of pages) {
     await page.getByTestId('leave').click();
     await page.getByTestId('join').waitFor({ state: 'visible' });
     const frames = report.frames[name];
@@ -154,10 +171,14 @@ try {
     assert(frames.some(frame => frame.direction === 'server' && frame.op === 20), `${name} received stream_end`);
     assert(frames.some(frame => frame.direction === 'server' && frame.op === 21 && frame.requestId === operationId), `${name} received chat complete`);
     assert(!frames.some(frame => frame.op === 26 || frame.op === 27), `${name} has no ACK/NACK frames`);
+    assert(frames.every(frame => frame.wireType === (encoding === 'json' ? 'text' : 'binary')),
+      `${name} uses the WebSocket frame type selected at login`);
+    assert.equal(await page.getByTestId('encoding').inputValue(), encoding, 'switching user retains the selected encoding');
   }
   assert(report.frames.alice.some(frame => frame.api === 'Profile' && frame.method === 'save'));
   assert(report.frames.alice.some(frame => frame.api === 'Profile' && frame.method === 'me'));
   report.checks.push('profile methods use the Lita socket and every page leaves through input_end/stream_end/complete without ACK/NACK');
+  report.checks.push('observed JSON text and actual MessagePack binary frames match each page’s encoding selector');
   assert.deepEqual(report.pageErrors, []);
   report.passed = true;
 } catch (error) {
