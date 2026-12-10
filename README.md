@@ -1,16 +1,31 @@
 # Lita — data selection with results delivered as they become ready
 
-**Status:** protocol-core SDK `0.2.0` is implemented for Go, JavaScript/TypeScript, and Python. Session wire `0.6` adds mandatory discovery, optional JWT authorization, roles, duplex updates, and unions. Legacy numeric AST `0.5` and explicit source profile `0.4` remain available. **Updated:** 2026-12-10.
+**Status:** protocol-core SDK `0.2.0` is implemented for Go, JavaScript/TypeScript, and Python. Session profile `0.6` supports named JSON and numeric MessagePack, built-in discovery, connection-scoped schema selection by content hash, optional JWT authorization, roles, duplex updates, and unions. Legacy numeric AST `0.5` and explicit source profile `0.4` remain available. **Updated:** 2026-12-10.
 
 `Lita` is a working name that requires confirmation. This is a query library and protocol project: the client describes the required data structure and selection conditions, and the server executes the query and delivers independent ready parts of the response as they become available.
 
-The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER_ADAPTER.md), and [binary profile without key names](spec/NUMERIC_WIRE.md) define the project. All of its maps have numeric keys; names are not transmitted through a hidden dictionary. A generic decoder parses the structure without a model, and the [selection plan](spec/NUMERIC_PROJECTIONS.md) allows the selected data's names to be restored. The numeric wire document also defines shared value types, logical events, and lifecycle; [transport bindings](spec/TRANSPORTS.md) define channel behavior.
+## Why? Because I can.
 
-[libs/](libs/README.md) contains three compatible SDKs using standard MessagePack: a numeric-key codec, exact types, descriptor validation and binding, role enforcement, numeric query construction, incremental framing, and session/stream lifecycle. There are shared cross-language corpora, individual launchers, and a unified run with real Chromium. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). Application handlers perform reads and writes after successful validation; the database executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
+GraphQL is [transport-agnostic](https://graphql.org/learn/response/), supports [custom scalars](https://graphql.org/learn/schema/#scalar-types) and [resolvers](https://graphql.org/learn/execution/), and has implementations of incremental delivery with [`@defer` and `@stream`](https://github.com/graphql/graphql-wg/blob/main/rfcs/DeferStream.md). Its core leaves [acknowledgments, buffering, and delivery policy](https://spec.graphql.org/September2026/#sec-Subscription) to implementations. Lita brings typed, bidirectional streams and schema agreement into one protocol contract:
+
+- **Ready parts and nested streams.** Independent roots can arrive before the slowest result. Nested `Stream<T>` values have their own lifetime, errors, and cancellation.
+- **Duplex operations.** Stream input while receiving results; input and output progress and close independently.
+- **Flow control and acknowledgments.** Per-stream output credit, packet-specific ACK/NACK, and explicit completion. Handlers determine when a write is applied and durable.
+- **Exact values, two encodings.** Named JSON and numeric MessagePack share schema validation for 64-bit integers, decimals, bytes, enums, and unions.
+- **One agreed schema.** Pin the contract by content hash once per session, skip discovery when cached, and enforce explicit anonymous or authenticated role grants.
+- **Composable processing.** Selection, filtering, and transformation pipelines are a design goal; their textual DSL and executor are still planned.
+
+The Go, JavaScript/TypeScript, and Python SDKs implement the codecs and session rules. Application execution, generated adapters, and network bindings remain [next work](#next-work); the [SDK contract](libs/SDK_CONTRACT.md) defines the implemented boundary.
+
+## Protocol and SDKs
+
+The [requirements](spec/REQUIREMENTS.md), [generated adapter design](spec/SERVER_ADAPTER.md), [named JSON representation](spec/JSON_0_6.md), and [binary profile without key names](spec/NUMERIC_WIRE.md) define the project. JSON uses ordinary dictionaries with schema names and projection aliases. MessagePack maps have numeric keys; names are not transmitted through a hidden dictionary. A generic binary decoder parses that structure without a model, and the [selection plan](spec/NUMERIC_PROJECTIONS.md) restores the selected data's names. The representations share value semantics, logical events, and lifecycle; [transport bindings](spec/TRANSPORTS.md) define channel behavior.
+
+[libs/](libs/README.md) contains three compatible SDKs with a standard MessagePack codec and a schema-aware `JSONSession` encoder/decoder. They preserve exact types, bind descriptors and projections, enforce roles, validate session/stream lifecycle, and provide incremental binary and NDJSON framing. Three shared cross-language corpora, individual launchers, and a unified run with real Chromium verify these paths. The exact implementation scope is described in [SDK_CONTRACT.md](libs/SDK_CONTRACT.md). Application handlers perform reads and writes after successful validation; the database executor, DSL parser, server adapter generator, and network bindings are not yet implemented.
 
 [Binary exchange examples](examples/binary/README.md) include complete order and chat requests/responses, framed byte streams, individual WebSocket payloads, hex dumps, a local reader/replayer, and verification through all three SDKs.
 
-[Session examples](examples/session/README.md) demonstrate profile 0.6 discovery, anonymous reads, signed-token authentication, duplex updates with acknowledgments, silent updates, and named unions. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
+[Ten session examples](examples/session/README.md) demonstrate profile 0.6 cached-schema connections, discovery of the current schema or a particular hash, header binding, anonymous reads, signed-token authentication, finite read streams, duplex updates with acknowledgments, silent updates, and both named union variants. Start with the [incoming stock stream](examples/session/duplex-update/client.ndjson), [server replies](examples/session/duplex-update/server.ndjson), or the annotated [duplex exchange](examples/session/duplex-update/exchange.json); [decoded JWT claims](examples/session/duplex-update/auth.json) show the role-bearing token. `client.ndjson` and `server.ndjson` contain actual named JSON 0.6 events produced and consumed by the SDKs. Retained MessagePack captures and their manifests preserve the original numeric events. Cross-language checks validate both representations through their own projection contexts. The exported [pizza session descriptor](libs/contracts/pizza-session.json) includes models, methods, role grants, authentication policy, enums, and union variants as numeric records.
 
 Project documentation, comments, examples, and user-facing text are in English. Intentional Unicode test values use escapes to preserve their original values and encoded bytes.
 
@@ -24,7 +39,9 @@ python3 bootstrap.py
 
 | Capability | Behavior |
 | --- | --- |
-| Mandatory discovery | Every logical session exchanges the numeric descriptor and verifies its SHA-256 fingerprint before data operations |
+| Built-in discovery | Every server supports this predefined metadata method; clients can fetch the current schema or request a particular hash, and cached clients can omit discovery |
+| Schema selection | `connect` / `connected`, or completed transport-header negotiation, pins one SHA-256 schema version; subsequent compact queries and updates omit the repeated hash |
+| Named JSON | Ordinary model and selection dictionaries, explicit field aliases, exact typed values, and incremental NDJSON; the encoder/decoder maps names and validates each event through the session gate |
 | Optional authorization | The descriptor can permit configured anonymous roles, require a JWT, or disable authentication; a supplied invalid token never silently falls back to anonymous access |
 | Roles | Signed role names select server-configured grants for entities and read/update modes; explicit wildcards permit any entity or mode |
 | Duplex updates | Input packets and output data streams progress and close independently; empty result selections suppress application data |
@@ -33,9 +50,11 @@ python3 bootstrap.py
 
 JWT verification supports Ed25519 and HS256 with pinned trusted keys, issuer/audience checks, expiry, and bounded strict JSON parsing. Discovery publishes policy metadata; it never supplies verification secrets or grants access by itself. Field and argument types, required values, selected output slots, and role permissions are checked before application dispatch. Row ownership, transaction semantics, durable deduplication, and transport security belong to the application/binding.
 
-The new session API defaults to 0.6. Legacy standalone codecs and operation trackers keep their 0.5 defaults for source compatibility; a 0.6 operation must use the discovery/authorization session gate. The complete wire contract and acknowledgment semantics are in [PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md).
+The new session API defaults to 0.6. Legacy standalone codecs and operation trackers keep their 0.5 defaults for source compatibility; a 0.6 operation must use the negotiation/authorization session gate. Discovery retrieves a descriptor independently and does not bind a connection. A cached client negotiates only its hash, while a cold client discovers metadata before selecting it. Schema versions are content hashes, separate from the wire-profile version; hashes imply neither an ordering nor compatibility. Selection remains fixed for the logical connection. A registry of multiple versions is future work; the current server session uses one configured descriptor. The complete rules are in [SCHEMA_NEGOTIATION.md](spec/SCHEMA_NEGOTIATION.md), with authorization, updates, and acknowledgment semantics in [PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md).
 
-The [named JSON profile](spec/JSON_STREAM.md) retains version `lita-0.3`; the [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) uses that profile. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](benchmarks/reports/BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation.
+`JSONSession` accepts each event exactly once through encoding or decoding, including schema selection, authorization, types, and lifecycle. Decoding a selection dictionary sorts its output keys by Unicode scalar order; encoding a native request retains its original slot order. Remembered names and aliases keep results meaningful across endpoints with different local slot orders. The full format is in [JSON_0_6.md](spec/JSON_0_6.md), and [run_json.py](libs/conformance/run_json.py) checks the independent named JSON corpus and producer/consumer exchanges as part of the standard test run.
+
+The historical [JSON 0.3 design](spec/JSON_STREAM.md) and its [WebSocket example](spec/WEBSOCKET_EXAMPLE.md) remain separate from implemented JSON 0.6. The older response.ndjson and partial-error.ndjson examples belong to 0.1. Completed [codec measurements](benchmarks/reports/BENCHMARKS.md) predate the numeric wire profile and do not measure the new SDK's performance with full validation or its JSON 0.6 codec.
 
 A new [numeric MessagePack versus JSON benchmark](benchmarks/reports/NUMERIC_BENCHMARKS.md) was run in Node.js and Chromium: for structured data, raw payload is 50–61.5% smaller, while full encoding of large orders with the current Map adapter costs more than JSON. The tables separately show prepared representations, the full path with name restoration, JSON UTF-8, and JSON text; the measurement excludes query execution and networking.
 
@@ -94,8 +113,10 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | File | Contents |
 | --- | --- |
 | [libs/README.md](libs/README.md) | Completed Go / JS / Python SDKs, installation, and shared test launcher |
-| [libs/SDK_CONTRACT.md](libs/SDK_CONTRACT.md) | SDK 0.2 contract: sessions 0.6, legacy AST 0.5/source 0.4, types, framing, lifecycle |
-| [spec/PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md) | Mandatory discovery, optional JWT authorization, role grants, duplex updates, acknowledgment policies, and unions |
+| [libs/SDK_CONTRACT.md](libs/SDK_CONTRACT.md) | SDK 0.2 contract: JSON/MessagePack sessions 0.6, legacy AST 0.5/source 0.4, types, framing, lifecycle |
+| [spec/PROTOCOL_0_6.md](spec/PROTOCOL_0_6.md) | Built-in discovery, schema negotiation, optional JWT authorization, role grants, duplex updates, acknowledgment policies, and unions |
+| [spec/SCHEMA_NEGOTIATION.md](spec/SCHEMA_NEGOTIATION.md) | Independent current/by-hash discovery, cached-schema connect, header binding, and compact requests |
+| [spec/JSON_0_6.md](spec/JSON_0_6.md) | Implemented named dictionaries, aliases, exact values, discovery descriptors, and incremental NDJSON |
 | [libs/contracts/pizza-session.json](libs/contracts/pizza-session.json) | Exported numeric pizza descriptor and its MessagePack fingerprint |
 | [libs/TEST_RESULTS.md](libs/TEST_RESULTS.md) | Final run, cross-language matrix, and verified packages |
 | [benchmarks/reports/WASM_FAST_BENCHMARKS.md](benchmarks/reports/WASM_FAST_BENCHMARKS.md) | Measured direct writer and materializer, old/new WASM and msgpackr, initialization outside the timer |
@@ -114,21 +135,21 @@ GraphQL is not a syntax reference for Lita. Models use explicit fields with incr
 | [spec/NOTATION.md](spec/NOTATION.md) | Notation 0.6 for models, queries, updates, roles, and unions |
 | [spec/SERVER_ADAPTER.md](spec/SERVER_ADAPTER.md) | Generated application adapter and execution plan |
 | [spec/TRANSPORTS.md](spec/TRANSPORTS.md) | HTTP/RPC, pipe, WebSocket, and representation selection |
-| [spec/JSON_STREAM.md](spec/JSON_STREAM.md) | Named JSON stream, exact types, and tags |
+| [spec/JSON_STREAM.md](spec/JSON_STREAM.md) | Historical JSON 0.3 design with its own aliases and value tags |
 | [spec/REQUIREMENTS.md](spec/REQUIREMENTS.md) | Requirements with identifiers, first-stage scope, and acceptance criteria |
 | [benchmarks/reports/BENCHMARKS.md](benchmarks/reports/BENCHMARKS.md) | Completed JSON/MessagePack/CBOR comparison in Node.js and Chromium |
 | [benchmarks/README.md](benchmarks/README.md) | Source files and measurement reproduction instructions |
 | [spec/DECISIONS.md](spec/DECISIONS.md) | Proposals, open questions, and next-step order |
 | [examples/README.md](examples/README.md) | How to read the examples and check the main scenario |
 | [examples/binary/README.md](examples/binary/README.md) | Binary order/chat captures, framing, WebSocket payloads, regeneration, and cross-language checks |
-| [examples/session/README.md](examples/session/README.md) | Profile 0.6 discovery, authorization, update, and union exchanges |
+| [examples/session/README.md](examples/session/README.md) | Profile 0.6 JSON/NDJSON and binary examples for discovery, authorization, anonymous access, reads, updates, and unions |
 | [examples/request.json](examples/request.json) | Selection with a nested structure and filter |
 | [examples/response.ndjson](examples/response.ndjson) | Sequential delivery of three successful results |
 | [examples/partial-error.ndjson](examples/partial-error.ndjson) | Two successful results and a slow-branch error |
 
 ## Next work
 
-The next stage is to connect the completed protocol core to application handlers with controlled resolvers and a server adapter generator. Numeric descriptor binding, role authorization, update input validation, selected output validation, unions, stream lifecycle, and cross-language conformance are implemented. The textual parser, first filter dialect, database execution layer, and generated adapters remain future work.
+The next stage is to connect the completed protocol core to application handlers with controlled resolvers and a server adapter generator. Named JSON and numeric MessagePack codecs, descriptor binding, role authorization, update input validation, selected output validation, unions, stream lifecycle, and cross-language conformance are implemented. The textual parser, first filter dialect, database execution layer, and generated adapters remain future work.
 
 The main criterion is: **the client receives nine ready results while the tenth resolver is still held by a barrier**. The check must not depend on random network delays or an exact number of milliseconds.
 

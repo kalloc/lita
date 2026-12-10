@@ -1,0 +1,3 @@
+{"op":5,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}
+{"op":3,"requestId":"control","seq":1,"token":"eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"}
+{"op":4,"requestId":"status","seq":0,"options":{"flow":"transport"},"ackMode":"required","select":{"format":1,"branches":[{"api":"Pizza","method":"set_order_status","args":{},"select":{"id":true,"kind":true,"status":true}}]},"data":{"id":"order-105","status":"ready"}}

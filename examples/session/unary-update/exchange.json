@@ -1,0 +1,984 @@
+{
+  "format": "lita-session-json/1",
+  "profile": "0.6",
+  "representation": "named-json",
+  "scenario": "unary-update",
+  "fixtureOnly": true,
+  "clock": 2000000000,
+  "note": "Each timeline message is an actual named JSON document. The top-level schema is fixture context; connect and application requests do not transmit it. MessagePack captures and their manifest retain their original numeric projection slots.",
+  "schema": {
+    "hash": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0",
+    "source": "client-cache",
+    "selection": "connect",
+    "descriptor": {
+      "format": 1,
+      "models": [
+        {
+          "id": 1,
+          "name": "Money",
+          "fields": [
+            {
+              "id": 1,
+              "name": "minor",
+              "type": "i64"
+            },
+            {
+              "id": 2,
+              "name": "currency",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Profile",
+          "fields": [
+            {
+              "id": 1,
+              "name": "avatar_url",
+              "type": "string?"
+            },
+            {
+              "id": 2,
+              "name": "bio",
+              "type": "string?"
+            },
+            {
+              "id": 3,
+              "name": "city",
+              "type": "string?"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "User",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "profile",
+              "type": "Profile?"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Customer",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "user",
+              "type": "User"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "OrderItem",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "quantity",
+              "type": "u32"
+            },
+            {
+              "id": 4,
+              "name": "unit_price",
+              "type": "Money"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "OrderEvent",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "order_id",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "kind",
+              "type": "string"
+            },
+            {
+              "id": 4,
+              "name": "status",
+              "type": "OrderStatus?"
+            },
+            {
+              "id": 5,
+              "name": "at_ms",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "Order",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "type": "OrderStatus"
+            },
+            {
+              "id": 100,
+              "name": "customer",
+              "type": "Customer"
+            },
+            {
+              "id": 101,
+              "name": "items",
+              "type": "list<OrderItem>"
+            },
+            {
+              "id": 102,
+              "name": "total",
+              "type": "Money"
+            },
+            {
+              "id": 103,
+              "name": "events",
+              "type": "stream<OrderEvent,open>"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "Payment",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "type": "PaymentStatus"
+            },
+            {
+              "id": 3,
+              "name": "amount",
+              "type": "Money"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "PizzaVariant",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "size_cm",
+              "type": "u32"
+            },
+            {
+              "id": 4,
+              "name": "price_minor",
+              "type": "i64"
+            },
+            {
+              "id": 5,
+              "name": "currency",
+              "type": "string"
+            },
+            {
+              "id": 6,
+              "name": "available",
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "StockBalance",
+          "fields": [
+            {
+              "id": 1,
+              "name": "warehouse_id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "ingredient_id",
+              "type": "string"
+            },
+            {
+              "id": 3,
+              "name": "ingredient_name",
+              "type": "string"
+            },
+            {
+              "id": 4,
+              "name": "on_hand",
+              "type": "decimal"
+            },
+            {
+              "id": 5,
+              "name": "reserved",
+              "type": "decimal"
+            },
+            {
+              "id": 6,
+              "name": "available",
+              "type": "decimal"
+            },
+            {
+              "id": 7,
+              "name": "reorder_point",
+              "type": "decimal"
+            },
+            {
+              "id": 8,
+              "name": "unit",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "Message",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "sender",
+              "type": "User"
+            },
+            {
+              "id": 3,
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "id": 4,
+              "name": "sent_at_ms",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "ConversationParticipant",
+          "fields": [
+            {
+              "id": 1,
+              "name": "user",
+              "type": "User"
+            },
+            {
+              "id": 2,
+              "name": "joined_at_ms",
+              "type": "u64"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "Conversation",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "title",
+              "type": "string?"
+            },
+            {
+              "id": 3,
+              "name": "participants",
+              "type": "list<ConversationParticipant>"
+            },
+            {
+              "id": 4,
+              "name": "new_messages",
+              "type": "stream<Message,open>"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "OrderStatusChange",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "status",
+              "type": "OrderStatus"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "StockAdjustment",
+          "fields": [
+            {
+              "id": 1,
+              "name": "ingredient_id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "delta",
+              "type": "decimal"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "MessageInput",
+          "fields": [
+            {
+              "id": 1,
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "text",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "Receipt",
+          "fields": [
+            {
+              "id": 1,
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "id": 2,
+              "name": "accepted",
+              "type": "bool"
+            }
+          ]
+        }
+      ],
+      "apis": [
+        {
+          "id": 1,
+          "name": "Pizza",
+          "methods": [
+            {
+              "id": 1,
+              "name": "order",
+              "mode": "read",
+              "entity": 7,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "result": "Order?"
+            },
+            {
+              "id": 2,
+              "name": "orders",
+              "mode": "read",
+              "entity": 7,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "kitchen_id",
+                  "type": "string"
+                }
+              ],
+              "result": "stream<Order,finite>"
+            },
+            {
+              "id": 3,
+              "name": "payment",
+              "mode": "read",
+              "entity": 8,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "order_id",
+                  "type": "string"
+                }
+              ],
+              "result": "Payment?"
+            },
+            {
+              "id": 4,
+              "name": "menu",
+              "mode": "read",
+              "entity": 9,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "kitchen_id",
+                  "type": "string"
+                },
+                {
+                  "id": 2,
+                  "name": "size_cm",
+                  "type": "u32"
+                }
+              ],
+              "result": "list<PizzaVariant>"
+            },
+            {
+              "id": 5,
+              "name": "stock",
+              "mode": "read",
+              "entity": 10,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "kitchen_id",
+                  "type": "string"
+                }
+              ],
+              "result": "list<StockBalance>"
+            },
+            {
+              "id": 6,
+              "name": "conversation",
+              "mode": "read",
+              "entity": 13,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "result": "Conversation?"
+            },
+            {
+              "id": 7,
+              "name": "order_history",
+              "mode": "read",
+              "entity": 6,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "order_id",
+                  "type": "string"
+                }
+              ],
+              "result": "stream<OrderEvent,finite>"
+            },
+            {
+              "id": 8,
+              "name": "order_changes",
+              "mode": "read",
+              "entity": 6,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "order_id",
+                  "type": "string"
+                }
+              ],
+              "result": "stream<OrderEvent,open>"
+            },
+            {
+              "id": 9,
+              "name": "lookup",
+              "mode": "read",
+              "entity": 7,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "result": "OrderLookup"
+            },
+            {
+              "id": 10,
+              "name": "set_order_status",
+              "mode": "update",
+              "entity": 7,
+              "arguments": [],
+              "result": "OrderEvent",
+              "input": "OrderStatusChange"
+            },
+            {
+              "id": 11,
+              "name": "adjust_stock",
+              "mode": "update",
+              "entity": 10,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "kitchen_id",
+                  "type": "string"
+                }
+              ],
+              "result": "stream<StockBalance,open>",
+              "input": "stream<StockAdjustment,open>"
+            },
+            {
+              "id": 12,
+              "name": "send_messages",
+              "mode": "update",
+              "entity": 11,
+              "arguments": [],
+              "result": "stream<Message,open>",
+              "input": "stream<MessageInput,open>"
+            },
+            {
+              "id": 13,
+              "name": "record_receipts",
+              "mode": "update",
+              "entity": 7,
+              "arguments": [
+                {
+                  "id": 1,
+                  "name": "order_id",
+                  "type": "string"
+                }
+              ],
+              "result": "void",
+              "input": "stream<Receipt,finite>"
+            }
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "name": "guest",
+          "grants": [
+            {
+              "entity": 9,
+              "modes": [
+                "read"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "reader",
+          "grants": [
+            {
+              "entity": 0,
+              "modes": [
+                "read"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "customer",
+          "grants": [
+            {
+              "entity": 7,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 8,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 9,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 13,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 6,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 1,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 2,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 3,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 4,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 5,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 11,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 12,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 11,
+              "modes": [
+                "update"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "operator",
+          "grants": [
+            {
+              "entity": 0,
+              "modes": [
+                "read"
+              ]
+            },
+            {
+              "entity": 7,
+              "modes": [
+                "update"
+              ]
+            },
+            {
+              "entity": 10,
+              "modes": [
+                "update"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ingest",
+          "grants": [
+            {
+              "entity": 7,
+              "modes": [
+                "update"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "admin",
+          "grants": [
+            {
+              "entity": 0,
+              "modes": [
+                "*"
+              ]
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "required": false,
+        "issuer": "https://pizza.example",
+        "audience": "lita:pizza",
+        "algorithms": [
+          "Ed25519",
+          "HS256"
+        ],
+        "anonymousRoles": [
+          "guest"
+        ],
+        "tokenType": "lita+jwt"
+      },
+      "unions": [
+        {
+          "id": 1,
+          "name": "OrderLookup",
+          "variants": [
+            {
+              "id": 1,
+              "name": "order",
+              "type": "Order"
+            },
+            {
+              "id": 2,
+              "name": "payment",
+              "type": "Payment"
+            }
+          ]
+        }
+      ],
+      "enums": [
+        {
+          "id": 1,
+          "name": "OrderStatus",
+          "members": [
+            {
+              "code": 1,
+              "name": "accepted"
+            },
+            {
+              "code": 2,
+              "name": "preparing"
+            },
+            {
+              "code": 3,
+              "name": "ready"
+            },
+            {
+              "code": 4,
+              "name": "delivering"
+            },
+            {
+              "code": 5,
+              "name": "delivered"
+            },
+            {
+              "code": 6,
+              "name": "cancelled"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "PaymentStatus",
+          "members": [
+            {
+              "code": 1,
+              "name": "pending"
+            },
+            {
+              "code": 2,
+              "name": "paid"
+            },
+            {
+              "code": 3,
+              "name": "failed"
+            },
+            {
+              "code": 4,
+              "name": "refunded"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "direction": "client",
+      "message": {
+        "op": 5,
+        "requestId": "control",
+        "seq": 0,
+        "contract": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 28,
+        "requestId": "control",
+        "seq": 0,
+        "contract": "986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"
+      }
+    },
+    {
+      "direction": "client",
+      "message": {
+        "op": 3,
+        "requestId": "control",
+        "seq": 1,
+        "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsib3BlcmF0b3IiXSwic3ViIjoidXNlci00MiJ9.V2JTLDjoYzjvdJJlmqylHQow6qnkblSN5lOvbPhBqwg"
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 24,
+        "requestId": "control",
+        "seq": 1,
+        "principal": {
+          "subject": "user-42",
+          "roles": [
+            "operator"
+          ],
+          "expiresAt": 2000003600
+        }
+      }
+    },
+    {
+      "direction": "client",
+      "message": {
+        "op": 4,
+        "requestId": "status",
+        "seq": 0,
+        "options": {
+          "flow": "transport"
+        },
+        "ackMode": "required",
+        "select": {
+          "format": 1,
+          "branches": [
+            {
+              "api": "Pizza",
+              "method": "set_order_status",
+              "args": {},
+              "select": {
+                "id": true,
+                "kind": true,
+                "status": true
+              }
+            }
+          ]
+        },
+        "data": {
+          "id": "order-105",
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 16,
+        "requestId": "status",
+        "seq": 0,
+        "branches": [
+          1
+        ],
+        "flow": "transport"
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 26,
+        "requestId": "status",
+        "seq": 1,
+        "packetId": 0
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 17,
+        "requestId": "status",
+        "seq": 2,
+        "branchId": 1,
+        "data": {
+          "id": "event-1",
+          "kind": "status_changed",
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "direction": "server",
+      "message": {
+        "op": 21,
+        "requestId": "status",
+        "seq": 3,
+        "reason": "finished",
+        "summary": {
+          "roots": {
+            "total": 1,
+            "succeeded": 1,
+            "failed": 0,
+            "cancelled": 0
+          },
+          "streams": {
+            "opened": 0,
+            "succeeded": 0,
+            "failed": 0,
+            "cancelled": 0
+          }
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

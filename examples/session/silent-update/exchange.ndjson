@@ -1,0 +1,9 @@
+{"direction":"client","message":{"op":5,"requestId":"control","seq":0,"contract":"e1f85abbb4fdee6cf7bd9547e808e7d535c60522c73b72861eef2cf6bed51bf0"}}
+{"direction":"server","message":{"op":28,"requestId":"control","seq":0,"contract":"e1f85abbb4fdee6cf7bd9547e808e7d535c60522c73b72861eef2cf6bed51bf0"}}
+{"direction":"client","message":{"op":4,"requestId":"receipts","seq":0,"options":{"flow":"transport"},"ackMode":"none","select":{"format":1,"branches":[{"api":"Pizza","method":"record_receipts","args":{"order_id":"order-105"},"select":{}}]}}}
+{"direction":"server","message":{"op":16,"requestId":"receipts","seq":0,"branches":[1],"flow":"transport"}}
+{"direction":"server","message":{"op":17,"requestId":"receipts","seq":1,"branchId":1,"data":null}}
+{"direction":"client","message":{"op":34,"requestId":"receipts","seq":1,"packetId":1,"data":{"id":"receipt-1","accepted":true}}}
+{"direction":"client","message":{"op":34,"requestId":"receipts","seq":2,"packetId":2,"data":{"id":"receipt-2","accepted":false}}}
+{"direction":"client","message":{"op":35,"requestId":"receipts","seq":3,"lastPacketId":2}}
+{"direction":"server","message":{"op":21,"requestId":"receipts","seq":2,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":0,"succeeded":0,"failed":0,"cancelled":0}},"status":"success"}}

@@ -1,0 +1,198 @@
+Lita 0.6 session: schema selection by hash, optional discovery and authorization, typed operations.
+
+Fixture keys and tokens are public test data; the fixed clock makes replay deterministic.
+
+Offsets and annotations identify the exact encoded bytes. Frame t values are illustrative row indices.
+
+client.bin (450 bytes, SHA-256 0995563e2ee7f080df3dc872626856a50e02791d3be4570a9779726eb44ae485)
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 06                                               |.               |  # minor = 6
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 31                                      |...1            |  # frame[0].length = 49 (u32be; client connect, seq=0, illustrative t=0 ms)
+0000000c: 84                                               |.               |  # event = map(4) (connect)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 05                                               |.               |  # op = 5 (connect)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: a7 63 6f 6e 74 72 6f 6c                          |.control        |  # requestId = "control"
+00000018: 03                                               |.               |  # key 3 -> seq
+00000019: 00                                               |.               |  # seq = 0
+0000001a: 18                                               |.               |  # key 24 -> contract
+0000001b: c4 20 98 6e 07 0f 6e f5 f7 56 40 d0 2f 80 27 2e  |. .n..n..V@./.'.|  # contract = bin(32) 0x986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0
+0000002b: d9 94 c8 a1 93 f9 e0 7d e2 19 ea f0 98 ea d0 3f  |.......}.......?|  # contract: continued encoded bytes 17-32 of 34
+0000003b: bd c0                                            |..              |  # contract: continued encoded bytes 33-34 of 34
+0000003d: 00 00 01 3c                                      |...<            |  # frame[1].length = 316 (u32be; client auth, seq=1, illustrative t=2 ms)
+00000041: 84                                               |.               |  # event = map(4) (auth)
+00000042: 01                                               |.               |  # key 1 -> op
+00000043: 03                                               |.               |  # op = 3 (auth)
+00000044: 02                                               |.               |  # key 2 -> requestId
+00000045: a7 63 6f 6e 74 72 6f 6c                          |.control        |  # requestId = "control"
+0000004d: 03                                               |.               |  # key 3 -> seq
+0000004e: 01                                               |.               |  # seq = 1
+0000004f: 14                                               |.               |  # key 20 -> token
+00000050: da 01 2a 65 79 4a 68 62 47 63 69 4f 69 4a 49 55  |..*eyJhbGciOiJIU|  # token = "eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsicmVhZGVyIl0sInN1YiI6InVzZXItNDIifQ.HrAdYZmBCIfU4Vta2b2pGjnssuJ8jOHTC2D6Z7E4hj0"
+00000060: 7a 49 31 4e 69 49 73 49 6d 74 70 5a 43 49 36 49  |zI1NiIsImtpZCI6I|  # token: continued encoded bytes 17-32 of 301
+00000070: 6d 68 74 59 57 4d 74 5a 6d 6c 34 64 48 56 79 5a  |mhtYWMtZml4dHVyZ|  # token: continued encoded bytes 33-48 of 301
+00000080: 53 49 73 49 6e 52 35 63 43 49 36 49 6d 78 70 64  |SIsInR5cCI6Imxpd|  # token: continued encoded bytes 49-64 of 301
+00000090: 47 45 72 61 6e 64 30 49 6e 30 2e 65 79 4a 68 64  |GErand0In0.eyJhd|  # token: continued encoded bytes 65-80 of 301
+000000a0: 57 51 69 4f 69 4a 73 61 58 52 68 4f 6e 42 70 65  |WQiOiJsaXRhOnBpe|  # token: continued encoded bytes 81-96 of 301
+000000b0: 6e 70 68 49 69 77 69 5a 58 68 77 49 6a 6f 79 4d  |nphIiwiZXhwIjoyM|  # token: continued encoded bytes 97-112 of 301
+000000c0: 44 41 77 4d 44 41 7a 4e 6a 41 77 4c 43 4a 70 59  |DAwMDAzNjAwLCJpY|  # token: continued encoded bytes 113-128 of 301
+000000d0: 58 51 69 4f 6a 45 35 4f 54 6b 35 4f 54 6b 35 4e  |XQiOjE5OTk5OTk5N|  # token: continued encoded bytes 129-144 of 301
+000000e0: 44 41 73 49 6d 6c 7a 63 79 49 36 49 6d 68 30 64  |DAsImlzcyI6Imh0d|  # token: continued encoded bytes 145-160 of 301
+000000f0: 48 42 7a 4f 69 38 76 63 47 6c 36 65 6d 45 75 5a  |HBzOi8vcGl6emEuZ|  # token: continued encoded bytes 161-176 of 301
+00000100: 58 68 68 62 58 42 73 5a 53 49 73 49 6d 35 69 5a  |XhhbXBsZSIsIm5iZ|  # token: continued encoded bytes 177-192 of 301
+00000110: 69 49 36 4d 54 6b 35 4f 54 6b 35 4f 54 6b 33 4d  |iI6MTk5OTk5OTk3M|  # token: continued encoded bytes 193-208 of 301
+00000120: 43 77 69 63 6d 39 73 5a 58 4d 69 4f 6c 73 69 63  |Cwicm9sZXMiOlsic|  # token: continued encoded bytes 209-224 of 301
+00000130: 6d 56 68 5a 47 56 79 49 6c 30 73 49 6e 4e 31 59  |mVhZGVyIl0sInN1Y|  # token: continued encoded bytes 225-240 of 301
+00000140: 69 49 36 49 6e 56 7a 5a 58 49 74 4e 44 49 69 66  |iI6InVzZXItNDIif|  # token: continued encoded bytes 241-256 of 301
+00000150: 51 2e 48 72 41 64 59 5a 6d 42 43 49 66 55 34 56  |Q.HrAdYZmBCIfU4V|  # token: continued encoded bytes 257-272 of 301
+00000160: 74 61 32 62 32 70 47 6a 6e 73 73 75 4a 38 6a 4f  |ta2b2pGjnssuJ8jO|  # token: continued encoded bytes 273-288 of 301
+00000170: 48 54 43 32 44 36 5a 37 45 34 68 6a 30           |HTC2D6Z7E4hj0   |  # token: continued encoded bytes 289-301 of 301
+0000017d: 00 00 00 41                                      |...A            |  # frame[2].length = 65 (u32be; client query, seq=0, illustrative t=4 ms)
+00000181: 85                                               |.               |  # event = map(5) (query)
+00000182: 01                                               |.               |  # key 1 -> op
+00000183: 01                                               |.               |  # op = 1 (query)
+00000184: 02                                               |.               |  # key 2 -> requestId
+00000185: ae 6c 6f 6f 6b 75 70 2d 70 61 79 6d 65 6e 74     |.lookup-payment |  # requestId = "lookup-payment"
+00000194: 03                                               |.               |  # key 3 -> seq
+00000195: 00                                               |.               |  # seq = 0
+00000196: 04                                               |.               |  # key 4 -> select
+00000197: 82                                               |.               |  # select = map(2)
+00000198: 01                                               |.               |  # key 1 -> select.format
+00000199: 01                                               |.               |  # select.format = 1
+0000019a: 03                                               |.               |  # key 3 -> select.branches
+0000019b: 91                                               |.               |  # select.branches = array(1)
+0000019c: 84                                               |.               |  # select.branches[0] = map(4)
+0000019d: 01                                               |.               |  # key 1 -> select.branches[0][1]
+0000019e: 01                                               |.               |  # select.branches[0][1] = 1
+0000019f: 02                                               |.               |  # key 2 -> select.branches[0][2]
+000001a0: 09                                               |.               |  # select.branches[0][2] = 9
+000001a1: 03                                               |.               |  # key 3 -> select.branches[0][3]
+000001a2: 81                                               |.               |  # select.branches[0][3] = map(1)
+000001a3: 01                                               |.               |  # key 1 -> select.branches[0][3][1]
+000001a4: a9 6f 72 64 65 72 2d 31 30 35                    |.order-105      |  # select.branches[0][3][1] = "order-105"
+000001ae: 04                                               |.               |  # key 4 -> select.branches[0][4]
+000001af: 92                                               |.               |  # select.branches[0][4] = array(2)
+000001b0: 82                                               |.               |  # select.branches[0][4][0] = map(2)
+000001b1: 01                                               |.               |  # key 1 -> select.branches[0][4][0][1]
+000001b2: 01                                               |.               |  # select.branches[0][4][0][1] = 1
+000001b3: 02                                               |.               |  # key 2 -> select.branches[0][4][0][2]
+000001b4: 92                                               |.               |  # select.branches[0][4][0][2] = array(2)
+000001b5: 01                                               |.               |  # select.branches[0][4][0][2][0] = 1
+000001b6: 02                                               |.               |  # select.branches[0][4][0][2][1] = 2
+000001b7: 82                                               |.               |  # select.branches[0][4][1] = map(2)
+000001b8: 01                                               |.               |  # key 1 -> select.branches[0][4][1][1]
+000001b9: 02                                               |.               |  # select.branches[0][4][1][1] = 2
+000001ba: 02                                               |.               |  # key 2 -> select.branches[0][4][1][2]
+000001bb: 92                                               |.               |  # select.branches[0][4][1][2] = array(2)
+000001bc: 01                                               |.               |  # select.branches[0][4][1][2][0] = 1
+000001bd: 02                                               |.               |  # select.branches[0][4][1][2][1] = 2
+000001be: 05                                               |.               |  # key 5 -> options
+000001bf: 81                                               |.               |  # options = map(1)
+000001c0: 01                                               |.               |  # key 1 -> options[1]
+000001c1: 00                                               |.               |  # options[1] = 0
+
+server.bin (234 bytes, SHA-256 9d92b2da6312d9fc1eab049db10cbc4ec48dce2a5a267c9072cdedf50dcdba63)
+00000000: 4c 49 54 41                                      |LITA            |  # magic = "LITA"
+00000004: 00                                               |.               |  # major = 0
+00000005: 06                                               |.               |  # minor = 6
+00000006: 01                                               |.               |  # codec = 1 (MessagePack)
+00000007: 00                                               |.               |  # flags = 0
+00000008: 00 00 00 31                                      |...1            |  # frame[0].length = 49 (u32be; server connected, seq=0, illustrative t=1 ms)
+0000000c: 84                                               |.               |  # event = map(4) (connected)
+0000000d: 01                                               |.               |  # key 1 -> op
+0000000e: 1c                                               |.               |  # op = 28 (connected)
+0000000f: 02                                               |.               |  # key 2 -> requestId
+00000010: a7 63 6f 6e 74 72 6f 6c                          |.control        |  # requestId = "control"
+00000018: 03                                               |.               |  # key 3 -> seq
+00000019: 00                                               |.               |  # seq = 0
+0000001a: 18                                               |.               |  # key 24 -> contract
+0000001b: c4 20 98 6e 07 0f 6e f5 f7 56 40 d0 2f 80 27 2e  |. .n..n..V@./.'.|  # contract = bin(32) 0x986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0
+0000002b: d9 94 c8 a1 93 f9 e0 7d e2 19 ea f0 98 ea d0 3f  |.......}.......?|  # contract: continued encoded bytes 17-32 of 34
+0000003b: bd c0                                            |..              |  # contract: continued encoded bytes 33-34 of 34
+0000003d: 00 00 00 28                                      |...(            |  # frame[1].length = 40 (u32be; server authenticated, seq=1, illustrative t=3 ms)
+00000041: 84                                               |.               |  # event = map(4) (authenticated)
+00000042: 01                                               |.               |  # key 1 -> op
+00000043: 18                                               |.               |  # op = 24 (authenticated)
+00000044: 02                                               |.               |  # key 2 -> requestId
+00000045: a7 63 6f 6e 74 72 6f 6c                          |.control        |  # requestId = "control"
+0000004d: 03                                               |.               |  # key 3 -> seq
+0000004e: 01                                               |.               |  # seq = 1
+0000004f: 15                                               |.               |  # key 21 -> principal
+00000050: 83                                               |.               |  # principal = map(3)
+00000051: 01                                               |.               |  # key 1 -> principal.subject
+00000052: a7 75 73 65 72 2d 34 32                          |.user-42        |  # principal.subject = "user-42"
+0000005a: 02                                               |.               |  # key 2 -> principal.roles
+0000005b: 91                                               |.               |  # principal.roles = array(1)
+0000005c: a6 72 65 61 64 65 72                             |.reader         |  # principal.roles[0] = "reader"
+00000063: 03                                               |.               |  # key 3 -> principal.expiresAt
+00000064: ce 77 35 a2 10                                   |.w5..           |  # principal.expiresAt = 2000003600
+00000069: 00 00 00 1a                                      |....            |  # frame[2].length = 26 (u32be; server start, seq=0, illustrative t=5 ms)
+0000006d: 85                                               |.               |  # event = map(5) (start)
+0000006e: 01                                               |.               |  # key 1 -> op
+0000006f: 10                                               |.               |  # op = 16 (start)
+00000070: 02                                               |.               |  # key 2 -> requestId
+00000071: ae 6c 6f 6f 6b 75 70 2d 70 61 79 6d 65 6e 74     |.lookup-payment |  # requestId = "lookup-payment"
+00000080: 03                                               |.               |  # key 3 -> seq
+00000081: 00                                               |.               |  # seq = 0
+00000082: 06                                               |.               |  # key 6 -> branches
+00000083: 91                                               |.               |  # branches = array(1)
+00000084: 01                                               |.               |  # branches[0] = 1
+00000085: 07                                               |.               |  # key 7 -> flow
+00000086: 00                                               |.               |  # flow = 0
+00000087: 00 00 00 2c                                      |...,            |  # frame[3].length = 44 (u32be; server result, seq=1, illustrative t=6 ms)
+0000008b: 85                                               |.               |  # event = map(5) (result)
+0000008c: 01                                               |.               |  # key 1 -> op
+0000008d: 11                                               |.               |  # op = 17 (result)
+0000008e: 02                                               |.               |  # key 2 -> requestId
+0000008f: ae 6c 6f 6f 6b 75 70 2d 70 61 79 6d 65 6e 74     |.lookup-payment |  # requestId = "lookup-payment"
+0000009e: 03                                               |.               |  # key 3 -> seq
+0000009f: 01                                               |.               |  # seq = 1
+000000a0: 08                                               |.               |  # key 8 -> branchId
+000000a1: 01                                               |.               |  # branchId = 1
+000000a2: 09                                               |.               |  # key 9 -> data
+000000a3: 82                                               |.               |  # data = map(2)
+000000a4: 01                                               |.               |  # key 1 -> data[1]
+000000a5: 02                                               |.               |  # data[1] = 2
+000000a6: 02                                               |.               |  # key 2 -> data[2]
+000000a7: 82                                               |.               |  # data[2] = map(2)
+000000a8: 01                                               |.               |  # key 1 -> data[2][1]
+000000a9: ab 70 61 79 6d 65 6e 74 2d 31 30 35              |.payment-105    |  # data[2][1] = "payment-105"
+000000b5: 02                                               |.               |  # key 2 -> data[2][2]
+000000b6: 02                                               |.               |  # data[2][2] = 2
+000000b7: 00 00 00 2f                                      |.../            |  # frame[4].length = 47 (u32be; server complete, seq=2, illustrative t=7 ms)
+000000bb: 86                                               |.               |  # event = map(6) (complete)
+000000bc: 01                                               |.               |  # key 1 -> op
+000000bd: 15                                               |.               |  # op = 21 (complete)
+000000be: 02                                               |.               |  # key 2 -> requestId
+000000bf: ae 6c 6f 6f 6b 75 70 2d 70 61 79 6d 65 6e 74     |.lookup-payment |  # requestId = "lookup-payment"
+000000ce: 03                                               |.               |  # key 3 -> seq
+000000cf: 02                                               |.               |  # seq = 2
+000000d0: 0e                                               |.               |  # key 14 -> status
+000000d1: 00                                               |.               |  # status = 0
+000000d2: 0f                                               |.               |  # key 15 -> reason
+000000d3: 00                                               |.               |  # reason = 0
+000000d4: 10                                               |.               |  # key 16 -> summary
+000000d5: 82                                               |.               |  # summary = map(2)
+000000d6: 01                                               |.               |  # key 1 -> summary[1]
+000000d7: 84                                               |.               |  # summary[1] = map(4)
+000000d8: 01                                               |.               |  # key 1 -> summary[1][1]
+000000d9: 01                                               |.               |  # summary[1][1] = 1
+000000da: 02                                               |.               |  # key 2 -> summary[1][2]
+000000db: 01                                               |.               |  # summary[1][2] = 1
+000000dc: 03                                               |.               |  # key 3 -> summary[1][3]
+000000dd: 00                                               |.               |  # summary[1][3] = 0
+000000de: 04                                               |.               |  # key 4 -> summary[1][4]
+000000df: 00                                               |.               |  # summary[1][4] = 0
+000000e0: 02                                               |.               |  # key 2 -> summary[2]
+000000e1: 84                                               |.               |  # summary[2] = map(4)
+000000e2: 01                                               |.               |  # key 1 -> summary[2][1]
+000000e3: 00                                               |.               |  # summary[2][1] = 0
+000000e4: 02                                               |.               |  # key 2 -> summary[2][2]
+000000e5: 00                                               |.               |  # summary[2][2] = 0
+000000e6: 03                                               |.               |  # key 3 -> summary[2][3]
+000000e7: 00                                               |.               |  # summary[2][3] = 0
+000000e8: 04                                               |.               |  # key 4 -> summary[2][4]
+000000e9: 00                                               |.               |  # summary[2][4] = 0

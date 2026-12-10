@@ -1,5 +1,10 @@
 # Lita: Binary Profile Without Key Names
 
+> This document retains binary source profile 0.4. Current [0.6 sessions](PROTOCOL_0_6.md)
+> also support [named JSON dictionaries](JSON_0_6.md), with schema-aware mapping
+> and validation in the encoder/decoder. The no-key-names rule below applies to
+> numeric binary representations; it does not apply to JSON.
+
 **Date:** 2026-12-09. **Version:** binary wire draft-0.4, source profile. **Status:** the MessagePack codec, strict event validation, byte framing, and lifecycle validation are implemented in SDK 0.1; the query executor is not yet implemented.
 
 The user's requirement is that the binary representation must not transmit key names. In this profile, **all maps have integer keys**, including event envelopes, nested values, errors, and summaries. Names are not transmitted through a separate dictionary or mapping table.
@@ -7,6 +12,12 @@ The user's requirement is that the binary representation must not transmit key n
 This document defines the numeric binary representation, common value types, event codes, limits, and operation lifecycle. It consolidates the still-applicable rules from the superseded string-key binary draft; no separate older wire document is required. The [named JSON profile](JSON_STREAM.md) remains `lita-0.3` and has its own representation. The [query notation](NOTATION.md) remains 0.4; sharing a number with binary wire does not make them a single version.
 
 [SDK 0.1 for Go, JavaScript, and Python](../libs/README.md) defaults to the **AST profile 0.5** from [BINARY_QUERY.md](BINARY_QUERY.md). It inherits this document's numeric envelopes and responses, but replaces source in `query.select` with a numeric query tree. The source profile 0.4 described here is available through a separate explicit setting. [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md) defines the implemented SDK's exact rules, including limits and version bindings. CBOR remains a design profile and is not implemented in SDK 0.1.
+
+SDK 0.2 additionally provides [session profile 0.6](PROTOCOL_0_6.md), which extends
+these common types and lifecycle with schema selection, built-in discovery,
+authorization, and updates. [SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines
+connection/header binding by hash and compact application requests. Those session
+rules do not change the standalone 0.4/0.5 encodings described here.
 
 ## 1. What Can Be Read Without a Schema
 

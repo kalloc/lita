@@ -38,7 +38,7 @@ type Operation struct {
 
 func NewOperation(profile Profile, expectedContract []byte) (*Operation, error) {
 	if profile == Session06 {
-		return nil, errors.New("lita: profile 0.6 requires ProtocolSession discovery and authorization")
+		return nil, errors.New("lita: profile 0.6 requires ProtocolSession schema negotiation and authorization")
 	}
 	if !validProfile(profile) {
 		return nil, errors.New("lita: unsupported profile")

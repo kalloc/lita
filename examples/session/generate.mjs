@@ -8,6 +8,7 @@ import {
   Codec, Op, ProtocolSession, encodeFrames, fromHex, fromTagged, toHex,
 } from '../../libs/js/src/index.mjs';
 import { describeCapture, describePayload, dumpAnnotated } from '../binary/wire.mjs';
+import { jsonArtifacts } from './json.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const names = new Map(Object.entries(Op).map(([name, value]) => [value, name.toLowerCase()]));
@@ -47,7 +48,13 @@ async function build(name, fixture) {
   const codec = new Codec({ profile: '0.6' });
   const options = { descriptor: fromTagged(fixture.descriptor), keys: fixture.keys.map(key => ({ ...key, key: fromHex(key.key) })), now: () => fixture.now };
   const server = new ProtocolSession({ ...options, side: 'server' });
-  const client = new ProtocolSession({ side: 'client', now: options.now });
+  const client = new ProtocolSession({ side: 'client', now: options.now,
+    ...(fixture.client_cached ? { descriptor: options.descriptor } : {}) });
+  if (fixture.binding) {
+    const { control_id: id, requested, accepted } = fixture.binding;
+    await server.bindContract(id, fromHex(requested), fromHex(accepted));
+    await client.bindContract(id, fromHex(requested), fromHex(accepted));
+  }
   const frames = [], timeline = [], offsets = { client: 8, server: 8 }, events = { client: [], server: [] };
   for (const [index, item] of fixture.steps.entries()) {
     const event = fromTagged(item.event), bytes = Buffer.from(codec.encodeEvent(event, item.direction));
@@ -64,7 +71,7 @@ async function build(name, fixture) {
   }
   await server.finish(); await client.finish();
   const artifacts = new Map(), channels = {}, sections = [
-    'Lita 0.6 session: mandatory discovery, optional authorization, typed operations.',
+    'Lita 0.6 session: schema selection by hash, optional discovery and authorization, typed operations.',
     'Fixture keys and tokens are public test data; the fixed clock makes replay deterministic.',
     'Offsets and annotations identify the exact encoded bytes. Frame t values are illustrative row indices.',
   ];
@@ -76,9 +83,11 @@ async function build(name, fixture) {
     sections.push(`${file} (${bytes.length} bytes, SHA-256 ${sha256(bytes)})\n${dumpAnnotated(bytes, describeCapture(bytes, frames.filter(frame => frame.direction === direction)))}`);
   }
   const manifest = { format: 'lita-session-example/1', profile: '0.6', scenario: name, fixtureOnly: true,
-    clock: fixture.now, descriptor: fixture.descriptor, keys: fixture.keys, expectedState: 'ready', channels, timeline };
+    clock: fixture.now, descriptor: fixture.descriptor, clientCached: fixture.client_cached === true,
+    ...(fixture.binding ? { binding: fixture.binding } : {}), keys: fixture.keys, expectedState: 'ready', channels, timeline };
   artifacts.set('manifest.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
   artifacts.set('wire.txt', Buffer.from(`${sections.join('\n\n')}\n`));
+  for (const [file, text] of await jsonArtifacts(name, fixture)) artifacts.set(file, Buffer.from(text));
   return artifacts;
 }
 
@@ -97,7 +106,7 @@ async function main() {
       count++;
     }
   }
-  console.log(`${check ? 'Verified' : 'Generated'} ${count} files; all 5 exchanges validated by both client and server sessions.`);
+  console.log(`${check ? 'Verified' : 'Generated'} ${count} files; all ${Object.keys(corpus.examples).length} exchanges validated by both client and server sessions.`);
 }
 
 main().catch(error => { console.error(`Session example generation failed: ${error.message}`); process.exitCode = 1; });

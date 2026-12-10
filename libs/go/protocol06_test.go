@@ -80,8 +80,10 @@ func accept06(t *testing.T, s *ProtocolSession, d Direction, event Map) {
 }
 func ready06(t *testing.T, s *ProtocolSession, d *Descriptor, role string, expiry uint64) {
 	t.Helper()
-	accept06(t, s, ClientToServer, Discover("control"))
-	accept06(t, s, ServerToClient, Discovered("control", d))
+	accept06(t, s, ClientToServer, Discover("schema"))
+	accept06(t, s, ServerToClient, Discovered("schema", d))
+	accept06(t, s, ClientToServer, Connect("control", d.Contract()))
+	accept06(t, s, ServerToClient, Connected("control", d.Contract()))
 	if role != "" {
 		accept06(t, s, ClientToServer, Auth("control", testToken06(role, int(expiry))))
 		accept06(t, s, ServerToClient, Authenticated("control", Principal{Subject: "user-1", Roles: []string{role}, ExpiresAt: expiry}))
@@ -170,7 +172,7 @@ func TestDiscovery06AndPermissions(t *testing.T) {
 	query := Query("read", descriptor.Contract(), []any{branch06(1, []any{uint64(1)})})
 	session := newTestSession06(t, descriptor, &now)
 	if err := session.Accept(ClientToServer, query); err == nil || session.State() != "failed" {
-		t.Fatal("query bypassed discovery")
+		t.Fatal("query bypassed schema negotiation")
 	}
 	session = newTestSession06(t, descriptor, &now)
 	ready06(t, session, descriptor, "", 0)
@@ -342,8 +344,8 @@ func TestJWT06ClockRollback(t *testing.T) {
 			now := int64(100)
 			d := testDescriptor06(t, true, true)
 			s := newTestSession06(t, d, &now)
-			accept06(t, s, ClientToServer, Discover("control"))
-			accept06(t, s, ServerToClient, Discovered("control", d))
+			accept06(t, s, ClientToServer, Connect("control", d.Contract()))
+			accept06(t, s, ServerToClient, Connected("control", d.Contract()))
 			payload := `{"iss":"issuer","aud":"audience","sub":"user-1","iat":90,"exp":200,"roles":["writer"]}`
 			if nbf {
 				payload = payload[:len(payload)-1] + `,"nbf":95}`

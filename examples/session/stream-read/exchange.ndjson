@@ -1,0 +1,11 @@
+{"direction":"client","message":{"op":5,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"server","message":{"op":28,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"client","message":{"op":3,"requestId":"control","seq":1,"token":"eyJhbGciOiJIUzI1NiIsImtpZCI6ImhtYWMtZml4dHVyZSIsInR5cCI6ImxpdGErand0In0.eyJhdWQiOiJsaXRhOnBpenphIiwiZXhwIjoyMDAwMDAzNjAwLCJpYXQiOjE5OTk5OTk5NDAsImlzcyI6Imh0dHBzOi8vcGl6emEuZXhhbXBsZSIsIm5iZiI6MTk5OTk5OTk3MCwicm9sZXMiOlsicmVhZGVyIl0sInN1YiI6InVzZXItNDIifQ.HrAdYZmBCIfU4Vta2b2pGjnssuJ8jOHTC2D6Z7E4hj0"}}
+{"direction":"server","message":{"op":24,"requestId":"control","seq":1,"principal":{"subject":"user-42","roles":["reader"],"expiresAt":2000003600}}}
+{"direction":"client","message":{"op":1,"requestId":"history","seq":0,"options":{"flow":"transport"},"select":{"format":1,"branches":[{"api":"Pizza","method":"order_history","args":{"order_id":"order-105"},"select":{"id":true,"order_id":true,"kind":true,"status":true,"at_ms":true}}]}}}
+{"direction":"server","message":{"op":16,"requestId":"history","seq":0,"branches":[1],"flow":"transport"}}
+{"direction":"server","message":{"op":17,"requestId":"history","seq":1,"branchId":1,"data":{"streamId":9,"mode":"finite","order":"source"}}}
+{"direction":"server","message":{"op":19,"requestId":"history","seq":2,"streamId":9,"itemSeq":0,"data":{"id":"event-1","order_id":"order-105","kind":"status_changed","status":"accepted","at_ms":"2000000000000"}}}
+{"direction":"server","message":{"op":19,"requestId":"history","seq":3,"streamId":9,"itemSeq":1,"data":{"id":"event-2","order_id":"order-105","kind":"status_changed","status":"preparing","at_ms":"2000000001000"}}}
+{"direction":"server","message":{"op":20,"requestId":"history","seq":4,"streamId":9,"status":"success"}}
+{"direction":"server","message":{"op":21,"requestId":"history","seq":5,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":1,"succeeded":1,"failed":0,"cancelled":0}},"status":"success"}}

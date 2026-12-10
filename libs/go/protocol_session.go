@@ -9,6 +9,7 @@ import (
 const MaxSessionOperations = 64
 const MaxSessionIDs = 4096
 const MaxSessionPackets = 100000
+const MaxSessionDiscoveries = 64
 
 type ProtocolSessionOptions struct {
 	// Side is "server" (default) or "client". Clients never need a signing key.
@@ -31,7 +32,7 @@ type protocolOperation struct {
 	packets                          map[uint64]*packetState
 }
 
-// ProtocolSession enforces discovery, optional JWT authorization and typed
+// ProtocolSession enforces schema negotiation, optional JWT authorization and typed
 // duplex updates. Call Accept sequentially, before invoking application code.
 // It records acknowledgments; it does not apply writes or emit them for you.
 type ProtocolSession struct {
@@ -41,6 +42,11 @@ type ProtocolSession struct {
 	now                                func() int64
 	leeway                             uint64
 	controlID                          string
+	bound                              bool
+	requestedContract                  []byte
+	discoveryID                        string
+	discoveryHash                      []byte
+	discoveryIDs                       map[string]bool
 	authAttempted, dataStarted, closed bool
 	principal, pendingPrincipal        *Principal
 	roles                              []string
@@ -63,7 +69,7 @@ func NewProtocolSession(options ProtocolSessionOptions) (*ProtocolSession, error
 	if options.Now == nil {
 		options.Now = func() int64 { return time.Now().Unix() }
 	}
-	s := &ProtocolSession{side: options.Side, state: "new", descriptor: options.Descriptor, now: options.Now, leeway: uint64(options.Leeway), operations: make(map[string]*protocolOperation), seen: make(map[string]bool)}
+	s := &ProtocolSession{side: options.Side, state: "new", descriptor: options.Descriptor, now: options.Now, leeway: uint64(options.Leeway), operations: make(map[string]*protocolOperation), seen: make(map[string]bool), discoveryIDs: make(map[string]bool)}
 	if s.side == "server" {
 		if s.descriptor == nil {
 			return nil, errors.New("lita: server session requires a descriptor")
@@ -163,14 +169,14 @@ func (s *ProtocolSession) Accept(direction Direction, event Map) (err error) {
 	}
 	op, _ := unsigned(event[1])
 	id := event[2].(string)
-	if op == OpDiscover || op == OpDiscovered || op == OpAuth || op == OpAuthenticated || op == OpAuthError {
+	if op == OpDiscover || op == OpDiscovered || op == OpConnect || op == OpConnected || op == OpAuth || op == OpAuthenticated || op == OpAuthError {
 		return s.control(direction, event)
 	}
-	if s.state != "ready" {
-		return errors.New("lita: discovery/authentication must finish before data operations")
+	if !s.bound || s.state != "ready" {
+		return errors.New("lita: schema negotiation/authentication must finish before data operations")
 	}
-	if id == s.controlID {
-		return errors.New("lita: discovery ID cannot be used for a data operation")
+	if id == s.controlID || s.discoveryIDs[id] {
+		return errors.New("lita: connection and discovery IDs cannot be used for data operations")
 	}
 	if op == OpQuery || op == OpUpdate {
 		if err = s.tokenActive(s.principal); err != nil {
@@ -299,43 +305,17 @@ func (s *ProtocolSession) Accept(direction Direction, event Map) (err error) {
 func (s *ProtocolSession) control(direction Direction, event Map) error {
 	op, _ := unsigned(event[1])
 	id := event[2].(string)
-	if op == OpDiscover {
-		if s.state != "new" || direction != ClientToServer {
-			return errors.New("lita: discover must start the session")
-		}
-		s.controlID = id
-		s.state = "discovering"
-		return nil
+	if op == OpDiscover || op == OpDiscovered {
+		return s.discovery(direction, event)
+	}
+	if op == OpConnect || op == OpConnected {
+		return s.negotiate(direction, event)
 	}
 	if id != s.controlID {
 		return errors.New("lita: control request ID changed")
 	}
-	if op == OpDiscovered {
-		if s.state != "discovering" || direction != ServerToClient {
-			return errors.New("lita: unexpected discovered event")
-		}
-		descriptor, err := NewDescriptor(event[19].(Map))
-		if err != nil {
-			return err
-		}
-		if s.descriptor != nil && !bytes.Equal(s.descriptor.encoded, descriptor.encoded) {
-			return errors.New("lita: discovered descriptor differs from configured policy")
-		}
-		if s.side == "client" {
-			s.descriptor = descriptor
-		}
-		if !bytes.Equal(event[24].([]byte), s.descriptor.contract) {
-			return errors.New("lita: discovery fingerprint mismatch")
-		}
-		s.roles = append([]string{}, s.descriptor.auth.anonymous...)
-		s.state = "ready"
-		if s.descriptor.auth.required {
-			s.state = "discovered"
-		}
-		return nil
-	}
 	if op == OpAuth {
-		if (s.state != "ready" && s.state != "discovered") || s.authAttempted || s.dataStarted {
+		if !s.bound || (s.state != "ready" && s.state != "negotiated") || s.authAttempted || s.dataStarted || s.discoveryID != "" {
 			return errors.New("lita: authentication is only allowed once before data")
 		}
 		if len(s.descriptor.auth.algorithms) == 0 {
@@ -387,6 +367,15 @@ func (s *ProtocolSession) control(direction Direction, event Map) error {
 }
 
 func (s *ProtocolSession) begin(event Map) (*protocolOperation, error) {
+	// Legacy lifecycle and binding code retain their strict standalone AST shape.
+	// Supply the already negotiated hash only in an owned internal record.
+	selected := copyMap(event[4].(Map))
+	if digest, exists := selected[2]; exists && !bytes.Equal(digest.([]byte), s.descriptor.contract) {
+		return nil, errors.New("lita: operation contract fingerprint mismatch")
+	}
+	selected[2] = s.descriptor.Contract()
+	event = copyMap(event)
+	event[4] = selected
 	branches, err := s.descriptor.bindBranches(event, s.roles)
 	if err != nil {
 		return nil, err
@@ -493,7 +482,13 @@ func (s *ProtocolSession) Finish() error {
 	if s.failed != nil {
 		return s.failed
 	}
-	if s.state != "ready" || len(s.operations) != 0 {
+	if s.closed {
+		s.failed = errors.New("lita: session is closed")
+		s.state = "failed"
+		return s.failed
+	}
+	metadataOnly := !s.bound && s.state == "new" && len(s.discoveryIDs) > 0
+	if (!metadataOnly && (!s.bound || s.state != "ready")) || len(s.operations) != 0 || s.discoveryID != "" {
 		s.failed = errors.New("lita: incomplete protocol session")
 		s.state = "failed"
 		return s.failed

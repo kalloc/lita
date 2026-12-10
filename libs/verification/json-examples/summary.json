@@ -1,0 +1,316 @@
+{
+  "format": "lita-sdk-tests/1",
+  "startedAt": "2026-12-10T00:18:26.488895+00:00",
+  "languages": [
+    "go",
+    "js",
+    "python"
+  ],
+  "passed": true,
+  "stages": [
+    {
+      "name": "unit-go",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-go.log"
+    },
+    {
+      "name": "unit-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-js.log"
+    },
+    {
+      "name": "types-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "types-js.log"
+    },
+    {
+      "name": "session-json-renderer",
+      "passed": true,
+      "exitCode": 0,
+      "log": "session-json-renderer.log"
+    },
+    {
+      "name": "browser-js",
+      "passed": true,
+      "exitCode": 0,
+      "log": "browser-js.log"
+    },
+    {
+      "name": "unit-python",
+      "passed": true,
+      "exitCode": 0,
+      "log": "unit-python.log"
+    },
+    {
+      "name": "session-json-integrity",
+      "passed": true,
+      "exitCode": 0,
+      "log": "session-json-integrity.log"
+    },
+    {
+      "name": "session-examples",
+      "passed": true,
+      "exitCode": 0,
+      "log": "session-examples.log"
+    },
+    {
+      "name": "conformance",
+      "passed": true,
+      "exitCode": 0,
+      "log": "conformance.log"
+    },
+    {
+      "name": "conformance-v06",
+      "passed": true,
+      "exitCode": 0,
+      "log": "conformance-v06.log"
+    },
+    {
+      "name": "session-json",
+      "passed": true,
+      "exitCode": 0,
+      "log": "session-json.log"
+    }
+  ],
+  "browser": {
+    "passed": true,
+    "assertions": 322,
+    "specialTypes": true,
+    "duplicateKeys": true,
+    "ownedBuffers": true,
+    "framing": true,
+    "lifecycle": true,
+    "legacyAssertions": 73,
+    "v06": {
+      "passed": true,
+      "assertions": 249,
+      "discovery": true,
+      "authorization": true,
+      "nativeWebCrypto": true,
+      "duplex": true,
+      "unions": true
+    },
+    "runtime": "browser",
+    "browserVersion": "158.0.8127.0",
+    "binarySource": "npm:@sparticuz/chromium",
+    "platform": "linux",
+    "arch": "x64",
+    "recordedAt": "2026-12-10T00:18:31.446Z"
+  },
+  "conformance": {
+    "format": "lita-sdk-conformance-result/1",
+    "startedAt": "2026-12-10T00:18:32.366076+00:00",
+    "languages": [
+      "go",
+      "js",
+      "python"
+    ],
+    "passed": true,
+    "checks": 2316,
+    "failures": [],
+    "producerConsumer": {
+      "go->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->go": {
+        "checks": 84,
+        "passed": 84
+      },
+      "go->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->js": {
+        "checks": 84,
+        "passed": 84
+      },
+      "go->python": {
+        "checks": 84,
+        "passed": 84
+      },
+      "js->python": {
+        "checks": 84,
+        "passed": 84
+      },
+      "python->python": {
+        "checks": 84,
+        "passed": 84
+      }
+    },
+    "corpus": {
+      "sha256": "d8f66ff32b7d88a24e392cc1a0906ad742637f37136a3f1b2f5465dd29b9e6db",
+      "values": 84,
+      "invalid_wire": 149,
+      "commands": 203
+    },
+    "finishedAt": "2026-12-10T00:18:33.358763+00:00"
+  },
+  "conformanceV06": {
+    "format": "lita-conformance-result/0.6",
+    "startedAt": "2026-12-10T00:18:33.453303+00:00",
+    "languages": [
+      "go",
+      "js",
+      "python"
+    ],
+    "passed": true,
+    "checks": 1392,
+    "failures": [],
+    "producerConsumer": {
+      "go->go": {
+        "checks": 52,
+        "passed": 52
+      },
+      "js->go": {
+        "checks": 52,
+        "passed": 52
+      },
+      "python->go": {
+        "checks": 52,
+        "passed": 52
+      },
+      "go->js": {
+        "checks": 52,
+        "passed": 52
+      },
+      "js->js": {
+        "checks": 52,
+        "passed": 52
+      },
+      "python->js": {
+        "checks": 52,
+        "passed": 52
+      },
+      "go->python": {
+        "checks": 52,
+        "passed": 52
+      },
+      "js->python": {
+        "checks": 52,
+        "passed": 52
+      },
+      "python->python": {
+        "checks": 52,
+        "passed": 52
+      }
+    },
+    "corpus": {
+      "sha256": "4f0b54efd8a54709d4d4bd7f2ea6845ee8d5096bd0c346f76fd38d9afd36927b",
+      "events": 52,
+      "commands": 249
+    },
+    "finishedAt": "2026-12-10T00:18:35.273301+00:00"
+  },
+  "sessionJSON": {
+    "format": "lita-session-json-check/1",
+    "startedAt": "2026-12-10T00:18:35.320843+00:00",
+    "languages": [
+      "go",
+      "js",
+      "python"
+    ],
+    "passed": true,
+    "checks": 498,
+    "examples": [
+      {
+        "name": "anonymous-read",
+        "events": 6,
+        "channels": {
+          "client": 2,
+          "server": 4
+        },
+        "sha256": {
+          "client.ndjson": "501c38598d9ddf5ae64ea4149642e13f27c852150380f453ea23739d8a6d3850",
+          "server.ndjson": "e609df0b8d4f578a4e694c1bab9a77df0e8809845da14d7c3c9bb19b0737f5b3"
+        }
+      },
+      {
+        "name": "duplex-update",
+        "events": 18,
+        "channels": {
+          "client": 7,
+          "server": 11
+        },
+        "sha256": {
+          "client.ndjson": "9a4c1ab624b087b24a1395f390679b449cc8de9886c48f87d64ff53b6f5a1e40",
+          "server.ndjson": "e8da008fc36c7d7749044110ddbd4947528f8c44f64e8fe2601477e5aa8ed3d3"
+        }
+      },
+      {
+        "name": "silent-update",
+        "events": 9,
+        "channels": {
+          "client": 5,
+          "server": 4
+        },
+        "sha256": {
+          "client.ndjson": "07ffc77bac5f1805897feaf2a926c3e507b3f8ef4473a17c0beb2f25af0e1938",
+          "server.ndjson": "8bfa12ee0533667d61b274026cadc8f26104135df53e1d07ccfe79931a9d6681"
+        }
+      },
+      {
+        "name": "stream-read",
+        "events": 11,
+        "channels": {
+          "client": 3,
+          "server": 8
+        },
+        "sha256": {
+          "client.ndjson": "0af6c32cd117633b7af6c55033b07b5929223bd06b122057c1f0c50e33b006b7",
+          "server.ndjson": "d475b77443dd43e161db26e4f84a67401726d3527783b0a4bac8c076528e4bb7"
+        }
+      },
+      {
+        "name": "unary-update",
+        "events": 9,
+        "channels": {
+          "client": 3,
+          "server": 6
+        },
+        "sha256": {
+          "client.ndjson": "e0b85ba09cf879370df04aa29e91c73a26a50b34d77fba83cc4a374d4d42139e",
+          "server.ndjson": "e2f214ee93064f08a69ea27e233b582d6ad3ff43695f0451ba3f37cf55f2036e"
+        }
+      },
+      {
+        "name": "union-payment-read",
+        "events": 8,
+        "channels": {
+          "client": 3,
+          "server": 5
+        },
+        "sha256": {
+          "client.ndjson": "bdad4e8a3f4c0a4114090296bdf905b4623ba25cb59243d1bf2c50f11686caea",
+          "server.ndjson": "f76672545d931fcf94c1dc19e87bf91701a3f09edf6dccc01bcc92cbd31f82c9"
+        }
+      },
+      {
+        "name": "union-read",
+        "events": 8,
+        "channels": {
+          "client": 3,
+          "server": 5
+        },
+        "sha256": {
+          "client.ndjson": "0ad4db39fafa0e8458e6b1c727607fd111a5a071733c33f8e6b136aeb5d4c261",
+          "server.ndjson": "8439b18a94606acfb9a65624cdf6c2e0d80d4c94208055f7ec0225061fbdc38d"
+        }
+      }
+    ],
+    "failures": [],
+    "finishedAt": "2026-12-10T00:18:36.019225+00:00"
+  },
+  "finishedAt": "2026-12-10T00:18:36.054383+00:00"
+}

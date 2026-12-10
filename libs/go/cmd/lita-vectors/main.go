@@ -61,6 +61,19 @@ func bytesHex(value any) ([]byte, error) {
 	return hex.DecodeString(s)
 }
 
+func schemaHashHex(value any) ([]byte, error) {
+	s, ok := value.(string)
+	if !ok || len(s) != 64 {
+		return nil, errors.New("schema hash must be 64 lowercase hex characters")
+	}
+	for _, char := range s {
+		if !(char >= '0' && char <= '9' || char >= 'a' && char <= 'f') {
+			return nil, errors.New("schema hash must be 64 lowercase hex characters")
+		}
+	}
+	return hex.DecodeString(s)
+}
+
 func untag(value any, depth int) (any, error) {
 	if depth > 128 {
 		return nil, errors.New("tagged input too deep")
@@ -357,6 +370,8 @@ func execute(command map[string]any) (map[string]any, error) {
 	}
 	out := map[string]any{"ok": true}
 	switch op {
+	case "json_session":
+		return executeJSONSession(command)
 	case "descriptor":
 		value, err := event(command["value"])
 		if err != nil {
@@ -439,6 +454,27 @@ func execute(command map[string]any) (map[string]any, error) {
 		session, err := lita.NewProtocolSession(lita.ProtocolSessionOptions{Side: side, Descriptor: descriptor, Keys: keys, Now: func() int64 { return now }, Leeway: leeway})
 		if err != nil {
 			return nil, err
+		}
+		if value, exists := command["binding"]; exists {
+			binding, ok := value.(map[string]any)
+			if !ok || len(binding) != 3 {
+				return nil, errors.New("invalid transport binding")
+			}
+			controlID, ok := binding["control_id"].(string)
+			if !ok {
+				return nil, errors.New("invalid transport binding control ID")
+			}
+			requested, err := schemaHashHex(binding["requested"])
+			if err != nil {
+				return nil, err
+			}
+			accepted, err := schemaHashHex(binding["accepted"])
+			if err != nil {
+				return nil, err
+			}
+			if err = session.BindContract(controlID, requested, accepted); err != nil {
+				return nil, err
+			}
 		}
 		steps, err := array(command["steps"])
 		if err != nil {

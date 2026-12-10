@@ -1,0 +1,4 @@
+{"op":28,"requestId":"control","seq":0,"contract":"e1f85abbb4fdee6cf7bd9547e808e7d535c60522c73b72861eef2cf6bed51bf0"}
+{"op":16,"requestId":"receipts","seq":0,"branches":[1],"flow":"transport"}
+{"op":17,"requestId":"receipts","seq":1,"branchId":1,"data":null}
+{"op":21,"requestId":"receipts","seq":2,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":0,"succeeded":0,"failed":0,"cancelled":0}},"status":"success"}

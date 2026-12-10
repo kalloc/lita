@@ -1,0 +1,5 @@
+{"op":28,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}
+{"op":24,"requestId":"control","seq":1,"principal":{"subject":"user-42","roles":["reader"],"expiresAt":2000003600}}
+{"op":16,"requestId":"lookup-payment","seq":0,"branches":[1],"flow":"transport"}
+{"op":17,"requestId":"lookup-payment","seq":1,"branchId":1,"data":{"variant":"payment","value":{"id":"payment-105","status":"paid"}}}
+{"op":21,"requestId":"lookup-payment","seq":2,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":0,"succeeded":0,"failed":0,"cancelled":0}},"status":"success"}

@@ -2,11 +2,53 @@
 
 ## Session profile 0.6
 
-[session/](session/README.md) contains executable discovery, optional JWT authorization,
-role permissions, unary/streamed updates, ack/nack, silent replies, and named union
-examples. Each exchange includes binary captures, a manifest, and adjacent hex
-annotations. The generator and replay script validate both client and server
-sessions through the implemented SDK.
+[session/](session/README.md) contains ten executable examples of schema selection
+by content hash, optional discovery and JWT authorization, role permissions,
+ordinary/streamed reads, unary/streamed updates, ack/nack, silent replies, and
+both named union variants. Each exchange includes actual named JSON 0.6
+`client.ndjson` and `server.ndjson` streams, an annotated `exchange.json` and
+`exchange.ndjson` timeline, retained MessagePack captures, a manifest, and adjacent
+hex annotations. All three SDKs implement the encoder, decoder, and incremental
+NDJSON helpers described in [JSON_0_6.md](../spec/JSON_0_6.md).
+Authenticated examples also include decoded JWT headers and claims in `auth.json`.
+Start with the [cached anonymous read](session/anonymous-read/exchange.json),
+[discovery of the current schema](session/discovery-read/exchange.json),
+[discovery by exact hash](session/discovery-by-hash/exchange.json), or
+[selection through headers](session/header-read/exchange.json). The
+[incoming stock packets](session/duplex-update/client.ndjson),
+[stock update replies](session/duplex-update/server.ndjson), and
+[finite read stream](session/stream-read/server.ndjson) show the actual records in
+both directions. Client records enter the server; server records enter the client.
+
+Discovery is a predefined method supported by every server. A hashless call
+retrieves the current schema; a call with a hash retrieves that exact version.
+It returns metadata without binding the connection. Cached clients select their
+schema through hash-only `connect`/`connected` messages or transport headers.
+Application requests then use the selected schema without repeating its hash.
+The annotated exchange's top-level `schema` is fixture context, including a
+descriptor for inspection; it is not part of connect messages or application
+requests. Timeline rows wrap an actual `message` with its `direction`; the
+client/server files contain only the messages, each followed by LF.
+
+Requests use named API/method/argument records and selection dictionaries, with
+optional field aliases. Input DTOs and output models are ordinary dictionaries.
+The `JSONSession` encoder/decoder resolves the selected descriptor and projection,
+checks exact types, permissions, and lifecycle, and accepts each event once.
+Decoding orders selection keys by Unicode scalar values; encoding a native
+request retains its original slot order. Remembered keys preserve meaning when
+the two endpoints use different local slots. Unions use named variants, integer
+widths and decimal scale remain exact, and stream items use the previously
+declared stream projection.
+
+The generator validates both session sides, and
+[check_json.py](session/check_json.py) decodes and replays the committed named
+JSON through the Go, JS, and Python SDKs. Binary captures and manifests retain
+their original numeric events and bytes. Native fixtures remain in
+[v06_cases.json](../libs/conformance/v06_cases.json); tagged arrays are confined
+to test configuration. The independent [JSON corpus](../libs/conformance/json_cases.json)
+and [runner](../libs/conformance/run_json.py) also check mixed endpoint mappings,
+aliases, exact values, strict parsing, and NDJSON fragmentation. The standard
+test launcher includes that third corpus and the example checks.
 
 ## Implemented binary profile 0.5
 
@@ -19,9 +61,9 @@ sessions through the implemented SDK.
 
 Each scenario includes framed `client.bin` and `server.bin`, individual WebSocket binary-message payloads, a readable manifest, and annotated hex dumps with decoded meanings beside the bytes. [generate.mjs](binary/generate.mjs) regenerates the captures and annotations, [read.mjs](binary/read.mjs) decodes or replays them, and [check.py](binary/check.py) verifies the exchanges through the Go, JS, and Python SDKs. Commands and the exact event timeline are in the [binary examples guide](binary/README.md).
 
-## Named JSON profile 0.3
+## Historical named JSON profile 0.3
 
-[current-json-stream.ndjson](current-json-stream.ndjson), [websocket-request.json](websocket-request.json), and [websocket-response.jsonl](websocket-response.jsonl) illustrate the separate [named JSON design](../spec/JSON_STREAM.md). The [WebSocket walkthrough](../spec/WEBSOCKET_EXAMPLE.md) explains the latter exchange. These design examples are not the tagged diagnostic JSON used by the binary SDK tools.
+[current-json-stream.ndjson](current-json-stream.ndjson), [websocket-request.json](websocket-request.json), and [websocket-response.jsonl](websocket-response.jsonl) illustrate the historical [JSON 0.3 design](../spec/JSON_STREAM.md). The [WebSocket walkthrough](../spec/WEBSOCKET_EXAMPLE.md) explains that exchange. Its aliases and value tags belong to that design; current implemented JSON 0.6 examples are in `session/`. Earlier benchmark reports likewise retain their original codec/profile scope.
 
 ## Historical draft 0.1
 

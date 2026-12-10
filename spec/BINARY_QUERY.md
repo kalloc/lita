@@ -2,6 +2,18 @@
 
 **Status:** numeric AST format `1` is implemented in the [SDKs for Go, JavaScript/TypeScript, and Python](../libs/README.md), 2026-12-09. The SDKs default to MessagePack wire **0.5**; source profile **0.4** is selected explicitly. The exact prefix, WebSocket subprotocol, media type, and validation rules are specified in [libs/SDK_CONTRACT.md](../libs/SDK_CONTRACT.md). The historical `lita/query-ast/0.5` experiment and its limited measurement adapter are preserved separately; the executor is not implemented.
 
+This document describes standalone **0.5** ASTs and their historical measurements.
+New [0.6 sessions](PROTOCOL_0_6.md) select a descriptor by hash at connection
+establishment, bind IDs and values against that descriptor, and may omit the
+repeated AST hash. Discovery is optional when a client already has the descriptor;
+[SCHEMA_NEGOTIATION.md](SCHEMA_NEGOTIATION.md) defines that revised session contract.
+The 0.5 encoding and measured sizes below remain unchanged.
+
+Current [JSON 0.6](JSON_0_6.md) is a separate implemented representation of those
+sessions. It uses ordinary named dictionaries for arguments, selections, and
+model values, and maps names/aliases through the selected descriptor and local
+request plan. It is not the historical benchmark's JSON AST adapter below.
+
 ## What Changes
 
 A binary query transmits the numbers of APIs, methods, arguments, and selected fields. It contains no DSL source string. The generic SDK accepts a numeric tree and provides helpers to construct it. The historical measurement adapter additionally accepts a named tree and converts it to a numeric tree using its descriptor; this model binding is not part of the generic SDK.
@@ -43,7 +55,7 @@ Base64:  rOLUzMywVkv9//NlFXNbo5JAjMMRUye+tb393DYVdL0=
 
 Binary carries the 32 bytes as MessagePack `bin`; the historical harness's named JSON AST represents them as a Base64 string. Loading the descriptor and computing the hash take place before measurement. Transmission of the descriptor itself is not included in these sizes: both sides already have it.
 
-The SDK validates the fingerprint's type and length. If `expectedContract` is set for an operation, the SDK also checks equality with the expected bytes. This does not validate every ID against a model: the model binder, descriptor loading, and descriptor negotiation for a real connection are not yet implemented.
+The legacy 0.5 operation API validates the fingerprint's type and length. If `expectedContract` is set, it also checks equality with the expected bytes. That API does not bind every ID to a model. The current 0.6 session API adds descriptor binding, loading through discovery or a local cache, and negotiation by hash.
 
 ## Message Shape
 
@@ -129,7 +141,7 @@ A generic MessagePack decoder can parse numbers, strings, byte buffers, arrays, 
 
 The local branch names `order` and `chat` are included in neither the measurement's named AST nor its binary counterpart. The client associates them with branch positions. Historical JSON with DSL includes these aliases, so it is shown only as the original size-comparison baseline.
 
-AST 0.5 and the current SDKs use numeric result addressing. To respond with arbitrary user aliases through the existing named JSON profile, the server would need aliases or a separate layout in the query. These bindings are not yet implemented. MessagePack support does not imply automatic compatibility between the new query and every previous `Accept` variant.
+AST 0.5 uses numeric result addressing. The current JSON 0.6 codec instead retains aliases in named projection dictionaries and maps result keys through that local context. Those rules do not change the legacy 0.5 wire profile or the benchmark adapter's limits. MessagePack support does not imply automatic compatibility with every previous `Accept` variant.
 
 ## Implemented Scope
 
@@ -144,7 +156,7 @@ Following the user's choice, ordinary MessagePack and libraries for Go, JavaScri
 
 Exact rules, including the boundary of structural AST validation, are in [SDK_CONTRACT.md](../libs/SDK_CONTRACT.md). The full shared corpus performs **2316 checks** across the three implementations; run it with [libs/run_tests.py](../libs/run_tests.py).
 
-The SDK neither binds IDs to a model nor executes a query. A source notation parser, model binder, filters, executor, server codegen, and network sockets remain future stages. Selecting a stream field does not by itself start its source: the application publishes a `StreamRef` and subsequent events.
+The legacy generic operation API neither binds IDs to a model nor executes a query. Current 0.6 sessions implement model binding; a source notation parser, filters, executor, server codegen, and network sockets remain future stages. Selecting a stream field does not by itself start its source: the application publishes a `StreamRef` and subsequent events.
 
 ### Historical Measurement Adapter
 
@@ -152,7 +164,7 @@ The preserved harness adapter supports representations of read-method calls from
 
 Filters, processing stages, repeated field representations with aliases, data writes, and a source notation parser are not implemented. Unknown branch keys/stages are rejected. Named-to-numeric tree conversion validates fields and arguments; the reverse adapter rejects unknown IDs and repeated fields that cannot be represented losslessly in the compact named object.
 
-The harness's JSON named decode validates the header, fingerprint, and methods; its numeric IR decode validates the numeric header, fingerprint, and branch shape. These fast measurement paths are not complete validators for untrusted input. The generic SDK separately implements strict wire and AST shape validation; semantic validation of models and arguments in a full server adapter remains a future binder's responsibility.
+The harness's JSON named decode validates the header, fingerprint, and methods; its numeric IR decode validates the numeric header, fingerprint, and branch shape. These fast measurement paths are not complete validators for untrusted input. The generic SDK separately implements strict wire and AST shape validation, and current 0.6 sessions add semantic validation of models and arguments against the selected descriptor.
 
 ## Versions and Transport
 

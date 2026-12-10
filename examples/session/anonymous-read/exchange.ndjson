@@ -1,0 +1,6 @@
+{"direction":"client","message":{"op":5,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"server","message":{"op":28,"requestId":"control","seq":0,"contract":"986e070f6ef5f75640d02f80272ed994c8a193f9e07de219eaf098ead03fbdc0"}}
+{"direction":"client","message":{"op":1,"requestId":"menu","seq":0,"options":{"flow":"transport"},"select":{"format":1,"branches":[{"api":"Pizza","method":"menu","args":{"kitchen_id":"kitchen-1","size_cm":30},"select":{"id":true,"name":true,"price_minor":true}}]}}}
+{"direction":"server","message":{"op":16,"requestId":"menu","seq":0,"branches":[1],"flow":"transport"}}
+{"direction":"server","message":{"op":17,"requestId":"menu","seq":1,"branchId":1,"data":[{"id":"margherita","name":"Margherita","price_minor":"99000"}]}}
+{"direction":"server","message":{"op":21,"requestId":"menu","seq":2,"reason":"finished","summary":{"roots":{"total":1,"succeeded":1,"failed":0,"cancelled":0},"streams":{"opened":0,"succeeded":0,"failed":0,"cancelled":0}},"status":"success"}}

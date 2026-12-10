@@ -1,5 +1,10 @@
 # Lita: JSON Event Stream
 
+> This is the historical **0.3 design**. The implemented session representation
+> is [JSON_0_6.md](JSON_0_6.md): ordinary named dictionaries, schema-aware
+> encoding/decoding, selection aliases, and incremental NDJSON. Its values and
+> session events do not use the tuple tags defined in this historical document.
+
 **Date:** 2026-12-09. **Specification version:** json-stream-draft-0.3. **Encoding profile identifier:** `lita-0.3`. **Logical event and lifecycle contract:** the common rules in NUMERIC_WIRE.md, with the named envelope defined here. **Status:** design; this profile's encoder and decoder are not yet implemented.
 
 This document defines a transport-independent named JSON representation. It shares value semantics and lifecycle with [NUMERIC_WIRE.md](NUMERIC_WIRE.md), while defining its own named envelope, branch aliases, and value tags. Binary source profile 0.4 and AST profile 0.5 use numeric keys, branch numbers, and result slots. The JSON profile remains `lita-0.3`; the new binary format neither renames its fields nor changes its tags. The HTTP binding selects a representation through Accept according to [TRANSPORTS.md](TRANSPORTS.md); for pipes and other channels, the profile is set by configuration or channel negotiation. JSON does not require HTTP.

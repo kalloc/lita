@@ -2,9 +2,9 @@ import { createValueCodec, validateValue } from './codec.mjs';
 import { StreamRef, MAX_SAFE, MAX_U32, integer, fail } from './types.mjs';
 import { Descriptor } from './descriptor.mjs';
 
-export const Op = Object.freeze({ QUERY: 1, DISCOVER: 2, AUTH: 3, UPDATE: 4, START: 16, RESULT: 17, ERROR: 18, STREAM_ITEM: 19, STREAM_END: 20, COMPLETE: 21, REJECT: 22, DISCOVERED: 23, AUTHENTICATED: 24, AUTH_ERROR: 25, ACK: 26, NACK: 27, CREDIT: 32, CANCEL: 33, INPUT: 34, INPUT_END: 35 });
-export const CLIENT_OPS = new Set([1, 2, 3, 4, 32, 33, 34, 35]);
-export const SERVER_OPS = new Set([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
+export const Op = Object.freeze({ QUERY: 1, DISCOVER: 2, AUTH: 3, UPDATE: 4, CONNECT: 5, START: 16, RESULT: 17, ERROR: 18, STREAM_ITEM: 19, STREAM_END: 20, COMPLETE: 21, REJECT: 22, DISCOVERED: 23, AUTHENTICATED: 24, AUTH_ERROR: 25, ACK: 26, NACK: 27, CONNECTED: 28, CREDIT: 32, CANCEL: 33, INPUT: 34, INPUT_END: 35 });
+export const CLIENT_OPS = new Set([1, 2, 3, 4, 5, 32, 33, 34, 35]);
+export const SERVER_OPS = new Set([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
 export const DEFAULT_PROFILE = '0.5';
 
 export function profileInfo(profile = DEFAULT_PROFILE) {
@@ -64,9 +64,9 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
     22: [[10], []], 32: [[11, 18], []], 33: [[17], [11]],
   };
   if (profile === '0.6') Object.assign(rules, {
-    2: [[], []], 3: [[20], []], 4: [[4, 22], [5, 9]],
+    2: [[], [24]], 3: [[20], []], 4: [[4, 22], [5, 9]], 5: [[24], []],
     23: [[19, 24], []], 24: [[21], []], 25: [[10], []],
-    26: [[23], []], 27: [[23, 10], []], 34: [[23, 9], []], 35: [[23], []],
+    26: [[23], []], 27: [[23, 10], []], 28: [[24], []], 34: [[23, 9], []], 35: [[23], []],
   });
   if (!Number.isInteger(op) || !rules[op]) fail('event', 'unknown operation');
   if (direction && !(direction === 'client' ? CLIENT_OPS : SERVER_OPS).has(op)) fail('direction', 'event has wrong direction');
@@ -74,9 +74,10 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
   const requestId = event.get(2);
   if (typeof requestId !== 'string' || requestId.length < 1 || requestId.length > 64 || /[^A-Za-z0-9._:-]/.test(requestId)) fail('event', 'invalid request ID');
   safe(event.get(3), 'seq');
-  if ([1, 2, 4, 16, 22, 23].includes(op) && event.get(3) !== 0) fail('event', 'initial operation sequence must be zero');
+  if ([1, 2, 4, 5, 16, 22, 23, 28].includes(op) && event.get(3) !== 0) fail('event', 'initial operation sequence must be zero');
   if ([3, 24, 25].includes(op) && event.get(3) !== 1) fail('event', 'authentication sequence must be one');
   if (event.has(255) && !(event.get(255) instanceof Map)) fail('event', 'meta must be a numeric Map');
+  if (event.has(24) && (!(event.get(24) instanceof Uint8Array) || event.get(24).length !== 32)) fail('event', 'schema fingerprint must be bin32');
   for (const [key, value] of event) if (!(key === 9 && (op === 17 || op === 19)) && references(value).length) fail('event', 'StreamRef allowed only in result or stream_item data');
   switch (op) {
     case 1: case 4: {
@@ -86,9 +87,9 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
         if (selected.get(1) !== 'lita/0.4') fail('event', 'unsupported source notation');
         text(selected.get(2), true, 'source');
       } else {
-        exactMap(selected, [1, 2, 3], [], 'select');
+        exactMap(selected, profile === '0.6' ? [1, 3] : [1, 2, 3], profile === '0.6' ? [2] : [], 'select');
         if (selected.get(1) !== 1) fail('event', 'unsupported AST format');
-        if (!(selected.get(2) instanceof Uint8Array) || selected.get(2).length !== 32) fail('event', 'contract fingerprint must be bin32');
+        if (selected.has(2) && (!(selected.get(2) instanceof Uint8Array) || selected.get(2).length !== 32)) fail('event', 'contract fingerprint must be bin32');
         const branches = selected.get(3);
         if (!Array.isArray(branches) || !branches.length) fail('event', 'branches must be a nonempty array');
         if (op === 4 && branches.length !== 1) fail('event', 'update requires exactly one branch');
@@ -98,7 +99,7 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
       if (op === 4) integer(event.get(22), 0, 2, 'ack mode');
       break;
     }
-    case 2: break;
+    case 2: case 5: case 28: break;
     case 3: {
       const token = event.get(20); text(token, true, 'JWT');
       if (token.length > 16384 || /[^\x00-\x7f]/.test(token)) fail('event', 'invalid JWT encoding or length');
@@ -106,7 +107,6 @@ export function checkEvent(event, profile = DEFAULT_PROFILE, direction) {
     }
     case 23:
       new Descriptor(event.get(19));
-      if (!(event.get(24) instanceof Uint8Array) || event.get(24).length !== 32) fail('event', 'contract fingerprint must be bin32');
       break;
     case 24: {
       const principal = exactMap(event.get(21), [1, 2, 3], [], 'principal'); text(principal.get(1), true, 'subject');
@@ -190,16 +190,31 @@ export function sourceQuery(requestId, source, { flow } = {}) {
 const controlEvent = (op, id, seq, entries = []) => {
   const event = new Map([[1, op], [2, id], [3, seq], ...entries]); validateValue(event); return checkEvent(event, '0.6');
 };
-export const discover = id => controlEvent(Op.DISCOVER, id, 0);
+export const discover = (id, contractHash) => controlEvent(Op.DISCOVER, id, 0,
+  contractHash === undefined ? [] : [[24, contractHash]]);
 export async function discovered(id, descriptor) {
   const parsed = descriptor instanceof Descriptor ? descriptor : new Descriptor(descriptor);
   return controlEvent(Op.DISCOVERED, id, 0, [[19, parsed.value], [24, await parsed.fingerprint()]]);
 }
+export const connect = (id, contractHash) => controlEvent(Op.CONNECT, id, 0, [[24, contractHash]]);
+export const connected = (id, contractHash) => controlEvent(Op.CONNECTED, id, 0, [[24, contractHash]]);
 export const auth = (id, token) => controlEvent(Op.AUTH, id, 1, [[20, token]]);
 export const authenticated = (id, principal) => controlEvent(Op.AUTHENTICATED, id, 1,
   [[21, new Map([[1, principal.subject], [2, [...principal.roles]], [3, principal.expiresAt]])]]);
 export function update(requestId, contractHash, branches, { flow = 0, ackMode = 0, data } = {}) {
   const selected = new Map([[1, 1], [2, contractHash], [3, branches]]);
+  const event = new Map([[1, Op.UPDATE], [2, requestId], [3, 0], [4, selected], [5, new Map([[1, flow]])], [22, ackMode]]);
+  if (data !== undefined) event.set(9, data);
+  validateValue(event); return checkEvent(event, '0.6', 'client');
+}
+export function sessionQuery(requestId, branches, { flow } = {}) {
+  const selected = new Map([[1, 1], [3, branches]]);
+  const event = new Map([[1, Op.QUERY], [2, requestId], [3, 0], [4, selected]]);
+  if (flow !== undefined) event.set(5, new Map([[1, flow]]));
+  validateValue(event); return checkEvent(event, '0.6', 'client');
+}
+export function sessionUpdate(requestId, branches, { flow = 0, ackMode = 0, data } = {}) {
+  const selected = new Map([[1, 1], [3, branches]]);
   const event = new Map([[1, Op.UPDATE], [2, requestId], [3, 0], [4, selected], [5, new Map([[1, flow]])], [22, ackMode]]);
   if (data !== undefined) event.set(9, data);
   validateValue(event); return checkEvent(event, '0.6', 'client');

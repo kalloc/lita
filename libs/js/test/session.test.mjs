@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { runV06Smoke } from './v06-smoke.mjs';
 import {
   Codec, Descriptor, Operation, ProtocolSession, StreamRef,
-  ack, authenticated, auth, discover, discovered, fromHex, fromTagged,
-  input, inputEnd, nack, toHex, update, updateBranch, variant,
+  ack, authenticated, auth, connect, connected, discover, discovered, fromHex, fromTagged,
+  input, inputEnd, nack, sessionQuery, sessionUpdate, toHex, update, updateBranch, variant,
 } from '../src/index.mjs';
 
 const corpus = JSON.parse(await readFile(new URL('../../conformance/v06_cases.json', import.meta.url), 'utf8'));
@@ -51,6 +51,38 @@ test('queued events cannot revive a failed authentication attempt', async () => 
   await assert.rejects(session.finish());
 });
 
+test('authenticated acknowledgment validates its current clock before installing the principal', async () => {
+  const command = corpus.commands.find(item => item.id === 'session/optional-auth').request;
+  const response = command.steps.find(step => fromTagged(step.event).get(1) === 24);
+  const expiresAt = fromTagged(response.event).get(21).get(3);
+  for (const side of ['server', 'client']) {
+    for (const [at, leeway, accepted] of [[expiresAt - 1, 0, true], [expiresAt, 0, false],
+      [expiresAt + 1, 2, true], [expiresAt + 2, 2, false]]) {
+      let now = command.now;
+      const session = new ProtocolSession({ side, descriptor: fromTagged(command.descriptor),
+        keys: keysFor(command), leeway, now: () => now });
+      await run(session, command.steps.slice(0, command.steps.indexOf(response)));
+      now = at;
+      if (accepted) {
+        assert.equal(await session.accept(response.direction, fromTagged(response.event)), 'ready');
+        assert.equal(session.subject, 'user-42');
+        assert.equal(await session.finish(), 'ready');
+      } else {
+        await assert.rejects(session.accept(response.direction, fromTagged(response.event)));
+        assert.equal(session.state, 'failed');
+        assert.equal(session.subject, null);
+      }
+    }
+  }
+  let now = command.now;
+  const rollback = new ProtocolSession({ descriptor: fromTagged(command.descriptor), keys: keysFor(command), now: () => now });
+  await run(rollback, command.steps.slice(0, command.steps.indexOf(response)));
+  now -= 120;
+  await assert.rejects(rollback.accept(response.direction, fromTagged(response.event)));
+  assert.equal(rollback.subject, null);
+  assert.equal(rollback.state, 'failed');
+});
+
 test('session limits concurrent operations before accepting another request', async () => {
   const command = corpus.examples['anonymous-read'], session = create(command);
   await run(session, command.steps.slice(0, 2));
@@ -80,11 +112,18 @@ test('public builders construct native numeric events and explicit unions', asyn
   const codec = new Codec({ profile: '0.6' });
   assert.equal(toHex(contract), corpus.contract);
   const selection = [updateBranch(1, 13, new Map([[1, 'order-105']]))];
-  const messages = [discover('control'), await discovered('control', descriptor), auth('control', 'a.b.c'),
+  const messages = [discover('schema'), discover('version', contract), await discovered('schema', descriptor),
+    connect('control', contract), connected('control', contract), auth('control', 'a.b.c'),
     authenticated('control', { subject: 'subject', roles: ['operator'], expiresAt: corpus.now + 100 }),
     update('write', contract, selection, { ackMode: 2 }), input('write', 1, 1, new Map([[1, 'r'], [2, true]])),
-    inputEnd('write', 2, 1), ack('write', 1, 1), nack('write', 2, 2, 'MISSING', 'Packet was not received')];
+    inputEnd('write', 2, 1), ack('write', 1, 1), nack('write', 2, 2, 'MISSING', 'Packet was not received'),
+    sessionQuery('read', [updateBranch(1, 1, new Map([[1, 'order-105']]), [1])]),
+    sessionUpdate('compact-write', selection, { ackMode: 2 })];
   for (const message of messages) assert.deepEqual(codec.decodeEvent(codec.encodeEvent(message)), message);
+  for (const message of messages.slice(-2)) {
+    assert.equal(message.get(4).has(2), false);
+    assert.throws(() => new Codec({ profile: '0.5' }).encodeEvent(message));
+  }
   assert.deepEqual(codec.decode(codec.encode(variant(7, new Map([[1, 'value']])))), new Map([[1, 7], [2, new Map([[1, 'value']])]]));
   assert.throws(() => new Operation({ profile: '0.6' }), /ProtocolSession/);
   assert.throws(() => new Codec({ profile: '0.5' }).encodeEvent(messages[0]));

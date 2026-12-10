@@ -29,7 +29,7 @@ function records(items, label, nameKey = 2) {
 function hasVoid(type) { return type.kind === 'void' || (type.inner && hasVoid(type.inner)); }
 function atom(type) { while (type.inner) type = type.inner; return type; }
 
-/** A validated, owned numeric discovery descriptor. */
+/** A validated, owned numeric schema descriptor. */
 export class Descriptor {
   #value; #models = new Map(); #types = new Map(); #apis = new Map(); #roles = new Map(); #auth;
   constructor(value) {
@@ -121,7 +121,7 @@ export class Descriptor {
     return [...type.definition.members.values()].some(member => this.containsStream(member.type, visited));
   }
   async fingerprint() {
-    if (!globalThis.crypto?.subtle) fail('crypto', 'WebCrypto is required for discovery fingerprints');
+    if (!globalThis.crypto?.subtle) fail('crypto', 'WebCrypto is required for schema fingerprints');
     return new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', values.encode(this.#value)));
   }
   parseType(text, depth = 0) {
